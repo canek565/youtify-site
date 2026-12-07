@@ -1,4 +1,4 @@
-// Windows installer from GitHub Releases.
+// Direct download from the Youtify website.
 window.YOUTIFY_DOWNLOADS = {
-  installer: "https://github.com/canek565/youtify-site/releases/download/v0.1.4/Youtify-Setup.exe"
+  installer: "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Setup.exe"
 };

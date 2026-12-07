@@ -2,7 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: 'https://github.com/canek565/youtify-site/releases/download/v0.1.4/Youtify-Setup.exe'
+  installer: "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Setup.exe"
 };
 
 const LANGS = ['en', 'uk', 'ru'];
@@ -33,7 +33,7 @@ const STRINGS = {
     f5: "Make it yours",
     f5d: "Set the interface scale, choose your colors and filter out concert recordings.",
     f6: "Get update notifications",
-    f6d: "When a new version is available, open its download page from Settings.",
+    f6d: "Download and install new versions directly from Settings.",
     platforms: "Platforms",
     platformsHint: "availability",
     win: "Windows",
@@ -75,7 +75,7 @@ const STRINGS = {
     f5: "Налаштуй під себе",
     f5d: "Змінюй масштаб інтерфейсу й кольори та приховуй концертні записи.",
     f6: "Сповіщення про оновлення",
-    f6d: "Коли з’явиться нова версія, відкрий сторінку завантаження з налаштувань.",
+    f6d: "Завантажуй і встановлюй нові версії з налаштувань застосунку.",
     platforms: "Платформи",
     platformsHint: "доступність",
     win: "Windows",
@@ -117,7 +117,7 @@ const STRINGS = {
     f5: "Настрой под себя",
     f5d: "Меняй масштаб интерфейса и цвета, скрывай концертные записи.",
     f6: "Уведомления об обновлениях",
-    f6d: "Когда появится новая версия, открой страницу скачивания из настроек плеера.",
+    f6d: "Скачивай и устанавливай новые версии прямо из настроек плеера.",
     platforms: "Платформы",
     platformsHint: "доступность",
     win: "Windows",

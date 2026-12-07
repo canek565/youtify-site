@@ -1,6 +1,14 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "target": "windows-native",
-  "url": "https://github.com/canek565/youtify-site/releases/tag/v0.1.4",
-  "notes": "Проверка совпадения выбранного трека с записью, запуск по одному клику, буферизация при наведении и фильтр лишних профилей исполнителей."
+  "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
+  "patches": [
+    {
+      "from": "0.1.4",
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
+      "sha256": "e086518dab88953f40f8a5570fd9117b0c0f67aa091a28dd5cd0a4f67db5e2d7",
+      "size": 2447312
+    }
+  ],
+  "notes": "Окно уведомления о новой версии и загрузка изменённых файлов напрямую с сайта. Плейлисты и настройки сохраняются."
 }
