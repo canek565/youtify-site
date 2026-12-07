@@ -1,14 +1,14 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
-      "from": "0.1.4",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
-      "sha256": "e086518dab88953f40f8a5570fd9117b0c0f67aa091a28dd5cd0a4f67db5e2d7",
-      "size": 2447312
+      "from": "0.1.5",
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.6/Youtify-Update-from-0.1.5.exe",
+      "size": 2140155,
+      "sha256": "af1aec26b2467d2ce12a2537130195fc089b3ba9a1748244e9da51f304003239"
     }
   ],
-  "notes": "Окно уведомления о новой версии и загрузка изменённых файлов напрямую с сайта. Плейлисты и настройки сохраняются."
+  "notes": "Тест встроенного обновления. Пакет для 0.1.5 меняет только номер версии. Если у вас 0.1.4, сначала установите переход на 0.1.5."
 }
