@@ -2,8 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: 'downloads/Youtify%20Setup%200.1.0.exe',
-  portable: 'downloads/Youtify.exe'
+  installer: 'https://github.com/canek565/youtify-site/releases/download/v0.1.2/Youtify-Setup.exe'
 };
 
 const LANGS = ['en', 'uk', 'ru'];
@@ -12,7 +11,7 @@ if (!LANGS.includes(lang)) lang = 'en';
 
 const STRINGS = {
   en: {
-    download: 'Download', install: 'Download installer (.exe)', portable: 'Portable version',
+    download: 'Download', install: 'Download installer (.exe)',
     eyebrow: 'SPOTIFY + YOUTUBE MUSIC + DEEZER',
     title1: 'All your music.', title2: 'One app.',
     desc: 'Youtify is a desktop player for Windows: three platforms in one search, full-length tracks, manual source choice, playlists, listening history and Discord status.',
@@ -36,7 +35,7 @@ const STRINGS = {
     languageButton: 'Change language'
   },
   uk: {
-    download: 'Скачати', install: 'Скачати інсталятор (.exe)', portable: 'Портативна версія',
+    download: 'Скачати', install: 'Скачати інсталятор (.exe)',
     eyebrow: 'SPOTIFY + YOUTUBE MUSIC + DEEZER',
     title1: 'Вся музика.', title2: 'Один застосунок.',
     desc: 'Youtify — десктопний плеєр для Windows: три платформи в одному пошуку, повні треки, вибір джерела вручну, плейлисти, історія та статус у Discord.',
@@ -60,7 +59,7 @@ const STRINGS = {
     languageButton: 'Змінити мову'
   },
   ru: {
-    download: 'Скачать', install: 'Скачать установщик (.exe)', portable: 'Портативная версия',
+    download: 'Скачать', install: 'Скачать установщик (.exe)',
     eyebrow: 'SPOTIFY + YOUTUBE MUSIC + DEEZER',
     title1: 'Вся музыка.', title2: 'Одно приложение.',
     desc: 'Youtify — десктопный плеер для Windows: три платформы в одном поиске, полные треки, ручной выбор источника, плейлисты, история прослушивания и статус в Discord.',
@@ -113,7 +112,7 @@ function render() {
       </a>
       <div class="header-actions">
         <button class="lang-button" id="langButton" title="${t('languageButton')}">${lang.toUpperCase()}</button>
-        <a class="btn btn-primary" href="${DOWNLOADS.installer}" download>${t('download')}</a>
+        <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('download')}</a>
       </div>
     </header>
 
@@ -124,8 +123,7 @@ function render() {
           <h1>${t('title1')}<br />${t('title2')}</h1>
           <p>${t('desc')}</p>
           <div class="landing-actions">
-            <a class="btn btn-primary" href="${DOWNLOADS.installer}" download>${t('install')}</a>
-            <a class="btn btn-ghost" href="${DOWNLOADS.portable}" download>${t('portable')}</a>
+            <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('install')}</a>
           </div>
           <p class="hint">${t('hint')}</p>
         </div>
