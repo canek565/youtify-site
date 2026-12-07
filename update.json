@@ -1,14 +1,20 @@
 {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.1.6",
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.7/Youtify-Update-from-0.1.6.exe",
+      "size": 2448094,
+      "sha256": "433c1e00cee4ccd9d2c03f8491f51cbc3e8ecafd2a48eae6292110745153936a"
+    },
+    {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.6/Youtify-Update-from-0.1.5.exe",
-      "size": 2140155,
-      "sha256": "af1aec26b2467d2ce12a2537130195fc089b3ba9a1748244e9da51f304003239"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.7/Youtify-Update-from-0.1.5.exe",
+      "size": 2448094,
+      "sha256": "a6ceb7910f2b47ca5167ce08df521824bd4f9a416300a30a75f15c1e6feb9b4e"
     }
   ],
-  "notes": "Тест встроенного обновления. Пакет для 0.1.5 меняет только номер версии. Если у вас 0.1.4, сначала установите переход на 0.1.5."
+  "notes": "Исправлен поиск по каталогу Spotify и добавлена проверка подключения. Статус Discord включается и выключается одной кнопкой в настройках."
 }
