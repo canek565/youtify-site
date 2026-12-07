@@ -1,26 +1,32 @@
 {
-  "version": "0.1.8",
+  "version": "0.1.9",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.1.8",
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.8.exe",
+      "size": 2141068,
+      "sha256": "d74259b5a06cc182c804363485e0f7c24db471c7c594d2e895b5756f499c381a"
+    },
+    {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.7.exe",
-      "size": 2446189,
-      "sha256": "3b19420b5fec51019cad78f127acbeaab6601c96a0133a95cb82e9b83fe43a08"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.7.exe",
+      "size": 2447096,
+      "sha256": "329b3333dfb8844f4ff004e0a16648fdbfcfa4f3eccfffa7e7cb9ab1acfa9a3f"
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.6.exe",
-      "size": 2448362,
-      "sha256": "b3a4a49caf65ab3f2d9395319f9df4bf18421fa1650264c893b0979cc88400a5"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.6.exe",
+      "size": 2449259,
+      "sha256": "a1cd700f70c1c73d5575b72b0ca1d17220219c31fc8aba838719b0ebf220a94d"
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.5.exe",
-      "size": 2448369,
-      "sha256": "b9cb2052f936e3a4c9b8156ea9262d8236afb6603c9ac1f9da77e04f7460ddc2"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.5.exe",
+      "size": 2449266,
+      "sha256": "ee0cf37bad7ff4a76e8ea7cfc35c8aa2ac074479a9cfcab19791c4a34d03b1ec"
     }
   ],
-  "notes": "Треки начинают загружаться раньше. Плеер использует проверенный аудиопоток для старта и сохраняет проверку совпадения песни."
+  "notes": "Youtify автоматически удаляет уже установленные пакеты из временной папки. Плейлисты и настройки сохраняются."
 }
