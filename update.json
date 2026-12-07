@@ -1,20 +1,26 @@
 {
-  "version": "0.1.7",
+  "version": "0.1.8",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.1.7",
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.7.exe",
+      "size": 2446189,
+      "sha256": "3b19420b5fec51019cad78f127acbeaab6601c96a0133a95cb82e9b83fe43a08"
+    },
+    {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.7/Youtify-Update-from-0.1.6.exe",
-      "size": 2448094,
-      "sha256": "433c1e00cee4ccd9d2c03f8491f51cbc3e8ecafd2a48eae6292110745153936a"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.6.exe",
+      "size": 2448362,
+      "sha256": "b3a4a49caf65ab3f2d9395319f9df4bf18421fa1650264c893b0979cc88400a5"
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.7/Youtify-Update-from-0.1.5.exe",
-      "size": 2448094,
-      "sha256": "a6ceb7910f2b47ca5167ce08df521824bd4f9a416300a30a75f15c1e6feb9b4e"
+      "url": "https://youtify-site.vercel.app/downloads/v0.1.8/Youtify-Update-from-0.1.5.exe",
+      "size": 2448369,
+      "sha256": "b9cb2052f936e3a4c9b8156ea9262d8236afb6603c9ac1f9da77e04f7460ddc2"
     }
   ],
-  "notes": "Исправлен поиск по каталогу Spotify и добавлена проверка подключения. Статус Discord включается и выключается одной кнопкой в настройках."
+  "notes": "Треки начинают загружаться раньше. Плеер использует проверенный аудиопоток для старта и сохраняет проверку совпадения песни."
 }
