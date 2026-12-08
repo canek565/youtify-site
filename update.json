@@ -1,56 +1,62 @@
 {
-  "version": "0.2.3",
+  "version": "0.2.4",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.2.3",
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.2.3.exe",
+      "sha256": "83b60497aa678d9a5e843bbb3dc0399e928e35ebe667a669df6b6c3f1d9cc340",
+      "size": 2234472
+    },
+    {
       "from": "0.2.2",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.2.exe",
-      "sha256": "e43b81cd1dab9bdee23eb117865d777bba5e69682bbcb0527a5f8517617c70d2",
-      "size": 2237493
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.2.2.exe",
+      "sha256": "988c5b375a32c1c9461ebd8d269f03d5bc3b1366d3e6d11c23411bca1c6b7233",
+      "size": 2237701
     },
     {
       "from": "0.2.1",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.1.exe",
-      "sha256": "513a35b03e2533fda3057b818e6ab75c238a9a47e0d1a62b365858bb02c9a018",
-      "size": 2237546
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.2.1.exe",
+      "sha256": "24f06856f14ebcb6d7fbda5663fbbd5491b963ccbecde8a0835f277512f53329",
+      "size": 2237687
     },
     {
       "from": "0.2.0",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.0.exe",
-      "sha256": "7fc5588ec477a7f69a37b61c1ee89aaebfb3606b16e3b93f558ba56f8e8553b3",
-      "size": 2237527
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.2.0.exe",
+      "sha256": "7ab2b0c25bc8bfc25777715dde58580e409bb25fe8edff0899a1c2e7c7fcd80d",
+      "size": 2237681
     },
     {
       "from": "0.1.9",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.9.exe",
-      "sha256": "6827c202426a52d9d7b530fc279377ed61d830f72494b92ef3134c6e03012cfd",
-      "size": 2451522
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.1.9.exe",
+      "sha256": "880e9c6cd6fbddf995b4691eb4c97ffe4b3526c9162b32669bf731971781793e",
+      "size": 2451650
     },
     {
       "from": "0.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.8.exe",
-      "sha256": "603b700787a78ded0e49b3668426621a3b4c028b4cd45fbfbfcad3acb464c362",
-      "size": 2451516
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.1.8.exe",
+      "sha256": "a919cf84c6d7e92116f0fbced4de257cae6177b5af681ddc76f2d19062c20509",
+      "size": 2451661
     },
     {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.7.exe",
-      "sha256": "547a34efae8c34e5750465f9d2005d0b52b71cf37dc4e7469ce7cd52333425d2",
-      "size": 2451527
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.1.7.exe",
+      "sha256": "7ebca48fe6c81b6da2eaa3759e2deb8cc8972b1ba11cd43502d0a1f30f55c734",
+      "size": 2451650
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.6.exe",
-      "sha256": "dbc584f773d21e46ece2d9befb0822e030d9771a1a445012605895ff8fa315ec",
-      "size": 2451527
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.1.6.exe",
+      "sha256": "35663ad89447d2db752d48097dac34ef76eafc0927db60d99f0922582cf83e7b",
+      "size": 2451650
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.5.exe",
-      "sha256": "36dc452cacb405f4b6f4be9805e545690cb2d0f9a52c9e8a15676d658cc21146",
-      "size": 2451527
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.4/Youtify-Update-from-0.1.5.exe",
+      "sha256": "14ac8d5e36b10be74582c882875b6628f1812e292b5e029370b3c19d9cd7a392",
+      "size": 2451650
     }
   ],
-  "notes": "Ускорен запуск треков, расширена проверка концертных записей."
+  "notes": "Поиск и предварительная загрузка треков запускаются раньше, чтобы сократить ожидание до начала звука."
 }
