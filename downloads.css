@@ -1,0 +1,100 @@
+#downloads,
+#linux-install {
+  scroll-margin-top: 24px;
+}
+
+.release-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.release-card,
+.install-guide {
+  border: 1px solid var(--border, #303039);
+  border-radius: 16px;
+  background: var(--panel, #141418);
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.release-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.release-card h3,
+.install-guide h3 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.release-card p,
+.install-guide p,
+.install-guide li {
+  color: var(--muted, #c6c5cb);
+  line-height: 1.6;
+}
+
+.release-card p {
+  margin: 8px 0 20px;
+  flex: 1;
+}
+
+.release-card .btn,
+.install-command .btn {
+  white-space: normal;
+  text-align: center;
+}
+
+.install-link {
+  margin-top: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.install-guide {
+  margin-top: 16px;
+}
+
+.install-guide ol {
+  margin: 16px 0;
+  padding-inline-start: 22px;
+}
+
+.install-guide li + li {
+  margin-top: 12px;
+}
+
+.install-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--bg, #08080a);
+}
+
+.install-command code {
+  color: var(--text, #f4f3f5);
+  font: 500 14px/1.5 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.copy-status {
+  display: block;
+  font-size: 13px;
+}
+
+.copy-status:not(:empty) {
+  margin-top: 6px;
+}
+
+.landing a:focus-visible,
+.landing button:focus-visible {
+  outline: 2px solid var(--text, #f4f3f5);
+  outline-offset: 4px;
+}
