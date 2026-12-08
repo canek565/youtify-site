@@ -1,50 +1,56 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.2.2",
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.2.exe",
+      "sha256": "e43b81cd1dab9bdee23eb117865d777bba5e69682bbcb0527a5f8517617c70d2",
+      "size": 2237493
+    },
+    {
       "from": "0.2.1",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.2.1.exe",
-      "sha256": "5ae41807ee16b1efa93e0682117a815236781b86bc30ac106b008213c8febfaf",
-      "size": 2234239
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.1.exe",
+      "sha256": "513a35b03e2533fda3057b818e6ab75c238a9a47e0d1a62b365858bb02c9a018",
+      "size": 2237546
     },
     {
       "from": "0.2.0",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.2.0.exe",
-      "sha256": "0252e1c42e531dfbb87c93941a062a6b30b2856f57bd3e7f7cbef45cde5ef2d3",
-      "size": 2237240
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.2.0.exe",
+      "sha256": "7fc5588ec477a7f69a37b61c1ee89aaebfb3606b16e3b93f558ba56f8e8553b3",
+      "size": 2237527
     },
     {
       "from": "0.1.9",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.1.9.exe",
-      "sha256": "0d5de352ab902c074c0beea32935fad2658aa0d3ef979b7a186f7b68b8e331b2",
-      "size": 2451323
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.9.exe",
+      "sha256": "6827c202426a52d9d7b530fc279377ed61d830f72494b92ef3134c6e03012cfd",
+      "size": 2451522
     },
     {
       "from": "0.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.1.8.exe",
-      "sha256": "de48f89a4ece5b3fa184bb410060f58604cb67ed2f54aa811b4d13b4c615a24a",
-      "size": 2451323
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.8.exe",
+      "sha256": "603b700787a78ded0e49b3668426621a3b4c028b4cd45fbfbfcad3acb464c362",
+      "size": 2451516
     },
     {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.1.7.exe",
-      "sha256": "98e629d5dff8ae8ba2a982dac64b82de5abd6a8fc3ec22216b90785c71c3042f",
-      "size": 2451339
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.7.exe",
+      "sha256": "547a34efae8c34e5750465f9d2005d0b52b71cf37dc4e7469ce7cd52333425d2",
+      "size": 2451527
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.1.6.exe",
-      "sha256": "2afa05026007ce5b0bc7f84bad2b60e1003cdb909f18791636b2b0628437d6ee",
-      "size": 2451339
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.6.exe",
+      "sha256": "dbc584f773d21e46ece2d9befb0822e030d9771a1a445012605895ff8fa315ec",
+      "size": 2451527
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.2/Youtify-Update-from-0.1.5.exe",
-      "sha256": "fcda9602c9dbb218c68b54ddc98ef7f454be21d5d0f5c37d70e1112528017ddc",
-      "size": 2451323
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.3/Youtify-Update-from-0.1.5.exe",
+      "sha256": "36dc452cacb405f4b6f4be9805e545690cb2d0f9a52c9e8a15676d658cc21146",
+      "size": 2451527
     }
   ],
-  "notes": "В разделе «Любимые треки» появилась отдельная очередь и кнопка повтора списка или текущего трека."
+  "notes": "Ускорен запуск треков, расширена проверка концертных записей."
 }
