@@ -13,6 +13,15 @@ let lang = LANGS.includes(savedLanguage) ? savedLanguage : browserLanguage || 'e
 
 const STRINGS = {
   en: {
+    distroGuide: "Commands by distribution",
+    distroIntro: "Install these tools only if they are missing. Then run the same installer shown above as your regular user.",
+    deckGuide: "Use Desktop Mode and run the installer from Konsole. It installs to your account without sudo.",
+    atomicGuide: "On Fedora Silverblue, Kinoite and Bazzite, use Desktop Mode and run the installer from the host terminal rather than a container. The normal Fedora package command below is for traditional installations.",
+    otherDistros: "Other distributions and compatibility",
+    otherGuide: "The archive is for desktop Linux on x86_64 or ARM64 with glibc. Check your architecture with uname -m. Compatibility with Alpine and other musl systems, NixOS, and 32-bit Linux has not been verified.",
+    troubleshoot: "If Youtify does not open from the menu, run the launcher in a terminal to see the error. Electron needs the desktop libraries supplied by your distribution.",
+    checkTools: "Check the required tools",
+    launchCommand: "Start from the terminal",
     downloads: "Download Youtify",
     linuxRequirements: "SteamOS and other 64-bit Linux distributions",
     linuxGuide: "Install on Linux",
@@ -61,6 +70,15 @@ const STRINGS = {
     languageButton: "Change language"
   },
   uk: {
+    distroGuide: "Команди для дистрибутивів",
+    distroIntro: "Встанови ці програми, якщо їх бракує. Потім запусти наведений вище встановлювач від свого звичайного користувача.",
+    deckGuide: "У режимі стільниці запусти встановлювач із Konsole. Він встановлює Youtify для твого користувача без sudo.",
+    atomicGuide: "У Fedora Silverblue, Kinoite та Bazzite запусти встановлювач у терміналі основної системи в режимі стільниці. Команда пакетного менеджера Fedora нижче призначена для звичайних установок.",
+    otherDistros: "Інші дистрибутиви та сумісність",
+    otherGuide: "Архів призначений для настільного Linux на x86_64 або ARM64 з glibc. Архітектуру можна перевірити командою uname -m. Сумісність з Alpine та іншими системами на musl, NixOS і 32-бітним Linux не перевірено.",
+    troubleshoot: "Якщо Youtify не відкривається з меню, запусти його в терміналі, щоб побачити помилку. Electron потребує бібліотек графічного середовища, які постачає дистрибутив.",
+    checkTools: "Перевірити потрібні програми",
+    launchCommand: "Запуск із термінала",
     downloads: "Завантажити Youtify",
     linuxRequirements: "SteamOS та інші 64-бітні дистрибутиви Linux",
     linuxGuide: "Встановлення на Linux",
@@ -109,6 +127,15 @@ const STRINGS = {
     languageButton: "Змінити мову"
   },
   ru: {
+    distroGuide: "Команды для дистрибутивов",
+    distroIntro: "Установи эти программы, если их не хватает. Затем запусти установщик из инструкции выше от обычного пользователя.",
+    deckGuide: "В режиме рабочего стола запусти установщик из Konsole. Он устанавливает Youtify для твоего пользователя без sudo.",
+    atomicGuide: "На Fedora Silverblue, Kinoite и Bazzite запусти установщик в терминале основной системы в режиме рабочего стола. Команда пакетного менеджера Fedora ниже предназначена для обычных установок.",
+    otherDistros: "Другие дистрибутивы и совместимость",
+    otherGuide: "Архив рассчитан на настольный Linux с glibc на x86_64 или ARM64. Архитектуру можно проверить командой uname -m. Совместимость с Alpine и другими системами на musl, NixOS и 32-битным Linux не проверена.",
+    troubleshoot: "Если Youtify не открывается из меню, запусти его в терминале, чтобы увидеть ошибку. Electron нужны библиотеки графической среды, которые поставляет дистрибутив.",
+    checkTools: "Проверка нужных программ",
+    launchCommand: "Запуск из терминала",
     downloads: "Скачать Youtify",
     linuxRequirements: "SteamOS и другие 64-битные дистрибутивы Linux",
     linuxGuide: "Установка на Linux",
@@ -174,6 +201,47 @@ function setLang(next) {
   localStorage.setItem('youtify_site_lang', lang);
   applyLang();
   render();
+}
+
+const LINUX_PACKAGES = [
+  ['Debian · Ubuntu · Linux Mint · Pop!_OS · Zorin OS · elementary OS · Kali', 'sudo apt install bash python3 curl tar unzip coreutils'],
+  ['Fedora · Nobara · RHEL · Rocky Linux · AlmaLinux', 'sudo dnf install bash python3 curl tar unzip coreutils'],
+  ['Arch Linux · Manjaro · EndeavourOS · CachyOS · Garuda', 'sudo pacman -S --needed bash python curl tar unzip coreutils'],
+  ['openSUSE Leap · Tumbleweed', 'sudo zypper install bash python3 curl tar unzip coreutils'],
+  ['Void Linux (glibc)', 'sudo xbps-install -S bash python3 curl tar unzip coreutils'],
+  ['Gentoo (glibc)', 'sudo emerge --ask app-shells/bash dev-lang/python net-misc/curl app-arch/tar app-arch/unzip sys-apps/coreutils']
+];
+
+function linuxDistributions() {
+  return `
+    <div class="distro-guide">
+      <h4>${t('distroGuide')}</h4>
+      <p>${t('distroIntro')}</p>
+      <details>
+        <summary>SteamOS · Steam Deck</summary>
+        <p>${t('deckGuide')}</p>
+      </details>
+      <details>
+        <summary>Fedora Silverblue · Kinoite · Bazzite</summary>
+        <p>${t('atomicGuide')}</p>
+      </details>
+      ${LINUX_PACKAGES.map(([name, command]) => `
+        <details>
+          <summary>${name}</summary>
+          <pre><code>${command}</code></pre>
+        </details>`).join('')}
+      <details>
+        <summary>${t('otherDistros')}</summary>
+        <p>${t('otherGuide')}</p>
+        <p>${t('checkTools')}</p>
+        <pre><code>command -v bash python3 curl tar unzip sha256sum</code></pre>
+      </details>
+      <details>
+        <summary>${t('launchCommand')}</summary>
+        <p>${t('troubleshoot')}</p>
+        <pre><code>"\${XDG_DATA_HOME:-$HOME/.local/share}/youtify-linux/current/youtify-linux.sh"</code></pre>
+      </details>
+    </div>`;
 }
 
 function render() {
@@ -256,6 +324,7 @@ function render() {
               <li>${t('linuxLaunch')}</li>
             </ol>
             <p>${t('linuxUpdate')}</p>
+            ${linuxDistributions()}
           </section>` : ''}
       </section>
 

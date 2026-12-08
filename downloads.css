@@ -98,3 +98,44 @@
   outline: 2px solid var(--text, #f4f3f5);
   outline-offset: 4px;
 }
+
+.distro-guide {
+  border-top: 1px solid var(--border, #303039);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+
+.distro-guide h4 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.distro-guide details {
+  margin-top: 10px;
+  border: 1px solid var(--border, #303039);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.distro-guide summary {
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.distro-guide summary:focus-visible {
+  outline: 2px solid var(--text, #f4f3f5);
+  outline-offset: 4px;
+}
+
+.distro-guide details p,
+.distro-guide pre {
+  margin-top: 8px;
+}
+
+.distro-guide pre {
+  background: var(--bg, #08080a);
+  border-radius: 6px;
+  padding: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
