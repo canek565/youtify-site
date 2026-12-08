@@ -1,87 +1,93 @@
 {
-  "version": "0.2.7",
+  "version": "0.2.8",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.2.7",
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.7.exe",
+      "sha256": "145c79e6b8948a8b1f950c758b65caf06d60add4da79f7be1be1237a97673ebf",
+      "size": 2363522
+    },
+    {
       "from": "0.2.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.6.exe",
-      "sha256": "0fd4ee8c68d24cbe870b23f4be8a285106ba7949ddead56634260145f622865e",
-      "size": 2453434
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.6.exe",
+      "sha256": "c25713e024b3f15e61fee0544816f6fac7e68e0032dfad61829a354645456adc",
+      "size": 2454221
     },
     {
       "from": "0.2.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.5.exe",
-      "sha256": "2054049b3df01902ce0945715abd1da41618bf3e73600fc4bc7fd9d8d3d1df28",
-      "size": 2453434
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.5.exe",
+      "sha256": "5aa9725a6cd9705ca8b0fae2e8bd7e33f7566249ff026ca01295c42e5f4be28a",
+      "size": 2454191
     },
     {
       "from": "0.2.4",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.4.exe",
-      "sha256": "ff6057b0c43ad955840a7c1821babb4d42a13db24b1573f392344ed7d2c2027c",
-      "size": 2453434
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.4.exe",
+      "sha256": "ff9adf9330a94aae95d52407fb4ff612d70a50ab005d5f4d67905c672aa99679",
+      "size": 2454208
     },
     {
       "from": "0.2.3",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.3.exe",
-      "sha256": "bd05697a82958b88082fc5925b78ac2b3c09077c1293d7e98598db84e6e8bec0",
-      "size": 2453434
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.3.exe",
+      "sha256": "b2dc38268e94929313fcc4536e0de33071155f257b1f8e84cd69f7c64dc3e953",
+      "size": 2454228
     },
     {
       "from": "0.2.2",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.2.exe",
-      "sha256": "199038b4092eed41306d39acfba6ae500f17f1b9b0d6ca54b0c969109a764dd4",
-      "size": 2453380
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.2.exe",
+      "sha256": "cf2ecf71bdc8c7cec017f214eb49bbf53a20760ec361dff994419ea4f86da83e",
+      "size": 2454224
     },
     {
       "from": "0.2.1",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.1.exe",
-      "sha256": "87773e96ccf6f3586a2c94eb69f86d2fac88a5b79e6a864b13750619a971fb05",
-      "size": 2453413
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.1.exe",
+      "sha256": "f1baa317c70e82c36ea824cc58e7c9f830192b558fb0a012b21b36f09b5e8aba",
+      "size": 2454226
     },
     {
       "from": "0.2.0",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.2.0.exe",
-      "sha256": "8911a44d7062645f7deb06d82dcd40aa686377f66343c1976e4b03d42409aef8",
-      "size": 2453415
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.2.0.exe",
+      "sha256": "8d57e78cea45387590c824ccbbe8884205463c96352be0dacb89897c531b6f8c",
+      "size": 2454204
     },
     {
       "from": "0.1.9",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.1.9.exe",
-      "sha256": "cc8ec2f561fbad0c76705fbdf33854cc1e32dfda5d8262c753a746bb916710ed",
-      "size": 2453401
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.1.9.exe",
+      "sha256": "917cd7e4346a50b33c1917ed3db685e2f373026615a15ebfd6f7fefdd5171d5e",
+      "size": 2454199
     },
     {
       "from": "0.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.1.8.exe",
-      "sha256": "cd3fcbd957c3d2084d73c74bb8f80710b7a4b07af05f092f747916a87f7f4997",
-      "size": 2453395
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.1.8.exe",
+      "sha256": "da274c59b27321c1ca797954a814242c36d90e3e5c0257bcc9a8f3c91ee81637",
+      "size": 2454200
     },
     {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.1.7.exe",
-      "sha256": "91694d84e76bd32721046cc13cab62e0c83fd4334291eec6caf6ce0d15e770a9",
-      "size": 2453396
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.1.7.exe",
+      "sha256": "b857df227a37fe71a33d0bd372150266fafdcc9760087c68565fc4a77a0d48d8",
+      "size": 2454199
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.1.6.exe",
-      "sha256": "c0850843a564f4e2ec6906754dbd171e84b89fe95ccd9ee5a2d3641890f2031c",
-      "size": 2453401
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.1.6.exe",
+      "sha256": "3c3e5e87365d227882ded84e616e052adca41e8ff591ff6175205e9a7e9673ca",
+      "size": 2454199
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.2.7/Youtify-Update-from-0.1.5.exe",
-      "sha256": "9624c022c8184a2cc7be2560e6ff3dbecbcf875ac9dae6e7d0aff1614ad4c43b",
-      "size": 2453401
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.8/Youtify-Update-from-0.1.5.exe",
+      "sha256": "b429ed6c5eb743a2e06353ef1121d2c21110efc1428962bfe7016513a3e27785",
+      "size": 2454192
     }
   ],
   "linux": {
-    "version": "0.2.7",
-    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-0.2.7.tar.gz",
-    "sha256": "7db03b86eb548d93467f745dd31acd51a91dce47921e1ef57263977fa3817392",
-    "size": 460557,
-    "notes": "Улучшена проверка записей с несколькими исполнителями и концертных версий. Сокращена задержка при медленном источнике."
+    "version": "0.2.8",
+    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-0.2.8.tar.gz",
+    "sha256": "9245871c1193ceedb66b5bffffb5f8b7500bb336f5a2230268724e9b207e03b2",
+    "size": 462437,
+    "notes": "Восстановлено воспроизведение треков, для которых поиск пропускал официальную запись. Улучшено сопоставление названий и имён исполнителей на разных языках."
   },
-  "notes": "Улучшена проверка записей с несколькими исполнителями и концертных версий. Сокращена задержка при медленном источнике."
+  "notes": "Восстановлено воспроизведение треков, для которых поиск пропускал официальную запись. Улучшено сопоставление названий и имён исполнителей на разных языках."
 }
