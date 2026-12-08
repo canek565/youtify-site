@@ -139,3 +139,60 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.distro-trigger {
+  margin-top: 12px;
+}
+
+.distro-hint {
+  margin-top: 10px;
+}
+
+.distro-picker {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(620px, calc(100% - 24px));
+  max-height: 85vh;
+  margin: auto;
+  padding: clamp(14px, 4vw, 24px);
+  overflow: auto;
+  border: 1px solid var(--border, #303039);
+  border-radius: 16px;
+  color: var(--text, #f4f3f5);
+  background: var(--panel, #141418);
+}
+
+.distro-picker::backdrop {
+  background: rgb(0 0 0 / 72%);
+}
+
+.distro-picker-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.distro-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+}
+
+.distro-option {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #404049);
+  border-radius: 8px;
+  background: var(--bg, #08080a);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.distro-option:hover {
+  border-color: var(--text, #f4f3f5);
+}

@@ -13,8 +13,10 @@ let lang = LANGS.includes(savedLanguage) ? savedLanguage : browserLanguage || 'e
 
 const STRINGS = {
   en: {
-    distroGuide: "Commands by distribution",
-    distroIntro: "Install these tools only if they are missing. Then run the same installer shown above as your regular user.",
+    chooseDistro: "Choose a distribution",
+    chooseHint: "Choose your Linux distribution to see installation steps.",
+    closeDialog: "Close",
+    distroIntro: "Install these tools only if they are missing.",
     deckGuide: "Use Desktop Mode and run the installer from Konsole. It installs to your account without sudo.",
     atomicGuide: "On Fedora Silverblue, Kinoite and Bazzite, use Desktop Mode and run the installer from the host terminal rather than a container. The normal Fedora package command below is for traditional installations.",
     otherDistros: "Other distributions and compatibility",
@@ -25,7 +27,6 @@ const STRINGS = {
     downloads: "Download Youtify",
     linuxRequirements: "SteamOS and other 64-bit Linux distributions",
     linuxGuide: "Install on Linux",
-    deckDesktop: "On Steam Deck, open Power → Switch to Desktop.",
     linuxExtract: "Download and extract the archive. Open a terminal in the extracted folder and run:",
     linuxLaunch: "Open Youtify from the applications menu. Keep an internet connection for the first launch.",
     linuxUpdate: "To check for new versions, open Settings → Updates in Youtify.",
@@ -70,8 +71,10 @@ const STRINGS = {
     languageButton: "Change language"
   },
   uk: {
-    distroGuide: "Команди для дистрибутивів",
-    distroIntro: "Встанови ці програми, якщо їх бракує. Потім запусти наведений вище встановлювач від свого звичайного користувача.",
+    chooseDistro: "Вибрати дистрибутив",
+    chooseHint: "Вибери свій дистрибутив Linux, щоб побачити кроки встановлення.",
+    closeDialog: "Закрити",
+    distroIntro: "Встанови ці програми, якщо їх бракує.",
     deckGuide: "У режимі стільниці запусти встановлювач із Konsole. Він встановлює Youtify для твого користувача без sudo.",
     atomicGuide: "У Fedora Silverblue, Kinoite та Bazzite запусти встановлювач у терміналі основної системи в режимі стільниці. Команда пакетного менеджера Fedora нижче призначена для звичайних установок.",
     otherDistros: "Інші дистрибутиви та сумісність",
@@ -82,7 +85,6 @@ const STRINGS = {
     downloads: "Завантажити Youtify",
     linuxRequirements: "SteamOS та інші 64-бітні дистрибутиви Linux",
     linuxGuide: "Встановлення на Linux",
-    deckDesktop: "На Steam Deck відкрий меню живлення й вибери «Перейти до стільниці».",
     linuxExtract: "Завантаж і розпакуй архів. Відкрий термінал у розпакованій папці й виконай:",
     linuxLaunch: "Відкрий Youtify з меню застосунків. Для першого запуску потрібен інтернет.",
     linuxUpdate: "Щоб перевірити нові версії, відкрий «Налаштування → Оновлення» в Youtify.",
@@ -127,8 +129,10 @@ const STRINGS = {
     languageButton: "Змінити мову"
   },
   ru: {
-    distroGuide: "Команды для дистрибутивов",
-    distroIntro: "Установи эти программы, если их не хватает. Затем запусти установщик из инструкции выше от обычного пользователя.",
+    chooseDistro: "Выбрать дистрибутив",
+    chooseHint: "Выбери свой дистрибутив Linux, чтобы открыть инструкцию по установке.",
+    closeDialog: "Закрыть",
+    distroIntro: "Установи эти программы, если их не хватает.",
     deckGuide: "В режиме рабочего стола запусти установщик из Konsole. Он устанавливает Youtify для твоего пользователя без sudo.",
     atomicGuide: "На Fedora Silverblue, Kinoite и Bazzite запусти установщик в терминале основной системы в режиме рабочего стола. Команда пакетного менеджера Fedora ниже предназначена для обычных установок.",
     otherDistros: "Другие дистрибутивы и совместимость",
@@ -139,7 +143,6 @@ const STRINGS = {
     downloads: "Скачать Youtify",
     linuxRequirements: "SteamOS и другие 64-битные дистрибутивы Linux",
     linuxGuide: "Установка на Linux",
-    deckDesktop: "На Steam Deck открой меню питания и выбери «Перейти в режим рабочего стола».",
     linuxExtract: "Скачай и распакуй архив. Открой терминал в распакованной папке и выполни:",
     linuxLaunch: "Открой Youtify из меню приложений. Для первого запуска понадобится интернет.",
     linuxUpdate: "Проверить наличие новой версии можно в Youtify через «Настройки → Обновления».",
@@ -203,39 +206,65 @@ function setLang(next) {
   render();
 }
 
-const LINUX_PACKAGES = [
-  ['Debian · Ubuntu · Linux Mint · Pop!_OS · Zorin OS · elementary OS · Kali', 'sudo apt install bash python3 curl tar unzip coreutils'],
-  ['Fedora · Nobara · RHEL · Rocky Linux · AlmaLinux', 'sudo dnf install bash python3 curl tar unzip coreutils'],
-  ['Arch Linux · Manjaro · EndeavourOS · CachyOS · Garuda', 'sudo pacman -S --needed bash python curl tar unzip coreutils'],
-  ['openSUSE Leap · Tumbleweed', 'sudo zypper install bash python3 curl tar unzip coreutils'],
-  ['Void Linux (glibc)', 'sudo xbps-install -S bash python3 curl tar unzip coreutils'],
-  ['Gentoo (glibc)', 'sudo emerge --ask app-shells/bash dev-lang/python net-misc/curl app-arch/tar app-arch/unzip sys-apps/coreutils']
-];
+const LINUX_DISTROS = [
+  { names: ['SteamOS (Steam Deck)'], note: 'deckGuide' },
+  { names: ['Debian', 'Ubuntu', 'Linux Mint', 'Pop!_OS', 'Zorin OS', 'elementary OS', 'Kali Linux'], command: 'sudo apt install bash python3 curl tar unzip coreutils' },
+  { names: ['Fedora', 'Nobara', 'RHEL', 'Rocky Linux', 'AlmaLinux'], command: 'sudo dnf install bash python3 curl tar unzip coreutils' },
+  { names: ['Fedora Silverblue', 'Fedora Kinoite', 'Bazzite'], note: 'atomicGuide' },
+  { names: ['Arch Linux', 'Manjaro', 'EndeavourOS', 'CachyOS', 'Garuda Linux'], command: 'sudo pacman -S --needed bash python curl tar unzip coreutils' },
+  { names: ['openSUSE Leap', 'openSUSE Tumbleweed'], command: 'sudo zypper install bash python3 curl tar unzip coreutils' },
+  { names: ['Void Linux (glibc)'], command: 'sudo xbps-install -S bash python3 curl tar unzip coreutils' },
+  { names: ['Gentoo (glibc)'], command: 'sudo emerge --ask app-shells/bash dev-lang/python net-misc/curl app-arch/tar app-arch/unzip sys-apps/coreutils' }
+].flatMap(({names, ...options}) => names.map(name => ({name, ...options}))).sort((a, b) => a.name.localeCompare(b.name));
+LINUX_DISTROS.push({ label: 'otherDistros', note: 'otherGuide' });
 
-function linuxDistributions() {
+let selectedDistro = null;
+
+function distroName(distro) {
+  return distro.name || t(distro.label);
+}
+
+function distroPicker() {
+  return `
+    <dialog class="distro-picker" id="distro-picker" aria-labelledby="distro-picker-title">
+      <form method="dialog">
+        <div class="distro-picker-header">
+          <h3 id="distro-picker-title">${t('chooseDistro')}</h3>
+          <button type="submit" class="btn btn-outline" value="" autofocus>${t('closeDialog')}</button>
+        </div>
+        <div class="distro-picker-grid">
+          ${LINUX_DISTROS.map((distro, index) => `
+            <button type="submit" class="distro-option" value="${index}">${distroName(distro)}</button>
+          `).join('')}
+        </div>
+      </form>
+    </dialog>`;
+}
+
+function distroInstructions(distro) {
+  if (!distro) return `<p class="distro-hint">${t('chooseHint')}</p>`;
   return `
     <div class="distro-guide">
-      <h4>${t('distroGuide')}</h4>
-      <p>${t('distroIntro')}</p>
-      <details>
-        <summary>SteamOS · Steam Deck</summary>
-        <p>${t('deckGuide')}</p>
-      </details>
-      <details>
-        <summary>Fedora Silverblue · Kinoite · Bazzite</summary>
-        <p>${t('atomicGuide')}</p>
-      </details>
-      ${LINUX_PACKAGES.map(([name, command]) => `
-        <details>
-          <summary>${name}</summary>
-          <pre><code>${command}</code></pre>
-        </details>`).join('')}
-      <details>
-        <summary>${t('otherDistros')}</summary>
-        <p>${t('otherGuide')}</p>
-        <p>${t('checkTools')}</p>
-        <pre><code>command -v bash python3 curl tar unzip sha256sum</code></pre>
-      </details>
+      <h4 tabindex="-1" id="distro-name">${distroName(distro)}</h4>
+      <ol>
+        ${distro.note ? `<li>${t(distro.note)}${distro.label ? `
+          <p>${t('checkTools')}</p>
+          <pre><code>command -v bash python3 curl tar unzip sha256sum</code></pre>` : ''}</li>` : ''}
+        ${distro.command ? `<li>${t('distroIntro')}<pre><code>${distro.command}</code></pre></li>` : ''}
+        <li>
+          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
+        </li>
+        <li>
+          ${t('linuxExtract')}
+          <div class="install-command">
+            <code id="install-command">bash install-linux.sh</code>
+            <button class="btn btn-outline" type="button" id="copy-install">${t('copyCommand')}</button>
+          </div>
+          <span class="copy-status" id="copy-status" role="status"></span>
+        </li>
+        <li>${t('linuxLaunch')}</li>
+      </ol>
+      <p>${t('linuxUpdate')}</p>
       <details>
         <summary>${t('launchCommand')}</summary>
         <p>${t('troubleshoot')}</p>
@@ -254,7 +283,7 @@ function render() {
       </a>
       <div class="header-actions">
         <button class="lang-button" id="langButton" title="${t('languageButton')}" aria-label="${t('languageButton')}">${lang.toUpperCase()}</button>
-        <a class="btn btn-primary" href="#downloads">${t('download')}</a>
+        <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('download')}</a>
       </div>
     </header>
 
@@ -265,7 +294,7 @@ function render() {
           <h1>${t('title1')}<br />${t('title2')}</h1>
           <p>${t('desc')}</p>
           <div class="landing-actions">
-            <a class="btn btn-primary" href="#downloads">${t('downloads')}</a>
+            <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('downloads')}</a>
             ${DOWNLOADS.linux ? `<a class="btn btn-outline" href="#linux-install">${t('linuxGuide')}</a>` : ''}
           </div>
         </div>
@@ -311,20 +340,9 @@ function render() {
         ${DOWNLOADS.linux ? `
           <section class="install-guide" id="linux-install" aria-labelledby="linux-install-title">
             <h3 id="linux-install-title">${t('linuxGuide')}</h3>
-            <ol>
-              <li>${t('deckDesktop')}</li>
-              <li>
-                ${t('linuxExtract')}
-                <div class="install-command">
-                  <code id="install-command">bash install-linux.sh</code>
-                  <button class="btn btn-outline" type="button" id="copy-install">${t('copyCommand')}</button>
-                </div>
-                <span class="copy-status" id="copy-status" role="status"></span>
-              </li>
-              <li>${t('linuxLaunch')}</li>
-            </ol>
-            <p>${t('linuxUpdate')}</p>
-            ${linuxDistributions()}
+            <button class="btn btn-primary distro-trigger" type="button" id="choose-distro" aria-haspopup="dialog" aria-controls="distro-picker">${t('chooseDistro')}</button>
+            <div id="distro-instructions">${distroInstructions(selectedDistro)}</div>
+            ${distroPicker()}
           </section>` : ''}
       </section>
 
@@ -352,7 +370,22 @@ function render() {
       document.getElementById('langButton')?.focus();
     });
   }
-  document.getElementById('copy-install')?.addEventListener('click', async () => {
+  const picker = document.getElementById('distro-picker');
+  const instructions = document.getElementById('distro-instructions');
+  document.getElementById('choose-distro')?.addEventListener('click', () => {
+    picker.returnValue = '';
+    picker.showModal();
+  });
+  picker?.addEventListener('close', () => {
+    if (picker.returnValue === '') return;
+    const distro = LINUX_DISTROS[Number(picker.returnValue)];
+    if (!distro) return;
+    selectedDistro = distro;
+    instructions.innerHTML = distroInstructions(distro);
+    document.getElementById('distro-name')?.focus();
+  });
+  instructions?.addEventListener('click', async (event) => {
+    if (event.target.id !== 'copy-install') return;
     const command = document.getElementById('install-command');
     const status = document.getElementById('copy-status');
     try {
