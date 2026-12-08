@@ -33,7 +33,6 @@ const STRINGS = {
     copyCommand: "Copy command",
     copied: "Command copied.",
     selected: "Command selected. Press Ctrl+C to copy.",
-    download: "Download",
     install: "Download for Windows (.exe)",
     installLinux: "Download for Linux (.tar.gz)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
@@ -91,7 +90,6 @@ const STRINGS = {
     copyCommand: "Копіювати команду",
     copied: "Команду скопійовано.",
     selected: "Команду виділено. Натисни Ctrl+C, щоб скопіювати.",
-    download: "Завантажити",
     install: "Завантажити для Windows (.exe)",
     installLinux: "Завантажити для Linux (.tar.gz)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
@@ -149,7 +147,6 @@ const STRINGS = {
     copyCommand: "Копировать команду",
     copied: "Команда скопирована.",
     selected: "Команда выделена. Нажми Ctrl+C, чтобы скопировать.",
-    download: "Скачать",
     install: "Скачать для Windows (.exe)",
     installLinux: "Скачать для Linux (.tar.gz)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
@@ -283,7 +280,6 @@ function render() {
       </a>
       <div class="header-actions">
         <button class="lang-button" id="langButton" title="${t('languageButton')}" aria-label="${t('languageButton')}">${lang.toUpperCase()}</button>
-        <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('download')}</a>
       </div>
     </header>
 
