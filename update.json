@@ -1,32 +1,38 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "0.1.9",
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.0/Youtify-Update-from-0.1.9.exe",
+      "sha256": "d5f11c9bd7e5fa2a4461c80c6dfb681bd388e74ee939c01b8704989629da9669",
+      "size": 2450574
+    },
+    {
       "from": "0.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.8.exe",
-      "size": 2141068,
-      "sha256": "d74259b5a06cc182c804363485e0f7c24db471c7c594d2e895b5756f499c381a"
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.0/Youtify-Update-from-0.1.8.exe",
+      "sha256": "eb1148614d467543172e51a6cf8bf0220f1507a2f61976ed81f601d7c7463cf1",
+      "size": 2450568
     },
     {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.7.exe",
-      "size": 2447096,
-      "sha256": "329b3333dfb8844f4ff004e0a16648fdbfcfa4f3eccfffa7e7cb9ab1acfa9a3f"
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.0/Youtify-Update-from-0.1.7.exe",
+      "sha256": "76cbe461daa17e83354222ebf12f408df8d3e2dd2eebeca18c214a6d21b9a199",
+      "size": 2450579
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.6.exe",
-      "size": 2449259,
-      "sha256": "a1cd700f70c1c73d5575b72b0ca1d17220219c31fc8aba838719b0ebf220a94d"
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.0/Youtify-Update-from-0.1.6.exe",
+      "sha256": "aab2ca909f534fc44d6fa68caa8e6124b1b448f86ddbffe50199be25e39c9ed8",
+      "size": 2450579
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v0.1.9/Youtify-Update-from-0.1.5.exe",
-      "size": 2449266,
-      "sha256": "ee0cf37bad7ff4a76e8ea7cfc35c8aa2ac074479a9cfcab19791c4a34d03b1ec"
+      "url": "https://youtify-site.vercel.app/downloads/v0.2.0/Youtify-Update-from-0.1.5.exe",
+      "sha256": "0c6311f5c4a54bd4d5985737340b734bf8478e89eacc27c8fb4d590678f645b5",
+      "size": 2450579
     }
   ],
-  "notes": "Youtify автоматически удаляет уже установленные пакеты из временной папки. Плейлисты и настройки сохраняются."
+  "notes": "Обновление устанавливается в фоне. Youtify сначала ищет студийную запись, а при её отсутствии выбирает концертную версию той же песни."
 }
