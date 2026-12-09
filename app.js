@@ -2,7 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: "https://youtify-site.vercel.app/downloads/v0.3.19/Youtify-Setup.exe"
+  installer: "https://youtify-site.vercel.app/downloads/v0.1.6/Youtify-Setup.exe"
 };
 
 const LANGS = ['en', 'uk', 'ru'];
@@ -27,8 +27,7 @@ const STRINGS = {
     downloads: "Download Youtify",
     linuxRequirements: "SteamOS and other 64-bit Linux distributions",
     linuxGuide: "Install on Linux",
-    discordGuide: "Open Discord or Vesktop on this computer and sign in. Enable activity sharing in Discord, turn on “Show in Discord” in Youtify, then play a song. Your status shows the track title and your profile shows the artist. Pausing clears the current track.",
-    linuxExtract: "Extract the archive. Open the folder containing install-linux.sh, open a terminal there and run the command below. On Steam Deck, press F4 in Dolphin to open the terminal.",
+    linuxExtract: "Download and extract the archive. Open a terminal in the extracted folder and run:",
     linuxLaunch: "Open Youtify from the applications menu. Keep an internet connection for the first launch.",
     linuxUpdate: "If you have Linux 0.2.3 or earlier, install the current archive once. Later Linux updates are available in Settings → Updates.",
     copyCommand: "Copy command",
@@ -85,8 +84,7 @@ const STRINGS = {
     downloads: "Завантажити Youtify",
     linuxRequirements: "SteamOS та інші 64-бітні дистрибутиви Linux",
     linuxGuide: "Встановлення на Linux",
-    discordGuide: "Відкрий Discord або Vesktop на цьому комп’ютері й увійди в обліковий запис. Дозволь показ активності в Discord, увімкни «Показувати в Discord» у Youtify та запусти пісню. У статусі з’явиться назва треку, а в профілі — виконавець. Пауза приховує поточний трек.",
-    linuxExtract: "Розпакуй архів. У папці з файлом install-linux.sh відкрий термінал і виконай команду нижче. На Steam Deck у Dolphin для цього можна натиснути F4.",
+    linuxExtract: "Завантаж і розпакуй архів. Відкрий термінал у розпакованій папці й виконай:",
     linuxLaunch: "Відкрий Youtify з меню застосунків. Для першого запуску потрібен інтернет.",
     linuxUpdate: "Якщо використовуєш Linux-версію 0.2.3 або старішу, один раз встанови поточний архів. Наступні оновлення будуть доступні в меню «Налаштування → Оновлення».",
     copyCommand: "Копіювати команду",
@@ -143,8 +141,7 @@ const STRINGS = {
     downloads: "Скачать Youtify",
     linuxRequirements: "SteamOS и другие 64-битные дистрибутивы Linux",
     linuxGuide: "Установка на Linux",
-    discordGuide: "Открой Discord или Vesktop на этом компьютере и войди в аккаунт. В Discord разреши делиться активностью, затем включи «Показывать в Discord» в Youtify и запусти песню. В статусе появится название трека, а в профиле — исполнитель. Пауза скрывает текущий трек.",
-    linuxExtract: "Распакуй скачанный архив. В папке с файлом install-linux.sh открой терминал и выполни команду ниже. На Steam Deck в Dolphin для этого можно нажать F4.",
+    linuxExtract: "Скачай и распакуй архив. Открой терминал в распакованной папке и выполни:",
     linuxLaunch: "Открой Youtify из меню приложений. Для первого запуска понадобится интернет.",
     linuxUpdate: "Если у тебя Linux-версия 0.2.3 или старее, один раз установи текущий архив. Следующие обновления будут доступны через «Настройки → Обновления».",
     copyCommand: "Копировать команду",
@@ -265,7 +262,6 @@ function distroInstructions(distro) {
         <li>${t('linuxLaunch')}</li>
       </ol>
       <p>${t('linuxUpdate')}</p>
-      <details id="discord-guide"><summary>Discord Rich Presence</summary><p>${t('discordGuide')}</p></details>
       <details>
         <summary>${t('launchCommand')}</summary>
         <p>${t('troubleshoot')}</p>
@@ -353,7 +349,6 @@ function render() {
             <div class="feature-card">
               <h3>${t(title)}</h3>
               <p>${t(text)}</p>
-              ${title === 'f4' ? `<details><summary>Discord Rich Presence</summary><p>${t('discordGuide')}</p></details>` : ''}
             </div>`).join('')}
         </div>
       </section>
