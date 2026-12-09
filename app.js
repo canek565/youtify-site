@@ -2,7 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: "https://youtify-site.vercel.app/downloads/v0.3.18/Youtify-Setup.exe"
+  installer: "https://youtify-site.vercel.app/downloads/v0.3.19/Youtify-Setup.exe"
 };
 
 const LANGS = ['en', 'uk', 'ru'];
