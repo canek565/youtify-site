@@ -54,7 +54,7 @@ async function fetchLyrics(title, artist, album, duration, signal) {
   const url = new URL("https://lrclib.net/api/search");
   url.search = new URLSearchParams({ track_name: title, artist_name: artist });
   const response = await fetch(url, {
-    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.6 (https://youtify-site.vercel.app/)" }
+    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.7 (https://youtify-site.vercel.app/)" }
   });
   if (response.status === 429) {
     retryAfter = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;

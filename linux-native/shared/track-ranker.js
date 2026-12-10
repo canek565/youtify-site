@@ -395,3 +395,64 @@ export function previousTrackIndex(count, current, removed, wrap) {
   const index = (current < 0 ? removed : current) - 1;
   return index >= 0 && index < count ? index : wrap ? count - 1 : 0;
 }
+
+function libraryRows(count) {
+  const pointer = count && ranker?.prepare_library_items?.(count);
+  if (!pointer) return null;
+  refreshMemoryViews();
+  return new Uint32Array(ranker.memory.buffer, pointer, count * 2);
+}
+
+function matchLibraryRows(items, matches, extra = 0) {
+  const rows = libraryRows(items.length + extra);
+  if (!rows) return null;
+  for (let index = 0; index < items.length; index++) rows[index * 2 + 1] = Number(Boolean(matches(items[index])));
+  return rows;
+}
+
+function readLibraryItems(items, rows, count, newItem) {
+  return Array.from({ length: count }, (_, index) => {
+    const item = rows[index * 2];
+    return item === items.length ? newItem : items[item];
+  });
+}
+
+export function removeLibraryTrack(tracks, trackId) {
+  const matches = track => track.id === trackId;
+  const rows = matchLibraryRows(tracks, matches);
+  if (rows) return readLibraryItems(tracks, rows, ranker.retain_library_items(tracks.length));
+  return tracks.filter(track => !matches(track));
+}
+
+export function updatePlayHistory(history, track, limit) {
+  const matches = item => item.id === track.id;
+  const rows = matchLibraryRows(history, matches, 1);
+  if (rows) return readLibraryItems(history, rows, ranker.prepend_play_history(history.length, limit), track);
+  return [track, ...history.filter(item => !matches(item))].slice(0, limit);
+}
+
+export function toggleLibraryFavorite(tracks, track, matchesRecording) {
+  const matches = item => matchesRecording(item, track);
+  const rows = matchLibraryRows(tracks, matches, 1);
+  if (rows) return readLibraryItems(tracks, rows, ranker.toggle_library_favorite(tracks.length), track);
+  const remaining = tracks.filter(item => !matches(item));
+  return remaining.length === tracks.length ? [track, ...tracks] : remaining;
+}
+
+export function appendLibraryPage(existing, incoming) {
+  if (!incoming.length) return [...existing];
+  const total = existing.length + incoming.length;
+  const rows = libraryRows(total * 2);
+  if (rows) {
+    const ids = new Map();
+    for (let index = 0; index < total; index++) {
+      const track = index < existing.length ? existing[index] : incoming[index - existing.length];
+      if (!ids.has(track.id)) ids.set(track.id, ids.size);
+      rows[index * 2 + 1] = ids.get(track.id);
+    }
+    const count = ranker.select_new_page_items(existing.length, incoming.length, ids.size);
+    return [...existing, ...readLibraryItems(incoming, rows, count)];
+  }
+  const ids = new Set(existing.map(track => track.id));
+  return [...existing, ...incoming.filter(track => !ids.has(track.id))];
+}

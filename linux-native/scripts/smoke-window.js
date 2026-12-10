@@ -5,7 +5,8 @@
     const version = await window.api.appVersion();
     if (version !== window.__youtifyTestVersion) throw new Error("Wrong version: " + version);
     const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue,
-      sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor, previousTrackIndex } =
+      sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor, previousTrackIndex,
+      removeLibraryTrack, updatePlayHistory, toggleLibraryFavorite, appendLibraryPage } =
       await import("./assets/track-ranker.js");
     await loadTrackRanker();
     const tracks = [{ id: "one", plays: 1 }, { id: "two", plays: 2 }, { id: "three", plays: 1 }];
@@ -29,6 +30,14 @@
         queueRemovalCursor(2, false, 4) !== 3 || queueRemovalCursor(2, true, -1) !== 2 ||
         previousTrackIndex(3, -1, 2, false) !== 1 || previousTrackIndex(3, 0, -1, true) !== 2) {
       throw new Error("Unexpected shuffle or removal cursor");
+    }
+    const ids = items => items.map(track => track.id).join();
+    const [one, two, three] = tracks;
+    if (ids(removeLibraryTrack(tracks, "two")) !== "one,three" ||
+        ids(updatePlayHistory([one, two, one, three], one, 2)) !== "one,two" ||
+        ids(toggleLibraryFavorite(tracks, two, (left, right) => left.id === right.id)) !== "one,three" ||
+        ids(appendLibraryPage([one, two], [two, three])) !== "one,two,three") {
+      throw new Error("Unexpected library or search paging order");
     }
     const { parseSyncedLyrics, activeLyricLine, selectLyrics, useLyricsDisplay } = await import("./assets/lyrics.js");
     const lyricsStyles = document.querySelector('link[href$="/lyrics.css"]')?.sheet;
