@@ -15,6 +15,7 @@ function replace(text, old, replacement) {
   return text.replace(old, replacement);
 }
 fs.mkdirSync(path.join(runtime, "out"), { recursive: true });
+fs.copyFileSync(path.join(root, "shared", "track-engine.cjs"), path.join(runtime, "out", "track-engine.cjs"));
 for (const file of ["audio-format.cjs", "audio-requests.cjs", "audio-worker.js", "audio-worker.py", "recording.js"]) {
   const shared = file === "audio-format.cjs" ? path.join(root, "shared", file) : null;
   fs.copyFileSync(shared && fs.existsSync(shared) ? shared : path.join(source, "out", file), path.join(runtime, "out", file));
@@ -102,3 +103,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-operations-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-discovery-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "search-history-renderer.cjs"), bundle, recordingsFile]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recording-renderer.cjs"), recordingsFile]);

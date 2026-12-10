@@ -1,15 +1,6 @@
 "use strict";
 
-const { readFileSync } = require("node:fs");
-const path = require("node:path");
-
-let engine;
-try {
-  const file = path.join(__dirname, "renderer/assets/track-selection.wasm");
-  engine = new WebAssembly.Instance(new WebAssembly.Module(readFileSync(file))).exports;
-} catch {
-  // Keep playback available if the optional WebAssembly module cannot be loaded.
-}
+const engine = require("./track-engine.cjs");
 
 function codecPreference(mime, preferred) {
   if (mime.startsWith(preferred)) return 0;

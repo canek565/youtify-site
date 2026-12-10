@@ -15,6 +15,7 @@ export const loadTrackRanker = () => initialization ??= fetch(new URL("./track-s
   .then(bytes => WebAssembly.instantiate(bytes))
   .then(({ instance }) => {
     ranker = instance.exports;
+    globalThis[Symbol.for("youtify.track-engine")] = ranker;
     refreshMemoryViews();
   });
 
