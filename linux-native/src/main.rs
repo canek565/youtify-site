@@ -179,7 +179,7 @@ fn main() {
             let launcher = directory.parent().expect("release directory").join("youtify-linux.sh");
             let backend = Backend::start(app.handle().clone(), &launcher, &directory)?;
             app.manage(backend);
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Youtify")
                 .window_classname("youtify-linux")
                 .inner_size(1250.0, 800.0)
@@ -187,8 +187,21 @@ fn main() {
                     url.scheme() == "tauri" && url.host_str() == Some("localhost")
                         && matches!(url.path(), "/" | "/index.html")
                 })
-                .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
-                .build()?;
+                .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
+            #[cfg(feature = "gui-smoke")]
+            let builder = builder.on_page_load(|webview, payload| {
+                if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                    if let Ok(url) = std::env::var("YOUTIFY_TEST_AUDIO") {
+                        let script = format!(
+                            "window.__youtifyTestAudio = {};\n{}",
+                            serde_json::to_string(&url).expect("serialize test URL"),
+                            include_str!("../scripts/smoke-window.js")
+                        );
+                        let _ = webview.eval(script);
+                    }
+                }
+            });
+            let window = builder.build()?;
             #[cfg(target_os = "linux")]
             window.with_webview(|webview| {
                 use webkit2gtk::{SettingsExt, WebViewExt};

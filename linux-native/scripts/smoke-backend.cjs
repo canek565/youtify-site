@@ -92,6 +92,10 @@ const timeout = setTimeout(() => { child.kill(); process.exitCode = 1; }, 60000)
   const results = await invoke("search:songs", "Oliver Tree Superhero");
   const track = results.find(item => item.title === "Superhero" && item.artist === "Oliver Tree");
   assert.ok(track?.youtubeId, "Official track appears in search");
+  if (process.argv.includes("--catalog-only")) {
+    console.log("Native Node bridge verified search, storage dialogs and settings.");
+    return;
+  }
   const started = performance.now();
   const stream = await invoke("youtube:stream", track.youtubeId, { catalog: track, expected: track });
   assert.ok(stream, "Studio audio stream available");
