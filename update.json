@@ -365,11 +365,11 @@
     }
   ],
   "linux": {
-    "version": "0.6.3",
-    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-0.6.3.tar.gz",
-    "sha256": "fdd2f31d104e59f60193f23ab7fcb50548226b26b2ab7e34ccd78b032e3faf0d",
-    "size": 509296,
-    "notes": "Исправлен автоматический переход после окончания трека. Очередь пропускает недоступные записи и продолжает воспроизведение при перемешивании."
+    "version": "0.6.3.1",
+    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-0.6.3.1.tar.gz",
+    "sha256": "40913c24b443916f44bbe77bb8d2c24a7c1e85f15cd64d295d5c3830ffb5bea9",
+    "size": 7372675,
+    "notes": "Новая оболочка Youtify для Linux на Tauri и WebKitGTK. В меню приложений появляется ярлык Youtify. В архиве есть x86-64 и ARM64. Для работы нужны Node.js 22+, GTK 3, WebKitGTK 4.1 и GStreamer. Перед переходом рекомендуется экспортировать локальный профиль."
   },
   "notes": "Исправлен автоматический переход после окончания трека. Очередь пропускает недоступные записи и продолжает воспроизведение при перемешивании."
 }
