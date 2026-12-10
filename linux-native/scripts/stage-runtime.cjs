@@ -37,6 +37,7 @@ backend = replace(backend, 'const node = path.join(desktop.app.getAppPath(), "el
 backend = replace(backend, '      env: { ...process.env, YOUTIFY_ELECTRON_EXECUTABLE: process.execPath }', '      env: process.env');
 backend = replace(backend, 'return stream ? "youtify://app/stream" + new URL(stream).search : null;', 'return stream;');
 write(backendFile, backend);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "audio-probe-renderer.cjs"), backendFile]);
 
 let updater = read(path.join(source, "update.js"));
 updater = replace(updater, 'const { app, BrowserWindow } = require("electron");', 'const { app, askHost, emit } = require("./desktop.cjs");');

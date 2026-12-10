@@ -195,10 +195,12 @@ fn main() {
                 eprintln!("WebKit page event: {:?}, {}", payload.event(), payload.url());
                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                     if let Ok(url) = std::env::var("YOUTIFY_TEST_AUDIO") {
+                        let expected_version = std::env::var("YOUTIFY_TEST_VERSION")
+                            .unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_owned());
                         let script = format!(
                             "window.__youtifyTestAudio = {};\nwindow.__youtifyTestVersion = {:?};\n{}",
                             serde_json::to_string(&url).expect("serialize test URL"),
-                            env!("CARGO_PKG_VERSION"),
+                            expected_version,
                             include_str!("../scripts/smoke-window.js")
                         );
                         let _ = webview.eval(script);

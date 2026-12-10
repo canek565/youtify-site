@@ -52,4 +52,41 @@ function selectAudioFormats(formats, preferred) {
   return alternative ? [primary, alternative] : [primary];
 }
 
-module.exports = { selectAudioFormats };
+async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay = 120) {
+  const [primary, alternate] = formats;
+  signal?.throwIfAborted();
+  if (!primary) throw new Error("No matching audio format");
+  if (!alternate) return open(primary, signal);
+
+  const controllers = [new AbortController(), new AbortController()];
+  let winner;
+  function attempt(format, index) {
+    const attemptSignal = signal ? AbortSignal.any([signal, controllers[index].signal]) : controllers[index].signal;
+    attemptSignal.throwIfAborted();
+    return open(format, attemptSignal).then(url => {
+      if (winner || attemptSignal.aborted) {
+        discard(url);
+        throw new Error("Another audio format was selected");
+      }
+      winner = url;
+      controllers[1 - index].abort();
+      return url;
+    });
+  }
+  let timer;
+  try {
+    const first = attempt(primary, 0);
+    const second = Promise.race([
+      first.then(() => false, () => true),
+      new Promise(resolve => { timer = setTimeout(() => resolve(true), alternateDelay); })
+    ]).then(needed => {
+      if (!needed) throw new Error("Alternate audio unnecessary");
+      return attempt(alternate, 1);
+    });
+    return await Promise.any([first, second]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { selectAudioFormats, firstResponsiveFormat };
