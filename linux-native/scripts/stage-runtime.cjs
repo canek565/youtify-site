@@ -84,3 +84,4 @@ if (fs.existsSync(queuePatch)) {
   const styles = path.join(renderer, "assets", "index-BNFnkNWZ.css");
   require("node:child_process").execFileSync(process.execPath, [queuePatch, bundle, styles]);
 }
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "popularity-renderer.cjs"), bundle]);

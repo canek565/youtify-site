@@ -199,3 +199,31 @@ export function nextTrackIndex(count, current, removed, wrap) {
   const index = current < 0 ? removed : current + 1;
   return index < count ? index : wrap && count > 0 ? 0 : -1;
 }
+
+export function sortTracksByPopularity(tracks, mode) {
+  if (tracks.length < 2) return tracks;
+  const primary = mode === "catalogue" ? track => Number(track.popularity ?? 0)
+    : mode === "artist" ? track => Number(track.plays || track.popularity || 0)
+    : track => Number(track.plays) || 0;
+  const secondary = mode === "plays" ? track => Number(track.popularity) || 0 : () => 0;
+  const count = tracks.length;
+  const pointer = ranker?.prepare_popularity_rows?.(count);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Float64Array(ranker.memory.buffer, pointer, count * 3);
+    let valid = true;
+    for (const [index, track] of tracks.entries()) {
+      const score = primary(track);
+      if (Number.isNaN(score)) {
+        valid = false;
+        break;
+      }
+      rows[index * 3] = score;
+      rows[index * 3 + 1] = secondary(track);
+    }
+    if (valid && ranker.sort_popularity_rows(count) === count) {
+      return tracks.map((_, index) => tracks[rows[index * 3 + 2]]);
+    }
+  }
+  return [...tracks].sort((a, b) => primary(b) - primary(a) || secondary(b) - secondary(a));
+}
