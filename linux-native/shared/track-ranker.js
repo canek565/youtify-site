@@ -261,31 +261,35 @@ export function nextTrackIndex(count, current, removed, wrap) {
 }
 
 export function sortTracksByPopularity(tracks, mode) {
-  if (tracks.length < 2) return tracks;
   const primary = mode === "catalogue" ? track => Number(track.popularity ?? 0)
     : mode === "artist" ? track => Number(track.plays || track.popularity || 0)
     : track => Number(track.plays) || 0;
-  const secondary = mode === "plays" ? track => Number(track.popularity) || 0 : () => 0;
-  const count = tracks.length;
+  return sortByNumericRank(tracks, primary, mode === "plays" ? track => Number(track.popularity) || 0 : undefined);
+}
+
+export function sortByNumericRank(items, primary, secondary = () => 0) {
+  const count = items.length;
+  if (count < 2) return items;
   const pointer = ranker?.prepare_popularity_rows?.(count);
   if (pointer) {
     refreshMemoryViews();
     const rows = new Float64Array(ranker.memory.buffer, pointer, count * 3);
     let valid = true;
-    for (const [index, track] of tracks.entries()) {
-      const score = primary(track);
-      if (Number.isNaN(score)) {
+    for (const [index, item] of items.entries()) {
+      const score = primary(item);
+      const tieBreak = secondary(item);
+      if (Number.isNaN(score) || Number.isNaN(tieBreak)) {
         valid = false;
         break;
       }
       rows[index * 3] = score;
-      rows[index * 3 + 1] = secondary(track);
+      rows[index * 3 + 1] = tieBreak;
     }
     if (valid && ranker.sort_popularity_rows(count) === count) {
-      return tracks.map((_, index) => tracks[rows[index * 3 + 2]]);
+      return items.map((_, index) => items[rows[index * 3 + 2]]);
     }
   }
-  return [...tracks].sort((a, b) => primary(b) - primary(a) || secondary(b) - secondary(a));
+  return [...items].sort((a, b) => primary(b) - primary(a) || secondary(b) - secondary(a));
 }
 
 export function restoreCollectionOrder(tracks, queue) {
