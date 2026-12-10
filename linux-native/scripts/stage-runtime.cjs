@@ -79,3 +79,8 @@ const end = code.indexOf('    streamCache.delete(source.trackKey);', begin);
 if (begin < 0 || end < 0) throw new Error("Missing legacy media fallback");
 code = code.slice(0, begin) + code.slice(end);
 write(bundle, code);
+const queuePatch = path.join(root, "shared", "queue-renderer.cjs");
+if (fs.existsSync(queuePatch)) {
+  const styles = path.join(renderer, "assets", "index-BNFnkNWZ.css");
+  require("node:child_process").execFileSync(process.execPath, [queuePatch, bundle, styles]);
+}

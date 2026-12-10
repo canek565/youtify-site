@@ -3,7 +3,7 @@
   window.__youtifySmokeStarted = true;
   try {
     const version = await window.api.appVersion();
-    if (version !== "0.6.4") throw new Error("Wrong version: " + version);
+    if (version !== "0.6.5") throw new Error("Wrong version: " + version);
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;
     const started = performance.now();

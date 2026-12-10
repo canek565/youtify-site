@@ -157,3 +157,44 @@ export function rankSearchResults(items, queryWords) {
     return { track, score: score + popularity + (catalogueAudio && matchesTitle ? 8 : 0) + (familiar ? 70 : 0) - (alternate ? 120 : 0) };
   }).sort((a, b) => b.score - a.score).map(item => item.track);
 }
+
+export function shuffleTrackOrder(tracks, random = Math.random) {
+  const count = tracks.length;
+  const pointer = count > 1 && ranker?.prepare_queue_order?.(count);
+  if (pointer) {
+    const order = new Uint32Array(ranker.memory.buffer, pointer, count * 2);
+    for (let index = count - 1; index > 0; index--) {
+      order[index * 2 + 1] = Math.floor(random() * (index + 1));
+    }
+    order[1] = 0;
+    if (ranker.shuffle_queue_order(count) === count) {
+      refreshMemoryViews();
+      return tracks.map((_, index) => tracks[order[index * 2]]);
+    }
+  }
+  const result = [...tracks];
+  for (let index = count - 1; index > 0; index--) {
+    const swap = Math.floor(random() * (index + 1));
+    [result[index], result[swap]] = [result[swap], result[index]];
+  }
+  return result;
+}
+
+export function moveTrackOrder(tracks, from, target, after) {
+  const to = target - Number(from < target) + Number(after);
+  const indexAt = ranker?.moved_track_index;
+  if (indexAt) {
+    return tracks.map((_, index) => tracks[indexAt(index, from, to)]);
+  }
+  const result = [...tracks];
+  const [track] = result.splice(from, 1);
+  result.splice(to, 0, track);
+  return result;
+}
+
+export function nextTrackIndex(count, current, removed, wrap) {
+  const indexAt = ranker?.next_queue_index;
+  if (indexAt) return indexAt(count, current, removed, wrap);
+  const index = current < 0 ? removed : current + 1;
+  return index < count ? index : wrap && count > 0 ? 0 : -1;
+}
