@@ -1,0 +1,32 @@
+@media (prefers-reduced-motion: no-preference) {
+  .results :is(.track-grid, .artist-grid) > :nth-child(-n + 12) {
+    animation: youtify-card-enter 210ms ease-out backwards;
+  }
+  .results :is(.track-grid, .artist-grid) > :nth-child(n + 4):nth-child(-n + 6) { animation-delay: 24ms; }
+  .results :is(.track-grid, .artist-grid) > :nth-child(n + 7):nth-child(-n + 9) { animation-delay: 48ms; }
+  .results :is(.track-grid, .artist-grid) > :nth-child(n + 10):nth-child(-n + 12) { animation-delay: 72ms; }
+
+  .app-user-dropdown { animation: youtify-popover-enter 150ms ease-out; }
+  .modal-backdrop { animation: youtify-view-in 125ms ease-out; }
+  .modal-backdrop > .modal { animation: youtify-dialog-enter 180ms ease-out; }
+
+  .artist-card-art img, .album-card-cover img { transition: transform 220ms ease-out; }
+  .artist-card:is(:hover, :focus-visible) .artist-card-art img,
+  .album-card:is(:hover, :focus-visible) .album-card-cover img { transform: scale(1.045); }
+
+  .nav-item svg { transition: transform 160ms ease-out; }
+  .nav-item:is(:hover, :focus-visible) svg { transform: translateX(2px); }
+  .player :is(.icon-button, .play-button) { transition: transform 150ms ease-out, color 150ms ease, background-color 150ms ease; }
+  .player :is(.icon-button, .play-button):not(:disabled):active { transform: scale(.9); }
+  .player .play-button > svg { animation: youtify-player-icon-in 150ms ease-out; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.track-card, .track-card-art img, .track-card-play, .artist-card, .album-card, .album-card-play,
+    .nav-item, .player .icon-button, .player .play-button) { transition-duration: 0s; }
+}
+
+@keyframes youtify-card-enter { from { opacity: .55; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+@keyframes youtify-popover-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes youtify-dialog-enter { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes youtify-player-icon-in { from { opacity: .65; transform: scale(.85); } to { opacity: 1; transform: none; } }

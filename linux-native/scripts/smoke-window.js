@@ -29,6 +29,9 @@
     if (typeof useLyricsDisplay !== "function" || !lyricsStyles?.cssRules.length) {
       throw new Error("Lyrics display controls or stylesheet missing");
     }
+    if (!document.querySelector('link[href$="/motion.css"]')?.sheet?.cssRules.length) {
+      throw new Error("Interface animation stylesheet missing");
+    }
     const lyrics = parseSyncedLyrics("[00:02.00]First line\n[00:04.50]Second line");
     if (activeLyricLine(lyrics, 1) !== -1 || lyrics[activeLyricLine(lyrics, 5)]?.text !== "Second line") {
       throw new Error("Unexpected lyrics timing");
