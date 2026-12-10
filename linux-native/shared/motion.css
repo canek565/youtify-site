@@ -19,6 +19,18 @@
   .player :is(.icon-button, .play-button) { transition: transform 150ms ease-out, color 150ms ease, background-color 150ms ease; }
   .player :is(.icon-button, .play-button):not(:disabled):active { transform: scale(.9); }
   .player .play-button > svg { animation: youtify-player-icon-in 150ms ease-out; }
+  .player img.player-cover { animation: youtify-cover-change 210ms ease-out; }
+  .player .player-title, .track-row.current .track-title { animation: youtify-track-text-in 180ms ease-out; }
+  .artist-hero :is(.artist-photo, .playlist-cover) { animation: youtify-cover-change 250ms ease-out; }
+  .source-picker-list > :nth-child(-n + 6) { animation: youtify-card-enter 175ms ease-out backwards; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .sidebar-playlist-play {
+    translate: 3px 0;
+    transition: opacity 150ms ease, translate 150ms ease, background-color 150ms ease;
+  }
+  .playlist-row:is(:hover, :focus-within) .sidebar-playlist-play { translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -30,3 +42,5 @@
 @keyframes youtify-popover-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes youtify-dialog-enter { from { opacity: 0; transform: translateY(7px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes youtify-player-icon-in { from { opacity: .65; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes youtify-cover-change { from { opacity: .64; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes youtify-track-text-in { from { opacity: .62; translate: 0 2px; } to { opacity: 1; translate: 0 0; } }

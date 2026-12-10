@@ -5,7 +5,7 @@
     const version = await window.api.appVersion();
     if (version !== window.__youtifyTestVersion) throw new Error("Wrong version: " + version);
     const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue,
-      sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor } =
+      sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor, previousTrackIndex } =
       await import("./assets/track-ranker.js");
     await loadTrackRanker();
     const tracks = [{ id: "one", plays: 1 }, { id: "two", plays: 2 }, { id: "three", plays: 1 }];
@@ -26,7 +26,8 @@
       throw new Error("Unexpected playback queue");
     }
     if (pickShuffledQueueTrack(tracks, "one", new Set(["two"]), null, () => 0)?.id !== "three" ||
-        queueRemovalCursor(2, false, 4) !== 3 || queueRemovalCursor(2, true, -1) !== 2) {
+        queueRemovalCursor(2, false, 4) !== 3 || queueRemovalCursor(2, true, -1) !== 2 ||
+        previousTrackIndex(3, -1, 2, false) !== 1 || previousTrackIndex(3, 0, -1, true) !== 2) {
       throw new Error("Unexpected shuffle or removal cursor");
     }
     const { parseSyncedLyrics, activeLyricLine, selectLyrics, useLyricsDisplay } = await import("./assets/lyrics.js");

@@ -387,3 +387,11 @@ export function queueRemovalCursor(index, removingCurrent, previous) {
   if (removingCurrent) return index;
   return index < previous ? previous - 1 : -1;
 }
+
+export function previousTrackIndex(count, current, removed, wrap) {
+  const indexAt = ranker?.previous_queue_index;
+  if (indexAt) return indexAt(count, current, removed, wrap);
+  if (!count) return -1;
+  const index = (current < 0 ? removed : current) - 1;
+  return index >= 0 && index < count ? index : wrap ? count - 1 : 0;
+}
