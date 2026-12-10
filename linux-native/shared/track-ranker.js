@@ -83,6 +83,30 @@ export function pickLyricsRecord(records, albumMatches, distance) {
     distance(a) - distance(b) || Number(Boolean(b.syncedLyrics)) - Number(Boolean(a.syncedLyrics)))[0];
 }
 
+export function rankLyricsMatches(matches) {
+  const count = matches.length;
+  const pointer = count && ranker?.prepare_lyrics_matches?.(count);
+  if (pointer) {
+    const rows = new Float64Array(ranker.memory.buffer, pointer, count * 4);
+    matches.forEach(({ identity, album, distance, flags }, index) => {
+      rows.set([identity, Number(album), distance, flags], index * 4);
+    });
+    if (ranker.rank_lyrics_matches(count) === count) {
+      return matches.map((item, index) => ({ ...item, mode: rows[index * 4], score: rows[index * 4 + 1] }));
+    }
+  }
+  return matches.map(item => {
+    const { identity, album, distance, flags } = item;
+    const close = distance >= 0 && distance <= 7;
+    let mode = 0;
+    if ((flags & 1) && (close || (distance < 0 && identity === 3))) mode = 3;
+    else if ((flags & 3) && (distance <= 45 || album)) mode = 2;
+    else if ((flags & 4) && identity === 3 && (close || album)) mode = 1;
+    return { ...item, mode, score: mode * 1000 + identity * 100 + Number(album) * 45 -
+      (distance < 0 ? 20 : Math.min(distance, 60)) };
+  });
+}
+
 function searchWordDistance(left, right) {
   if (left === right) return 0;
   const a = Array.from(left);
