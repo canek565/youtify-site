@@ -184,12 +184,15 @@ fn main() {
                 .window_classname("youtify-linux")
                 .inner_size(1250.0, 800.0)
                 .on_navigation(|url| {
+                    #[cfg(feature = "gui-smoke")]
+                    eprintln!("WebKit navigation: {url}");
                     url.scheme() == "tauri" && url.host_str() == Some("localhost")
-                        && matches!(url.path(), "/" | "/index.html")
+                        && matches!(url.path(), "" | "/" | "/index.html")
                 })
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
             #[cfg(feature = "gui-smoke")]
             let builder = builder.on_page_load(|webview, payload| {
+                eprintln!("WebKit page event: {:?}, {}", payload.event(), payload.url());
                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                     if let Ok(url) = std::env::var("YOUTIFY_TEST_AUDIO") {
                         let script = format!(

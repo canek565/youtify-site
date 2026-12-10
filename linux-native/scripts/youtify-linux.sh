@@ -30,5 +30,7 @@ if ! "$root/youtify-linux.sh" --check-runtime; then
 fi
 
 export YOUTIFY_YTDLP="${YOUTIFY_YTDLP:-$cache/bin/yt-dlp}"
-export YOUTIFY_YTDLP_FAST="${YOUTIFY_YTDLP_FAST:-$cache/bin/yt-dlp-python}"
+if python3 -c 'import sys; raise SystemExit(sys.version_info < (3, 11))' 2>/dev/null; then
+    export YOUTIFY_YTDLP_FAST="${YOUTIFY_YTDLP_FAST:-$cache/bin/yt-dlp-python}"
+fi
 exec "$binary" "$@"

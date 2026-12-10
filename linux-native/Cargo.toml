@@ -10,7 +10,7 @@ gui-smoke = []
 [dependencies]
 rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
 serde_json = "1"
-tauri = { version = "2", features = ["custom-protocol"] }
+tauri = { version = "~2.12.7", features = ["custom-protocol"] }
 tauri-plugin-single-instance = "2"
 tokio = { version = "1", features = ["sync", "time"] }
 

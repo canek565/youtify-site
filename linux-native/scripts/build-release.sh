@@ -24,7 +24,7 @@ import sys
 source, dest = map(Path, sys.argv[1:])
 launcher = (source / "youtify-linux.sh").read_text()
 installer = (source / "install-linux.sh").read_text()
-head = launcher.split("unset ELECTRON_RUN_AS_NODE", 1)[0]
+head = launcher.split("unset ELECTRON_RUN_AS_NODE", 1)[0].replace("sys.version_info < (3, 10)", "sys.version_info < (3, 11)")
 assert 'SHA2-256SUMS' in head
 helper = dest / "linux" / "install-ytdlp.sh"
 helper.write_text(head + 'exit 2\n')
