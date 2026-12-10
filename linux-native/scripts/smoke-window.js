@@ -20,10 +20,16 @@
     if (merged.map(track => track.id).join() !== "two,three,spotify,one,radio") {
       throw new Error("Unexpected playback queue");
     }
-    const { parseSyncedLyrics, activeLyricLine } = await import("./assets/lyrics.js");
+    const { parseSyncedLyrics, activeLyricLine, selectLyrics } = await import("./assets/lyrics.js");
     const lyrics = parseSyncedLyrics("[00:02.00]First line\n[00:04.50]Second line");
     if (activeLyricLine(lyrics, 1) !== -1 || lyrics[activeLyricLine(lyrics, 5)]?.text !== "Second line") {
       throw new Error("Unexpected lyrics timing");
+    }
+    const record = { trackName: "Fixture", artistName: "Artist", duration: 100 };
+    const chosen = selectLyrics([{ ...record, plainLyrics: "Plain" },
+      { ...record, syncedLyrics: "[00:01.00]Timed" }], "Fixture", "Artist", "", 100);
+    if (chosen.status !== "synced" || activeLyricLine(chosen.lines, 2) !== 0 || activeLyricLine(lyrics, 5) !== 1) {
+      throw new Error("Unexpected lyrics record or stale timing table");
     }
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;

@@ -1,3 +1,5 @@
+import { timedLineIndex, pickLyricsRecord } from "./track-ranker.js";
+
 const cache = new Map();
 let retryAfter = 0;
 
@@ -18,14 +20,7 @@ export function parseSyncedLyrics(lrc) {
 }
 
 export function activeLyricLine(lines, progress) {
-  let left = 0;
-  let right = lines.length;
-  while (left < right) {
-    const middle = Math.floor((left + right) / 2);
-    if (lines[middle].time <= progress) left = middle + 1;
-    else right = middle;
-  }
-  return left - 1;
+  return timedLineIndex(lines, progress);
 }
 
 function normal(value) {
@@ -38,12 +33,11 @@ export function selectLyrics(records, title, artist, album, duration) {
   const albumKey = normal(album);
   const matches = Array.isArray(records) ? records.filter(record => record &&
     normal(record.trackName ?? record.name) === titleKey && normal(record.artistName) === artistKey &&
-    (!duration || !record.duration || Math.abs(duration - record.duration) <= 7)) : [];
+    (!duration || !record.duration || Math.abs(duration - record.duration) <= 7) &&
+    (record.instrumental || record.syncedLyrics || record.plainLyrics)) : [];
   const albumMatch = record => Boolean(albumKey && normal(record.albumName) === albumKey);
   const distance = record => duration ? Math.abs(duration - (record.duration || 0)) : 0;
-  matches.sort((left, right) => Number(albumMatch(right)) - Number(albumMatch(left)) ||
-    distance(left) - distance(right) || Number(Boolean(right.syncedLyrics)) - Number(Boolean(left.syncedLyrics)));
-  const match = matches.find(record => record.instrumental || record.syncedLyrics || record.plainLyrics);
+  const match = pickLyricsRecord(matches, albumMatch, distance);
   if (match?.instrumental) return { status: "instrumental" };
   const lines = parseSyncedLyrics(match?.syncedLyrics);
   if (lines.length) return { status: "synced", lines };
@@ -58,7 +52,7 @@ async function fetchLyrics(title, artist, album, duration, signal) {
   const url = new URL("https://lrclib.net/api/search");
   url.search = new URLSearchParams({ track_name: title, artist_name: artist });
   const response = await fetch(url, {
-    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.6.9 (https://youtify-site.vercel.app/)" }
+    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.0 (https://youtify-site.vercel.app/)" }
   });
   if (response.status === 429) {
     retryAfter = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;

@@ -1,5 +1,6 @@
 let ranker;
 let searchTitles;
+let preparedLyricLines;
 const MAX_WORD = 64;
 const MAX_TITLE = 512;
 const MAX_QUERY_WORDS = 48;
@@ -21,6 +22,48 @@ function refreshMemoryViews() {
   const buffer = ranker.memory.buffer;
   if (searchTitles?.buffer === buffer) return;
   searchTitles = new Uint32Array(buffer, ranker.search_title_buffer(), MAX_TITLE * 2);
+}
+
+export function timedLineIndex(lines, progress) {
+  if (ranker?.current_lyric_line && lines.length) {
+    if (preparedLyricLines !== lines) {
+      const pointer = ranker.prepare_lyric_times(lines.length);
+      if (pointer) {
+        refreshMemoryViews();
+        const times = new Float64Array(ranker.memory.buffer, pointer, lines.length);
+        for (let index = 0; index < lines.length; index++) times[index] = lines[index].time;
+        preparedLyricLines = lines;
+      }
+    }
+    if (preparedLyricLines === lines) return ranker.current_lyric_line(lines.length, progress);
+  }
+  let left = 0;
+  let right = lines.length;
+  while (left < right) {
+    const middle = Math.floor((left + right) / 2);
+    if (lines[middle].time <= progress) left = middle + 1;
+    else right = middle;
+  }
+  return left - 1;
+}
+
+export function pickLyricsRecord(records, albumMatches, distance) {
+  if (records.length <= 1) return records[0];
+  const count = records.length;
+  const pointer = ranker?.prepare_lyrics_records?.(count);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Float64Array(ranker.memory.buffer, pointer, count * 3);
+    for (const [index, record] of records.entries()) {
+      rows[index * 3] = Number(albumMatches(record));
+      rows[index * 3 + 1] = distance(record);
+      rows[index * 3 + 2] = Number(Boolean(record.syncedLyrics));
+    }
+    const index = ranker.choose_lyrics_record(count);
+    if (index >= 0) return records[index];
+  }
+  return [...records].sort((a, b) => Number(albumMatches(b)) - Number(albumMatches(a)) ||
+    distance(a) - distance(b) || Number(Boolean(b.syncedLyrics)) - Number(Boolean(a.syncedLyrics)))[0];
 }
 
 function searchWordDistance(left, right) {
