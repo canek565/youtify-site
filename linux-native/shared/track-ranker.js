@@ -270,3 +270,31 @@ export function collectionDuration(tracks) {
   return tracks.reduce((total, track) =>
     total + (Number.isFinite(track.durationMs) && track.durationMs > 0 ? track.durationMs : 0), 0);
 }
+
+export function buildPlaybackQueue(tracks, start = 0, radio = null) {
+  const trackCount = tracks.length;
+  const radioCount = radio?.length ?? 0;
+  const count = trackCount + radioCount;
+  start = start > 0 && start < trackCount ? start : 0;
+  const prepare = ranker?.build_playback_queue && ranker.prepare_queue_order;
+  const pointer = count && prepare?.(count);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, count * 2);
+    for (let index = 0; index < trackCount; index++) {
+      rows[index * 2 + 1] = Number(tracks[index].platform === "spotify");
+    }
+    for (let index = 0; index < radioCount; index++) {
+      rows[(trackCount + index) * 2 + 1] = Number(radio[index].platform === "spotify");
+    }
+    const size = ranker.build_playback_queue(trackCount, radioCount, start);
+    if (!start && !radio && size === count) return tracks;
+    return Array.from({ length: size }, (_, index) => {
+      const source = rows[index * 2];
+      return source < trackCount ? tracks[source] : radio[source - trackCount];
+    });
+  }
+  const ordered = start ? [...tracks.slice(start), ...tracks.slice(0, start)] : tracks;
+  const combined = radio ? [...ordered, ...radio] : ordered;
+  return combined.some(track => track.platform === "spotify") ? combined.filter(track => track.platform !== "spotify") : combined;
+}

@@ -4,7 +4,7 @@
   try {
     const version = await window.api.appVersion();
     if (version !== window.__youtifyTestVersion) throw new Error("Wrong version: " + version);
-    const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration } =
+    const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue } =
       await import("./assets/track-ranker.js");
     await loadTrackRanker();
     const tracks = [{ id: "one", plays: 1 }, { id: "two", plays: 2 }, { id: "three", plays: 1 }];
@@ -15,6 +15,10 @@
     if (restoreCollectionOrder(tracks, queue).map(track => track.id).join() !== "three,one,two" ||
         collectionDuration([{ durationMs: 40_000 }, { durationMs: 35_000 }, { durationMs: "20" }]) !== 75_000) {
       throw new Error("Unexpected playlist order or duration");
+    }
+    const merged = buildPlaybackQueue([...tracks, { id: "skip", platform: "spotify" }], 1, [{ id: "radio" }]);
+    if (merged.map(track => track.id).join() !== "two,three,one,radio") {
+      throw new Error("Unexpected playback queue");
     }
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;
