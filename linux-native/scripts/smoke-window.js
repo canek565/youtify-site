@@ -20,6 +20,11 @@
     if (merged.map(track => track.id).join() !== "two,three,spotify,one,radio") {
       throw new Error("Unexpected playback queue");
     }
+    const { parseSyncedLyrics, activeLyricLine } = await import("./assets/lyrics.js");
+    const lyrics = parseSyncedLyrics("[00:02.00]First line\n[00:04.50]Second line");
+    if (activeLyricLine(lyrics, 1) !== -1 || lyrics[activeLyricLine(lyrics, 5)]?.text !== "Second line") {
+      throw new Error("Unexpected lyrics timing");
+    }
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;
     const started = performance.now();

@@ -21,7 +21,7 @@ for (const file of ["audio-format.cjs", "audio-requests.cjs", "audio-worker.js",
 }
 fs.cpSync(path.join(source, "out", "main"), path.join(runtime, "out", "main"), { recursive: true });
 fs.cpSync(path.join(source, "out", "renderer"), renderer, { recursive: true });
-for (const file of ["track-ranker.js", "track-selection.wasm"]) {
+for (const file of ["track-ranker.js", "track-selection.wasm", "lyrics.js", "lyrics.css"]) {
   const shared = path.join(root, "shared", file);
   if (fs.existsSync(shared)) fs.copyFileSync(shared, path.join(renderer, "assets", file));
 }
@@ -87,3 +87,4 @@ if (fs.existsSync(queuePatch)) {
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "popularity-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "collection-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-queue-renderer.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "lyrics-renderer.cjs"), bundle, html]);
