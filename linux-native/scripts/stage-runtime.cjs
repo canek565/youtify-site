@@ -1,0 +1,76 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const source = path.resolve(process.argv[2] || "");
+const version = process.argv[3];
+if (!/^\d+\.\d+\.\d+\.\d+$/.test(version || "")) throw new Error("Expected a four-part Linux version.");
+const root = path.resolve(__dirname, "..");
+const runtime = path.join(root, "runtime");
+const renderer = path.join(root, "renderer");
+const read = file => fs.readFileSync(file, "utf8");
+const write = (file, data) => fs.writeFileSync(file, data);
+function replace(text, old, replacement) {
+  if (text.split(old).length !== 2) throw new Error("Unexpected input: " + old);
+  return text.replace(old, replacement);
+}
+fs.mkdirSync(path.join(runtime, "out"), { recursive: true });
+for (const file of ["audio-format.cjs", "audio-requests.cjs", "audio-worker.js", "audio-worker.py", "recording.js"]) {
+  fs.copyFileSync(path.join(source, "out", file), path.join(runtime, "out", file));
+}
+fs.cpSync(path.join(source, "out", "main"), path.join(runtime, "out", "main"), { recursive: true });
+fs.cpSync(path.join(source, "out", "renderer"), renderer, { recursive: true });
+fs.mkdirSync(path.join(runtime, "out", "renderer", "assets"), { recursive: true });
+fs.copyFileSync(path.join(renderer, "assets", "track-selection.wasm"), path.join(runtime, "out", "renderer", "assets", "track-selection.wasm"));
+fs.copyFileSync(path.join(root, "desktop.cjs"), path.join(runtime, "desktop.cjs"));
+write(path.join(runtime, "package.json"), JSON.stringify({ name: "youtify-linux", version }, null, 2) + "\n");
+write(path.join(runtime, "out", "backend.js"), 'module.exports = require("../desktop.cjs");\n');
+
+const backendFile = path.join(runtime, "out", "main", "index.js");
+let backend = read(backendFile);
+backend = replace(backend, 'const node = path.join(desktop.app.getAppPath(), "electron-node.sh");', 'const node = process.execPath;');
+backend = replace(backend, '      env: { ...process.env, YOUTIFY_ELECTRON_EXECUTABLE: process.execPath }', '      env: process.env');
+backend = replace(backend, 'return stream ? "youtify://app/stream" + new URL(stream).search : null;', 'return stream;');
+write(backendFile, backend);
+
+let updater = read(path.join(source, "update.js"));
+updater = replace(updater, 'const { app, BrowserWindow } = require("electron");', 'const { app, askHost, emit } = require("./desktop.cjs");');
+updater = replace(updater, '  for (const window of BrowserWindow.getAllWindows()) window.webContents.send("update:progress", value);',
+  '  emit("update:progress", value);');
+updater = replace(updater, '    // Wait for this process to release Electron\'s single-instance lock before relaunch.',
+  '    // Wait for the native window to exit before relaunching.');
+updater = replace(updater, 'String(process.pid), launcher]', 'process.env.YOUTIFY_NATIVE_PID, launcher]');
+updater = replace(updater, '    app.quit();', '    void askHost("quitForUpdate", null);');
+write(path.join(runtime, "update-native.cjs"), updater);
+
+const bridge = `const callbacks = new Map();
+const ipcRenderer = {
+  invoke: (name, ...args) => window.__TAURI__.core.invoke("invoke_backend", { name, args }),
+  on(name, callback) {
+    const key = name.replaceAll(":", "-");
+    const dispose = window.__TAURI__.event.listen(key, event => callback(null, event.payload));
+    callbacks.set(callback, dispose);
+  },
+  removeListener(_name, callback) {
+    callbacks.get(callback)?.then(unlisten => unlisten());
+    callbacks.delete(callback);
+  }
+};
+function exposeInMainWorld(name, api) {
+  Object.defineProperty(window, name, { value: Object.freeze(api) });
+}`;
+let preload = read(path.join(source, "preload.js"));
+preload = replace(preload, 'const electron = require("electron");', bridge);
+preload = replace(preload, 'electron.contextBridge.exposeInMainWorld("api", api);', 'exposeInMainWorld("api", api);');
+preload = preload.replaceAll("electron.ipcRenderer", "ipcRenderer");
+write(path.join(renderer, "native-bridge.js"), preload);
+const html = path.join(renderer, "index.html");
+write(html, replace(read(html).replace("connect-src 'self' https: http: wss:", "connect-src 'self' https: http: wss: ipc:"), '    <script type="module"', '    <script src="./native-bridge.js"></script>\n    <script type="module"'));
+
+const bundle = path.join(renderer, "assets", "index-Be2QB7rW.js");
+let code = read(bundle);
+const begin = code.indexOf('    if (source.url.startsWith("http://127.0.0.1:")');
+const end = code.indexOf('    streamCache.delete(source.trackKey);', begin);
+if (begin < 0 || end < 0) throw new Error("Missing legacy media fallback");
+code = code.slice(0, begin) + code.slice(end);
+write(bundle, code);

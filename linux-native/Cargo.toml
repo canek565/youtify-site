@@ -1,0 +1,22 @@
+[package]
+name = "youtify-linux"
+version = "0.6.3"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["sync", "time"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = "thin"

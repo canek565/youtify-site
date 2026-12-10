@@ -1,0 +1,53 @@
+name: Verify native Linux port
+on:
+  push:
+    branches: [test/linux-native-port]
+    paths: ["linux-native/**", ".github/workflows/verify-linux-native-port.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev librsvg2-dev xvfb xdotool desktop-file-utils dbus-x11 gstreamer1.0-plugins-good gstreamer1.0-libav
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Download and verify the base archive
+        run: |
+          curl -fsS -o base.tar.gz https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-0.6.3.tar.gz
+          echo 'fdd2f31d104e59f60193f23ab7fcb50548226b26b2ab7e34ccd78b032e3faf0d  base.tar.gz' | sha256sum -c -
+      - name: Build, install, and launch the package
+        run: |
+          bash linux-native/scripts/build-release.sh base.tar.gz 0.6.3.1
+          mkdir release
+          tar -xzf linux-native/dist/Youtify-Linux-0.6.3.1.tar.gz -C release
+          export XDG_DATA_HOME="$RUNNER_TEMP/youtify-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/youtify-config"
+          launcher=$(bash release/install-linux.sh 0.6.3.1)
+          desktop-file-validate "$XDG_DATA_HOME/applications/youtify-linux.desktop"
+          export YOUTIFY_TEST_LAUNCHER="$launcher"
+          dbus-run-session -- xvfb-run -a bash -eu -c '
+            "$YOUTIFY_TEST_LAUNCHER" &
+            app=$!
+            trap "kill $app 2>/dev/null || true" EXIT
+            timeout 25 xdotool search --sync --onlyvisible --name Youtify >/dev/null
+            grep -F "Youtify 0.6.3.1 started" "$XDG_CONFIG_HOME/youtify-linux/playback.log"
+          '
+      - name: Search and open studio audio
+        run: node linux-native/scripts/smoke-backend.cjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: youtify-native-linux-x86-64
+          path: linux-native/dist/Youtify-Linux-0.6.3.1.tar.gz
+          if-no-files-found: error
