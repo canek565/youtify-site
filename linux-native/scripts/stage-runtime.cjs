@@ -90,3 +90,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "lyrics-renderer.cjs"), bundle, html]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "player-controls.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "catalog-order-renderer.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "lyrics-display-renderer.cjs"), bundle]);

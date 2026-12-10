@@ -1,5 +1,10 @@
 .player { position: relative; }
 
+.app-shell {
+  --youtify-player-height: 92px;
+  grid-template-rows: minmax(0, 1fr) var(--youtify-player-height);
+}
+
 .lyrics-panel {
   position: absolute;
   right: clamp(8px, 2vw, 24px);
@@ -24,6 +29,7 @@
   border-bottom: 1px solid var(--border);
 }
 .lyrics-header > div { min-width: 0; }
+.lyrics-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .lyrics-header strong, .lyrics-header small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lyrics-header small { margin-top: 3px; color: var(--muted); }
 .lyrics-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 24px; overscroll-behavior: contain; }
@@ -44,3 +50,31 @@
 .lyrics-gap { height: 12px; }
 .lyrics-plain { padding: 4px 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .lyrics-status { display: grid; justify-items: start; gap: 12px; padding: 12px; color: var(--muted); }
+
+.lyrics-panel.lyrics-expanded {
+  right: 0;
+  left: 0;
+  bottom: 100%;
+  width: auto;
+  height: calc(100dvh - var(--youtify-player-height));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.lyrics-expanded .lyrics-scroll { padding-inline: max(20px, calc((100% - 780px) / 2)); }
+.lyrics-expanded .lyrics-line, .lyrics-expanded .lyrics-plain { font-size: clamp(18px, 2.5vw, 30px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lyrics-panel { animation: youtify-panel-in 145ms ease-out; }
+  .lyrics-panel.lyrics-expanded { animation-name: youtify-view-in; }
+  .lyrics-line { transition: color 150ms ease, background-color 150ms ease; }
+  .lyrics-line[aria-current="true"] { animation: youtify-lyric-highlight 200ms ease-out; }
+  .content-scroll > *, .results > .home-section { animation: youtify-view-in 150ms ease-out; }
+  .search-bar { transition: box-shadow 140ms ease, border-color 140ms ease; }
+  .search-bar:focus-within { box-shadow: 0 0 0 2px var(--border); }
+  .results .chip { transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; }
+}
+
+@keyframes youtify-view-in { from { opacity: .72; } to { opacity: 1; } }
+@keyframes youtify-panel-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes youtify-lyric-highlight { from { opacity: .68; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }

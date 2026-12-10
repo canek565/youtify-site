@@ -24,7 +24,11 @@
     if (merged.map(track => track.id).join() !== "two,three,spotify,one,radio") {
       throw new Error("Unexpected playback queue");
     }
-    const { parseSyncedLyrics, activeLyricLine, selectLyrics } = await import("./assets/lyrics.js");
+    const { parseSyncedLyrics, activeLyricLine, selectLyrics, useLyricsDisplay } = await import("./assets/lyrics.js");
+    const lyricsStyles = document.querySelector('link[href$="/lyrics.css"]')?.sheet;
+    if (typeof useLyricsDisplay !== "function" || !lyricsStyles?.cssRules.length) {
+      throw new Error("Lyrics display controls or stylesheet missing");
+    }
     const lyrics = parseSyncedLyrics("[00:02.00]First line\n[00:04.50]Second line");
     if (activeLyricLine(lyrics, 1) !== -1 || lyrics[activeLyricLine(lyrics, 5)]?.text !== "Second line") {
       throw new Error("Unexpected lyrics timing");

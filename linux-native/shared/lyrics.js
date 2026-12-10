@@ -54,7 +54,7 @@ async function fetchLyrics(title, artist, album, duration, signal) {
   const url = new URL("https://lrclib.net/api/search");
   url.search = new URLSearchParams({ track_name: title, artist_name: artist });
   const response = await fetch(url, {
-    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.2 (https://youtify-site.vercel.app/)" }
+    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.3 (https://youtify-site.vercel.app/)" }
   });
   if (response.status === 429) {
     retryAfter = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;
@@ -73,11 +73,55 @@ const messages = {
   error: "Не удалось загрузить текст"
 };
 
-export function LyricsPanel({ React, JSX, track, progress, seek, onClose, tr }) {
+export function useLyricsDisplay(React) {
+  const { useCallback, useEffect, useRef, useState } = React;
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const fullscreenShell = useRef(null);
+  const collapse = useCallback(() => {
+    const shell = fullscreenShell.current;
+    fullscreenShell.current = null;
+    setExpanded(false);
+    if (shell && document.fullscreenElement === shell) void document.exitFullscreen().catch(() => {});
+  }, []);
+  const close = useCallback(() => { collapse(); setOpen(false); }, [collapse]);
+  useEffect(() => {
+    const changed = () => {
+      if (fullscreenShell.current && document.fullscreenElement !== fullscreenShell.current) collapse();
+    };
+    document.addEventListener("fullscreenchange", changed);
+    return () => {
+      document.removeEventListener("fullscreenchange", changed);
+      const shell = fullscreenShell.current;
+      fullscreenShell.current = null;
+      if (shell && document.fullscreenElement === shell) void document.exitFullscreen().catch(() => {});
+    };
+  }, [collapse]);
+  const toggleExpanded = event => {
+    if (expanded) { collapse(); return; }
+    setExpanded(true);
+    const shell = event.currentTarget.closest(".app-shell");
+    if (!document.fullscreenElement && shell?.requestFullscreen) {
+      fullscreenShell.current = shell;
+      void shell.requestFullscreen().then(() => {
+        if (fullscreenShell.current !== shell && document.fullscreenElement === shell) {
+          void document.exitFullscreen().catch(() => {});
+        }
+      }).catch(() => {
+        if (fullscreenShell.current === shell) fullscreenShell.current = null;
+      });
+    }
+  };
+  return { open, expanded, show: () => setOpen(true), close, collapse, toggleExpanded };
+}
+
+export function LyricsPanel({ React, JSX, track, progress, seek, display, tr }) {
   const { useEffect, useRef, useState } = React;
   const [result, setResult] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const viewport = useRef(null);
+  const { expanded, close, collapse, toggleExpanded } = display;
+  const expandLabel = tr(expanded ? "Свернуть текст" : "Текст на весь экран");
   const active = result.status === "synced" ? activeLyricLine(result.lines, progress) : -1;
   const { title, artist, album, durationMs } = track;
   useEffect(() => {
@@ -104,16 +148,31 @@ export function LyricsPanel({ React, JSX, track, progress, seek, onClose, tr }) 
     const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
     container.scrollTo({ top: top - (container.clientHeight - row.offsetHeight) * 0.35,
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [active, result]);
+  }, [active, result, expanded]);
   useEffect(() => {
-    const keyboard = event => { if (event.key === "Escape") onClose(); };
+    const keyboard = event => {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.fullscreenElement) {
+        if (expanded) collapse();
+        else close();
+      }
+    };
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
-  }, [onClose]);
-  return JSX.jsxs("section", { className: "lyrics-panel", "aria-label": tr("Текст песни"), children: [
+  }, [expanded, collapse, close]);
+  return JSX.jsxs("section", { className: expanded ? "lyrics-panel lyrics-expanded" : "lyrics-panel", "aria-label": tr("Текст песни"), children: [
     JSX.jsxs("header", { className: "lyrics-header", children: [
       JSX.jsxs("div", { children: [JSX.jsx("strong", { children: title }), JSX.jsx("small", { children: artist })] }),
-      JSX.jsx("button", { type: "button", className: "icon-button", "aria-label": tr("Закрыть"), onClick: onClose, children: "×" })
+      JSX.jsxs("div", { className: "lyrics-actions", children: [
+        JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
+          "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:
+          JSX.jsx("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.8,
+            strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children:
+            JSX.jsx("path", { d: expanded
+              ? "M8 3v5H3m13-5v5h5M3 16h5v5m13-5h-5v5"
+              : "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" }) })
+        }),
+        JSX.jsx("button", { type: "button", className: "icon-button", "aria-label": tr("Закрыть"), onClick: close, children: "×" })
+      ] })
     ] }),
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
       result.status === "synced" ? result.lines.map((line, index) => line.text
