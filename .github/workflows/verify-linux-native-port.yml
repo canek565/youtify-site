@@ -45,12 +45,17 @@ jobs:
           launcher=$(bash release/install-linux.sh 0.6.6)
           desktop-file-validate "$XDG_DATA_HOME/applications/youtify-linux.desktop"
           export YOUTIFY_TEST_LAUNCHER="$launcher"
-          dbus-run-session -- xvfb-run -a bash -eu -c '
+          xvfb-run -a dbus-run-session -- bash -eu -c '
             "$YOUTIFY_TEST_LAUNCHER" &
             app=$!
             trap "kill $app 2>/dev/null || true" EXIT
-            timeout 25 xdotool search --sync --onlyvisible --name Youtify >/dev/null
-            grep -F "Youtify 0.6.6 started" "$XDG_CONFIG_HOME/youtify-linux/playback.log"
+            for attempt in $(seq 1 25); do
+              if xdotool search --onlyvisible --name "^Youtify$" >/dev/null 2>&1 &&
+                grep -F "Youtify 0.6.6 started" "$XDG_CONFIG_HOME/youtify-linux/playback.log" 2>/dev/null; then exit 0; fi
+              kill -0 "$app"
+              sleep 1
+            done
+            exit 1
           '
       - name: Test the WebKit audio path
         run: |
