@@ -181,6 +181,7 @@ export function shuffleTrackOrder(tracks, random = Math.random) {
 }
 
 export function moveTrackOrder(tracks, from, target, after) {
+  if (from === target) return tracks;
   const to = target - Number(from < target) + Number(after);
   const indexAt = ranker?.moved_track_index;
   if (indexAt) {
