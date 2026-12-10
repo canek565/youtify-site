@@ -10,16 +10,19 @@ function replace(before, after) {
 }
 
 replace('restoreCollectionOrder, collectionDuration }', 'restoreCollectionOrder, collectionDuration, buildPlaybackQueue }');
+const windowsQueue = '  const tracks = !state.playlistId ? state.results : !usesPlaylistRadio(state) ? ordered : [...ordered, ...state.playlistRadio];\n' +
+  '  return tracks.some(track => track.platform === "spotify") ? tracks.filter(track => track.platform !== "spotify") : tracks;';
+const linuxQueue = '  return !state.playlistId ? state.results : !usesPlaylistRadio(state) ? ordered : [...ordered, ...state.playlistRadio];';
+const skipSpotify = source.includes(windowsQueue);
 replace(`function playbackQueue(state) {
   const start = state.shuffle && state.playlistShuffleStartId
     ? state.playlistTracks.findIndex(track => track.id === state.playlistShuffleStartId) : 0;
   const ordered = start > 0 ? [...state.playlistTracks.slice(start), ...state.playlistTracks.slice(0, start)] : state.playlistTracks;
-  const tracks = !state.playlistId ? state.results : !usesPlaylistRadio(state) ? ordered : [...ordered, ...state.playlistRadio];
-  return tracks.some(track => track.platform === "spotify") ? tracks.filter(track => track.platform !== "spotify") : tracks;
+${skipSpotify ? windowsQueue : linuxQueue}
 }`, `function playbackQueue(state) {
-  if (!state.playlistId) return buildPlaybackQueue(state.results);
+  if (!state.playlistId) return buildPlaybackQueue(state.results, 0, null, ${skipSpotify});
   const start = state.shuffle && state.playlistShuffleStartId
     ? state.playlistTracks.findIndex(track => track.id === state.playlistShuffleStartId) : 0;
-  return buildPlaybackQueue(state.playlistTracks, start, usesPlaylistRadio(state) ? state.playlistRadio : null);
+  return buildPlaybackQueue(state.playlistTracks, start, usesPlaylistRadio(state) ? state.playlistRadio : null, ${skipSpotify});
 }`);
 fs.writeFileSync(file, source);

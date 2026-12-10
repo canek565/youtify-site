@@ -16,8 +16,8 @@
         collectionDuration([{ durationMs: 40_000 }, { durationMs: 35_000 }, { durationMs: "20" }]) !== 75_000) {
       throw new Error("Unexpected playlist order or duration");
     }
-    const merged = buildPlaybackQueue([...tracks, { id: "skip", platform: "spotify" }], 1, [{ id: "radio" }]);
-    if (merged.map(track => track.id).join() !== "two,three,one,radio") {
+    const merged = buildPlaybackQueue([...tracks, { id: "spotify", platform: "spotify" }], 1, [{ id: "radio" }], false);
+    if (merged.map(track => track.id).join() !== "two,three,spotify,one,radio") {
       throw new Error("Unexpected playback queue");
     }
     const audio = new Audio(window.__youtifyTestAudio);
