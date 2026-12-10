@@ -439,20 +439,59 @@ export function toggleLibraryFavorite(tracks, track, matchesRecording) {
   return remaining.length === tracks.length ? [track, ...tracks] : remaining;
 }
 
-export function appendLibraryPage(existing, incoming) {
-  if (!incoming.length) return [...existing];
+function selectLibraryPage(existing, incoming, keyOf, limit) {
   const total = existing.length + incoming.length;
   const rows = libraryRows(total * 2);
   if (rows) {
     const ids = new Map();
     for (let index = 0; index < total; index++) {
-      const track = index < existing.length ? existing[index] : incoming[index - existing.length];
-      if (!ids.has(track.id)) ids.set(track.id, ids.size);
-      rows[index * 2 + 1] = ids.get(track.id);
+      const key = keyOf(index < existing.length ? existing[index] : incoming[index - existing.length]);
+      if (!ids.has(key)) ids.set(key, ids.size);
+      rows[index * 2 + 1] = ids.get(key);
     }
-    const count = ranker.select_new_page_items(existing.length, incoming.length, ids.size);
-    return [...existing, ...readLibraryItems(incoming, rows, count)];
+    const count = limit === undefined ? ranker.select_new_page_items(existing.length, incoming.length, ids.size)
+      : ranker.select_distinct_library_items(existing.length, incoming.length, ids.size, limit);
+    return readLibraryItems(incoming, rows, count);
   }
-  const ids = new Set(existing.map(track => track.id));
-  return [...existing, ...incoming.filter(track => !ids.has(track.id))];
+  const ids = new Set(existing.map(keyOf));
+  if (limit === undefined) return incoming.filter(item => !ids.has(keyOf(item)));
+  const selected = [];
+  for (const item of incoming) {
+    if (selected.length === limit) break;
+    const key = keyOf(item);
+    if (ids.has(key)) continue;
+    ids.add(key);
+    selected.push(item);
+  }
+  return selected;
+}
+
+export function appendLibraryPage(existing, incoming) {
+  return [...existing, ...selectLibraryPage(existing, incoming, track => track.id)];
+}
+
+export function selectDistinctLibraryItems(existing, incoming, keyOf, limit = incoming.length) {
+  return selectLibraryPage(existing, incoming, keyOf, Math.min(limit, incoming.length));
+}
+
+export function matchesLibraryPhrase(query, title, artist, album) {
+  if (!title || (query.length !== title.length && query.length !== title.length + artist.length &&
+      query.length !== title.length + album.length)) return false;
+  if (ranker?.matches_library_phrase) {
+    const encoder = new TextEncoder();
+    const fields = [query, title, artist, album].map(value => encoder.encode(value));
+    const length = fields.reduce((sum, value) => sum + value.length, 0);
+    const pointer = ranker.prepare_library_search_text(length);
+    if (pointer) {
+      refreshMemoryViews();
+      const packed = new Uint8Array(ranker.memory.buffer, pointer, length);
+      let offset = 0;
+      for (const field of fields) {
+        packed.set(field, offset);
+        offset += field.length;
+      }
+      return Boolean(ranker.matches_library_phrase(...fields.map(value => value.length)));
+    }
+  }
+  return [title, artist + title, title + artist, album + title, title + album].includes(query);
 }

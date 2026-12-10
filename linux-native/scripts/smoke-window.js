@@ -6,7 +6,8 @@
     if (version !== window.__youtifyTestVersion) throw new Error("Wrong version: " + version);
     const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue,
       sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor, previousTrackIndex,
-      removeLibraryTrack, updatePlayHistory, toggleLibraryFavorite, appendLibraryPage } =
+      removeLibraryTrack, updatePlayHistory, toggleLibraryFavorite, appendLibraryPage,
+      selectDistinctLibraryItems, matchesLibraryPhrase } =
       await import("./assets/track-ranker.js");
     await loadTrackRanker();
     const tracks = [{ id: "one", plays: 1 }, { id: "two", plays: 2 }, { id: "three", plays: 1 }];
@@ -38,6 +39,11 @@
         ids(toggleLibraryFavorite(tracks, two, (left, right) => left.id === right.id)) !== "one,three" ||
         ids(appendLibraryPage([one, two], [two, three])) !== "one,two,three") {
       throw new Error("Unexpected library or search paging order");
+    }
+    if (!matchesLibraryPhrase("киноспокойнаяночь", "спокойнаяночь", "кино", "группакрови") ||
+        matchesLibraryPhrase("другаяночь", "спокойнаяночь", "кино", "группакрови") ||
+        ids(selectDistinctLibraryItems([one], [one, two, two, three], track => track.id, 1)) !== "two") {
+      throw new Error("Unexpected library phrase matching or radio track selection");
     }
     const { parseSyncedLyrics, activeLyricLine, selectLyrics, useLyricsDisplay } = await import("./assets/lyrics.js");
     const lyricsStyles = document.querySelector('link[href$="/lyrics.css"]')?.sheet;
