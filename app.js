@@ -16,20 +16,20 @@ const STRINGS = {
     chooseDistro: "Choose a distribution",
     chooseHint: "Choose your Linux distribution to see installation steps.",
     closeDialog: "Close",
-    distroIntro: "Install these tools only if they are missing.",
-    deckGuide: "Use Desktop Mode and run the installer from Konsole. It installs to your account without sudo.",
-    atomicGuide: "On Fedora Silverblue, Kinoite and Bazzite, use Desktop Mode and run the installer from the host terminal rather than a container. The normal Fedora package command below is for traditional installations.",
+    distroIntro: "Install the runtime packages. Check that node --version reports 22 or newer.",
+    deckGuide: "Use Desktop Mode and Konsole. The host needs Node.js 22+, GTK 3, WebKitGTK 4.1 and GStreamer with AAC and Opus support. The Youtify installer runs without sudo.",
+    atomicGuide: "Run the installer on the host system. Install the desktop runtime on the host using your distribution’s instructions.",
     otherDistros: "Other distributions and compatibility",
-    otherGuide: "The archive is for desktop Linux on x86_64 or ARM64 with glibc. Check your architecture with uname -m. Compatibility with Alpine and other musl systems, NixOS, and 32-bit Linux has not been verified.",
-    troubleshoot: "If Youtify does not open from the menu, run the launcher in a terminal to see the error. Electron needs the desktop libraries supplied by your distribution.",
+    otherGuide: "The archive supports x86-64 and ARM64 with glibc. Install Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer with AAC and Opus, Python 3, curl and xdg-utils from your distribution.",
+    troubleshoot: "If Youtify is missing from the menu, run the first command from the extracted folder. A missing libwebkit2gtk-4.1 or libjavascriptcoregtk-4.1 means you need WebKitGTK 4.1. Once installed, try the second command to open the app.",
     checkTools: "Check the required tools",
     launchCommand: "Start from the terminal",
     downloads: "Download Youtify",
-    linuxRequirements: "SteamOS and other 64-bit Linux distributions",
+    linuxRequirements: "x86-64 or ARM64 desktop · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Install on Linux",
     linuxExtract: "Download and extract the archive. Open a terminal in the extracted folder and run:",
-    linuxLaunch: "Open Youtify from the applications menu. Keep an internet connection for the first launch.",
-    linuxUpdate: "If you have Linux 0.2.3 or earlier, install the current archive once. Later Linux updates are available in Settings → Updates.",
+    linuxLaunch: "Installation prints the launcher path. Find Youtify in the applications menu. In Omarchy, press Super + Space and type Youtify.",
+    linuxUpdate: "Update through Settings → Updates. Before moving from Linux 0.6.3 or earlier, export your Youtify profile as JSON and import it after installation.",
     copyCommand: "Copy command",
     copied: "Command copied.",
     selected: "Command selected. Press Ctrl+C to copy.",
@@ -73,20 +73,20 @@ const STRINGS = {
     chooseDistro: "Вибрати дистрибутив",
     chooseHint: "Вибери свій дистрибутив Linux, щоб побачити кроки встановлення.",
     closeDialog: "Закрити",
-    distroIntro: "Встанови ці програми, якщо їх бракує.",
-    deckGuide: "У режимі стільниці запусти встановлювач із Konsole. Він встановлює Youtify для твого користувача без sudo.",
-    atomicGuide: "У Fedora Silverblue, Kinoite та Bazzite запусти встановлювач у терміналі основної системи в режимі стільниці. Команда пакетного менеджера Fedora нижче призначена для звичайних установок.",
+    distroIntro: "Встанови системні пакети. Перевір, що node --version показує версію 22 або новішу.",
+    deckGuide: "Використай режим робочого столу та Konsole. Системі потрібні Node.js 22+, GTK 3, WebKitGTK 4.1 і GStreamer із підтримкою AAC та Opus. Встановлювач Youtify працює без sudo.",
+    atomicGuide: "Запусти встановлювач на основній системі. Встанови системні бібліотеки за інструкцією дистрибутива.",
     otherDistros: "Інші дистрибутиви та сумісність",
-    otherGuide: "Архів призначений для настільного Linux на x86_64 або ARM64 з glibc. Архітектуру можна перевірити командою uname -m. Сумісність з Alpine та іншими системами на musl, NixOS і 32-бітним Linux не перевірено.",
-    troubleshoot: "Якщо Youtify не відкривається з меню, запусти його в терміналі, щоб побачити помилку. Electron потребує бібліотек графічного середовища, які постачає дистрибутив.",
+    otherGuide: "Архів підтримує x86-64 та ARM64 з glibc. Встанови Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer із AAC та Opus, Python 3, curl і xdg-utils зі свого дистрибутива.",
+    troubleshoot: "Якщо Youtify немає в меню, виконай першу команду з розпакованої папки. Якщо бракує libwebkit2gtk-4.1 або libjavascriptcoregtk-4.1, встанови WebKitGTK 4.1. Після встановлення друга команда відкриє застосунок.",
     checkTools: "Перевірити потрібні програми",
     launchCommand: "Запуск із термінала",
     downloads: "Завантажити Youtify",
-    linuxRequirements: "SteamOS та інші 64-бітні дистрибутиви Linux",
+    linuxRequirements: "Робочий стіл x86-64 або ARM64 · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Встановлення на Linux",
     linuxExtract: "Завантаж і розпакуй архів. Відкрий термінал у розпакованій папці й виконай:",
-    linuxLaunch: "Відкрий Youtify з меню застосунків. Для першого запуску потрібен інтернет.",
-    linuxUpdate: "Якщо використовуєш Linux-версію 0.2.3 або старішу, один раз встанови поточний архів. Наступні оновлення будуть доступні в меню «Налаштування → Оновлення».",
+    linuxLaunch: "Після встановлення з’явиться шлях до файлу запуску. Знайди Youtify у меню застосунків. В Omarchy натисни Super + Space і введи Youtify.",
+    linuxUpdate: "Оновлюй через Налаштування → Оновлення. Перед переходом з Linux 0.6.3 або старішої версії експортуй профіль Youtify у JSON та імпортуй після встановлення.",
     copyCommand: "Копіювати команду",
     copied: "Команду скопійовано.",
     selected: "Команду виділено. Натисни Ctrl+C, щоб скопіювати.",
@@ -130,20 +130,20 @@ const STRINGS = {
     chooseDistro: "Выбрать дистрибутив",
     chooseHint: "Выбери свой дистрибутив Linux, чтобы открыть инструкцию по установке.",
     closeDialog: "Закрыть",
-    distroIntro: "Установи эти программы, если их не хватает.",
-    deckGuide: "В режиме рабочего стола запусти установщик из Konsole. Он устанавливает Youtify для твоего пользователя без sudo.",
-    atomicGuide: "На Fedora Silverblue, Kinoite и Bazzite запусти установщик в терминале основной системы в режиме рабочего стола. Команда пакетного менеджера Fedora ниже предназначена для обычных установок.",
+    distroIntro: "Установи системные пакеты. Проверь, что node --version показывает версию 22 или новее.",
+    deckGuide: "Используй режим рабочего стола и Konsole. Системе нужны Node.js 22+, GTK 3, WebKitGTK 4.1 и GStreamer с поддержкой AAC и Opus. Установщик Youtify запускается без sudo.",
+    atomicGuide: "Запусти установщик в основной системе. Установи системные библиотеки по инструкции дистрибутива.",
     otherDistros: "Другие дистрибутивы и совместимость",
-    otherGuide: "Архив рассчитан на настольный Linux с glibc на x86_64 или ARM64. Архитектуру можно проверить командой uname -m. Совместимость с Alpine и другими системами на musl, NixOS и 32-битным Linux не проверена.",
-    troubleshoot: "Если Youtify не открывается из меню, запусти его в терминале, чтобы увидеть ошибку. Electron нужны библиотеки графической среды, которые поставляет дистрибутив.",
+    otherGuide: "Архив поддерживает x86-64 и ARM64 с glibc. Установи Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer с AAC и Opus, Python 3, curl и xdg-utils из своего дистрибутива.",
+    troubleshoot: "Если Youtify нет в меню, выполни первую команду из распакованной папки. Если не хватает libwebkit2gtk-4.1 или libjavascriptcoregtk-4.1, установи WebKitGTK 4.1. После установки вторая команда откроет приложение.",
     checkTools: "Проверка нужных программ",
     launchCommand: "Запуск из терминала",
     downloads: "Скачать Youtify",
-    linuxRequirements: "SteamOS и другие 64-битные дистрибутивы Linux",
+    linuxRequirements: "Рабочий стол x86-64 или ARM64 · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Установка на Linux",
     linuxExtract: "Скачай и распакуй архив. Открой терминал в распакованной папке и выполни:",
-    linuxLaunch: "Открой Youtify из меню приложений. Для первого запуска понадобится интернет.",
-    linuxUpdate: "Если у тебя Linux-версия 0.2.3 или старее, один раз установи текущий архив. Следующие обновления будут доступны через «Настройки → Обновления».",
+    linuxLaunch: "Установщик покажет путь к файлу запуска. Найди Youtify в меню приложений. В Omarchy нажми Super + Space и введи Youtify.",
+    linuxUpdate: "Обновляй через Настройки → Обновления. Перед переходом с Linux 0.6.3 или более ранней версии экспортируй профиль Youtify в JSON и импортируй его после установки.",
     copyCommand: "Копировать команду",
     copied: "Команда скопирована.",
     selected: "Команда выделена. Нажми Ctrl+C, чтобы скопировать.",
@@ -205,13 +205,13 @@ function setLang(next) {
 
 const LINUX_DISTROS = [
   { names: ['SteamOS (Steam Deck)'], note: 'deckGuide' },
-  { names: ['Debian', 'Ubuntu', 'Linux Mint', 'Pop!_OS', 'Zorin OS', 'elementary OS', 'Kali Linux'], command: 'sudo apt install bash python3 curl tar unzip coreutils' },
-  { names: ['Fedora', 'Nobara', 'RHEL', 'Rocky Linux', 'AlmaLinux'], command: 'sudo dnf install bash python3 curl tar unzip coreutils' },
-  { names: ['Fedora Silverblue', 'Fedora Kinoite', 'Bazzite'], note: 'atomicGuide' },
-  { names: ['Arch Linux', 'Manjaro', 'EndeavourOS', 'CachyOS', 'Garuda Linux'], command: 'sudo pacman -S --needed bash python curl tar unzip coreutils' },
-  { names: ['openSUSE Leap', 'openSUSE Tumbleweed'], command: 'sudo zypper install bash python3 curl tar unzip coreutils' },
-  { names: ['Void Linux (glibc)'], command: 'sudo xbps-install -S bash python3 curl tar unzip coreutils' },
-  { names: ['Gentoo (glibc)'], command: 'sudo emerge --ask app-shells/bash dev-lang/python net-misc/curl app-arch/tar app-arch/unzip sys-apps/coreutils' }
+  { names: ['Debian', 'Ubuntu', 'Linux Mint', 'Pop!_OS', 'Zorin OS', 'elementary OS', 'Kali Linux'], command: 'sudo apt install libwebkit2gtk-4.1-0 gstreamer1.0-plugins-good gstreamer1.0-libav python3 curl xdg-utils' },
+  { names: ['Fedora', 'Nobara', 'RHEL', 'Rocky Linux', 'AlmaLinux'], note: 'otherGuide' },
+  { names: ['Fedora Silverblue', 'Fedora Kinoite', 'Bazzite'], note: 'atomicGuide', runtime: 'otherGuide' },
+  { names: ['Omarchy', 'Arch Linux', 'Manjaro', 'EndeavourOS', 'CachyOS', 'Garuda Linux'], command: 'sudo pacman -Syu --needed nodejs webkit2gtk-4.1 gst-plugins-good gst-libav python curl xdg-utils' },
+  { names: ['openSUSE Leap', 'openSUSE Tumbleweed'], note: 'otherGuide' },
+  { names: ['Void Linux (glibc)'], note: 'otherGuide' },
+  { names: ['Gentoo (glibc)'], note: 'otherGuide' }
 ].flatMap(({names, ...options}) => names.map(name => ({name, ...options}))).sort((a, b) => a.name.localeCompare(b.name));
 LINUX_DISTROS.push({ label: 'otherDistros', note: 'otherGuide' });
 
@@ -246,7 +246,8 @@ function distroInstructions(distro) {
       <ol>
         ${distro.note ? `<li>${t(distro.note)}${distro.label ? `
           <p>${t('checkTools')}</p>
-          <pre><code>command -v bash python3 curl tar unzip sha256sum</code></pre>` : ''}</li>` : ''}
+          <pre><code>node --version; command -v python3 curl tar sha256sum</code></pre>` : ''}</li>` : ''}
+        ${distro.runtime ? `<li>${t(distro.runtime)}</li>` : ''}
         ${distro.command ? `<li>${t('distroIntro')}<pre><code>${distro.command}</code></pre></li>` : ''}
         <li>
           <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
@@ -262,9 +263,11 @@ function distroInstructions(distro) {
         <li>${t('linuxLaunch')}</li>
       </ol>
       <p>${t('linuxUpdate')}</p>
+      <p><a class="install-link" href="https://nodejs.org/en/download">Node.js 22+</a></p>
       <details>
         <summary>${t('launchCommand')}</summary>
         <p>${t('troubleshoot')}</p>
+        <pre><code>bash ./youtify-linux.sh --check-runtime</code></pre>
         <pre><code>"\${XDG_DATA_HOME:-$HOME/.local/share}/youtify-linux/current/youtify-linux.sh"</code></pre>
       </details>
     </div>`;
