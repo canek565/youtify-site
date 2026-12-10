@@ -42,6 +42,44 @@
     if (chosen.status !== "synced" || activeLyricLine(chosen.lines, 2) !== 0 || activeLyricLine(lyrics, 5) !== 1) {
       throw new Error("Unexpected lyrics record or stale timing table");
     }
+    if (window.__youtifyTestWidget) {
+      const frame = document.createElement("iframe");
+      const origin = "https://w.soundcloud.com";
+      frame.className = "soundcloud-recording";
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      frame.setAttribute("allow", "autoplay");
+      frame.src = origin + "/player/?" + new URLSearchParams({ url: window.__youtifyTestWidget });
+      await new Promise((resolve, reject) => {
+        let matched = false;
+        const send = (method, value) => frame.contentWindow?.postMessage(JSON.stringify({ method, value }), origin);
+        const finish = error => {
+          clearTimeout(timeout);
+          clearInterval(probe);
+          window.removeEventListener("message", message);
+          frame.remove();
+          if (error) reject(error);
+          else resolve();
+        };
+        const message = event => {
+          if (event.origin !== origin || event.source !== frame.contentWindow) return;
+          let data;
+          try { data = JSON.parse(event.data); } catch { return; }
+          if (!matched && data.method === "getDuration" && Number(data.value) > 150000 && Number(data.value) < 158000) {
+            matched = true;
+            send("addEventListener", "playProgress");
+            send("setVolume", 0);
+            send("play");
+          }
+          if (matched && data.method === "playProgress" && Number(data.value?.currentPosition) > 0) {
+            finish();
+          }
+        };
+        const timeout = setTimeout(() => finish(new Error("SoundCloud widget did not play the verified recording")), 13_000);
+        const probe = setInterval(() => send("getDuration"), 350);
+        window.addEventListener("message", message);
+        document.body.append(frame);
+      });
+    }
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;
     const started = performance.now();

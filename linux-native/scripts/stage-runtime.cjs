@@ -20,6 +20,9 @@ for (const file of ["audio-format.cjs", "audio-requests.cjs", "audio-worker.js",
   fs.copyFileSync(shared && fs.existsSync(shared) ? shared : path.join(source, "out", file), path.join(runtime, "out", file));
 }
 fs.cpSync(path.join(source, "out", "main"), path.join(runtime, "out", "main"), { recursive: true });
+const recordingsFile = path.join(runtime, "out", "recording.js");
+write(recordingsFile, replace(read(recordingsFile), 'const publishedRecordings = [', `const publishedRecordings = [
+  { youtubeId: "eABJky64_PU", title: "Fuck", artist: "Oliver Tree", album: "Fuck", durationMs: 154728, queries: ["Oliver Tree"], titles: ["Fuck", "F**k"], audio: true },`));
 fs.cpSync(path.join(source, "out", "renderer"), renderer, { recursive: true });
 for (const file of ["track-ranker.js", "track-selection.wasm", "lyrics.js", "lyrics.css", "motion.css"]) {
   const shared = path.join(root, "shared", file);
@@ -93,3 +96,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "catalog-order-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "lyrics-display-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "sidebar-motion-renderer.cjs"), bundle, html]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "widget-recovery-renderer.cjs"), bundle]);

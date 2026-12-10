@@ -166,6 +166,32 @@ fn executable_directory() -> std::io::Result<PathBuf> {
     Ok(exe.parent().expect("executable directory").to_path_buf())
 }
 
+fn is_local_document(url: &tauri::Url) -> bool {
+    url.scheme() == "tauri" && url.host_str() == Some("localhost")
+        && matches!(url.path(), "" | "/" | "/index.html")
+}
+
+fn is_soundcloud_widget(url: &tauri::Url) -> bool {
+    if url.scheme() != "https" || url.host_str() != Some("w.soundcloud.com")
+        || url.path() != "/player/" || !url.username().is_empty() || url.password().is_some()
+        || url.port().is_some() {
+        return false;
+    }
+    let Some((_, value)) = url.query_pairs().find(|(name, _)| name == "url") else {
+        return false;
+    };
+    let Ok(track) = tauri::Url::parse(&value) else { return false };
+    track.scheme() == "https" && track.host_str() == Some("soundcloud.com")
+        && track.username().is_empty() && track.password().is_none() && track.port().is_none()
+        && track.query().is_none() && track.fragment().is_none()
+        && track.path_segments().is_some_and(|segments| {
+            let slugs: Vec<_> = segments.collect();
+            slugs.len() == 2 && slugs.iter().all(|slug| {
+                !slug.is_empty() && slug.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+            })
+        })
+}
+
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -186,8 +212,7 @@ fn main() {
                 .on_navigation(|url| {
                     #[cfg(feature = "gui-smoke")]
                     eprintln!("WebKit navigation: {url}");
-                    url.scheme() == "tauri" && url.host_str() == Some("localhost")
-                        && matches!(url.path(), "" | "/" | "/index.html")
+                    is_local_document(url) || is_soundcloud_widget(url)
                 })
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
             #[cfg(feature = "gui-smoke")]
@@ -198,9 +223,10 @@ fn main() {
                         let expected_version = std::env::var("YOUTIFY_TEST_VERSION")
                             .unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_owned());
                         let script = format!(
-                            "window.__youtifyTestAudio = {};\nwindow.__youtifyTestVersion = {:?};\n{}",
+                            "window.__youtifyTestAudio = {};\nwindow.__youtifyTestVersion = {:?};\nwindow.__youtifyTestWidget = {:?};\n{}",
                             serde_json::to_string(&url).expect("serialize test URL"),
                             expected_version,
+                            std::env::var("YOUTIFY_TEST_WIDGET").unwrap_or_default(),
                             include_str!("../scripts/smoke-window.js")
                         );
                         let _ = webview.eval(script);
@@ -210,10 +236,22 @@ fn main() {
             let window = builder.build()?;
             #[cfg(target_os = "linux")]
             window.with_webview(|webview| {
-                use webkit2gtk::{SettingsExt, WebViewExt};
-                if let Some(settings) = WebViewExt::settings(&webview.inner()) {
+                use webkit2gtk::{glib::prelude::Cast, PolicyDecisionExt, PolicyDecisionType, ResponsePolicyDecision,
+                    ResponsePolicyDecisionExt, SettingsExt, URIRequestExt, WebViewExt};
+                let inner = webview.inner();
+                if let Some(settings) = WebViewExt::settings(&inner) {
                     settings.set_media_playback_requires_user_gesture(false);
                 }
+                inner.connect_decide_policy(|_, decision, kind| {
+                    if kind != PolicyDecisionType::Response { return false; }
+                    let Some(response) = decision.downcast_ref::<ResponsePolicyDecision>() else { return false };
+                    if !response.is_main_frame_main_resource() { return false; }
+                    let local = response.request().and_then(|request| request.uri())
+                        .and_then(|uri| tauri::Url::parse(&uri).ok()).is_some_and(|url| is_local_document(&url));
+                    if local { return false; }
+                    decision.ignore();
+                    true
+                });
             })?;
             Ok(())
         })
