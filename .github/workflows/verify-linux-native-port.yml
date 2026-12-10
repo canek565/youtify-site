@@ -8,7 +8,15 @@ permissions:
   contents: read
 jobs:
   linux:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            architecture: x86_64
+          - runner: ubuntu-22.04-arm
+            architecture: aarch64
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -48,6 +56,38 @@ jobs:
         run: node linux-native/scripts/smoke-backend.cjs
       - uses: actions/upload-artifact@v6
         with:
-          name: youtify-native-linux-x86-64
+          name: youtify-native-linux-${{ matrix.architecture }}
           path: linux-native/dist/Youtify-Linux-0.6.3.1.tar.gz
+          if-no-files-found: error
+
+  universal:
+    needs: linux
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: youtify-native-linux-*
+          path: packages
+      - name: Join the verified Linux builds
+        run: |
+          mkdir x64 arm64
+          tar -xzf packages/youtify-native-linux-x86_64/Youtify-Linux-0.6.3.1.tar.gz -C x64
+          tar -xzf packages/youtify-native-linux-aarch64/Youtify-Linux-0.6.3.1.tar.gz -C arm64
+          cmp x64/linux/runtime/package.json arm64/linux/runtime/package.json
+          diff -rq x64/linux/runtime arm64/linux/runtime
+          cp -p arm64/linux/youtify-linux-aarch64 x64/linux/
+          tar -C x64 -czf Youtify-Linux-0.6.3.1.tar.gz install-linux.sh youtify-linux.sh linux
+          python3 - <<'PY'
+          import pathlib, tarfile
+          file = pathlib.Path("Youtify-Linux-0.6.3.1.tar.gz")
+          limit = 20 * 1024 * 1024
+          with tarfile.open(file) as archive:
+              assert file.stat().st_size <= limit
+              assert sum(entry.size for entry in archive) <= limit
+          PY
+          sha256sum Youtify-Linux-0.6.3.1.tar.gz
+      - uses: actions/upload-artifact@v6
+        with:
+          name: youtify-linux-universal
+          path: Youtify-Linux-0.6.3.1.tar.gz
           if-no-files-found: error

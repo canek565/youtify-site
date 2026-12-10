@@ -12,11 +12,10 @@ cargo build --release --manifest-path "$root/Cargo.toml"
 
 dest="$stage/package"
 mkdir -p "$dest/linux/out/renderer/assets" "$root/dist"
-install -m 755 "$root/target/release/youtify-linux" "$dest/linux/youtify-linux"
+install -m 755 "$root/target/release/youtify-linux" "$dest/linux/youtify-linux-$(uname -m)"
 cp -a "$root/runtime" "$dest/linux/runtime"
 install -m 644 "$root/runtime/package.json" "$dest/linux/package.json"
 install -m 644 "$root/renderer/assets/app-icon-Df4pgHKg.png" "$dest/linux/out/renderer/assets/"
-printf '%s\n' "$(uname -m)" > "$dest/linux/architecture"
 install -m 755 "$root/scripts/youtify-linux.sh" "$dest/youtify-linux.sh"
 
 python3 - "$stage" "$dest" <<'PY'

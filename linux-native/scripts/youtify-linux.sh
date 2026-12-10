@@ -3,6 +3,7 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "$0")" && pwd -P)
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/youtify-linux"
+binary="$root/linux/youtify-linux-$(uname -m)"
 
 if [[ "${1:-}" == --install-ytdlp || "${1:-}" == --install-ytdlp-fast ]]; then
     exec "$root/linux/install-ytdlp.sh" "$@"
@@ -11,9 +12,9 @@ fi
 if [[ "${1:-}" == --check-runtime ]]; then
     command -v node >/dev/null
     node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'
-    [[ "$(uname -m)" == "$(cat "$root/linux/architecture")" ]]
+    [[ -x "$binary" ]]
     if command -v ldd >/dev/null; then
-        dependencies=$(ldd "$root/linux/youtify-linux")
+        dependencies=$(ldd "$binary")
         [[ "$dependencies" != *"not found"* ]]
     fi
     exit 0
@@ -30,4 +31,4 @@ fi
 
 export YOUTIFY_YTDLP="${YOUTIFY_YTDLP:-$cache/bin/yt-dlp}"
 export YOUTIFY_YTDLP_FAST="${YOUTIFY_YTDLP_FAST:-$cache/bin/yt-dlp-python}"
-exec "$root/linux/youtify-linux" "$@"
+exec "$binary" "$@"
