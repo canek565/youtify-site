@@ -363,3 +363,27 @@ export function buildPlaybackQueue(tracks, start = 0, radio = null, skipSpotify 
   return skipSpotify && combined.some(track => track.platform === "spotify")
     ? combined.filter(track => track.platform !== "spotify") : combined;
 }
+
+export function pickShuffledQueueTrack(tracks, currentId, tried, cached, random = Math.random) {
+  const count = tracks.length;
+  if (!count) return null;
+  const eligible = track => track.id !== currentId && !tried?.has(track.id);
+  const pointer = ranker?.collect_shuffle_candidates && ranker.prepare_queue_order(count);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, count * 2);
+    for (let index = 0; index < count; index++) rows[index * 2 + 1] = Number(eligible(tracks[index]));
+    const size = ranker.collect_shuffle_candidates(count);
+    return size ? cached ?? tracks[rows[Math.floor(random() * size) * 2]] : null;
+  }
+  const candidates = tracks.filter(eligible);
+  return candidates.length ? cached ?? candidates[Math.floor(random() * candidates.length)] : null;
+}
+
+export function queueRemovalCursor(index, removingCurrent, previous) {
+  const adjust = ranker?.queue_removal_cursor;
+  if (adjust) return adjust(index, removingCurrent, previous);
+  if (index < 0) return -1;
+  if (removingCurrent) return index;
+  return index < previous ? previous - 1 : -1;
+}

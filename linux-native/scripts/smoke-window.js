@@ -4,7 +4,8 @@
   try {
     const version = await window.api.appVersion();
     if (version !== window.__youtifyTestVersion) throw new Error("Wrong version: " + version);
-    const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue, sortByNumericRank } =
+    const { loadTrackRanker, sortTracksByPopularity, restoreCollectionOrder, collectionDuration, buildPlaybackQueue,
+      sortByNumericRank, pickShuffledQueueTrack, queueRemovalCursor } =
       await import("./assets/track-ranker.js");
     await loadTrackRanker();
     const tracks = [{ id: "one", plays: 1 }, { id: "two", plays: 2 }, { id: "three", plays: 1 }];
@@ -23,6 +24,10 @@
     const merged = buildPlaybackQueue([...tracks, { id: "spotify", platform: "spotify" }], 1, [{ id: "radio" }], false);
     if (merged.map(track => track.id).join() !== "two,three,spotify,one,radio") {
       throw new Error("Unexpected playback queue");
+    }
+    if (pickShuffledQueueTrack(tracks, "one", new Set(["two"]), null, () => 0)?.id !== "three" ||
+        queueRemovalCursor(2, false, 4) !== 3 || queueRemovalCursor(2, true, -1) !== 2) {
+      throw new Error("Unexpected shuffle or removal cursor");
     }
     const { parseSyncedLyrics, activeLyricLine, selectLyrics, useLyricsDisplay } = await import("./assets/lyrics.js");
     const lyricsStyles = document.querySelector('link[href$="/lyrics.css"]')?.sheet;
