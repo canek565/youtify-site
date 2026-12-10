@@ -10,12 +10,21 @@ if [[ "${1:-}" == --install-ytdlp || "${1:-}" == --install-ytdlp-fast ]]; then
 fi
 
 if [[ "${1:-}" == --check-runtime ]]; then
-    command -v node >/dev/null
-    node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'
-    [[ -x "$binary" ]]
+    if ! command -v node >/dev/null || ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'; then
+        printf '%s\n' 'Youtify requires Node.js 22 or newer.' >&2
+        exit 1
+    fi
+    if [[ ! -x "$binary" ]]; then
+        printf 'Youtify executable unavailable for %s: %s\n' "$(uname -m)" "$binary" >&2
+        exit 1
+    fi
     if command -v ldd >/dev/null; then
-        dependencies=$(ldd "$binary")
-        [[ "$dependencies" != *"not found"* ]]
+        if ! dependencies=$(ldd "$binary" 2>&1) || [[ "$dependencies" == *"not found"* ]]; then
+            printf '%s\n' 'Youtify could not load its system libraries:' >&2
+            printf '%s\n' "$dependencies" | grep -E 'not found|not a dynamic executable' >&2 || printf '%s\n' "$dependencies" >&2
+            printf '%s\n' 'Install GTK 3 and WebKitGTK 4.1, then run install-linux.sh again.' >&2
+            exit 1
+        fi
     fi
     exit 0
 fi

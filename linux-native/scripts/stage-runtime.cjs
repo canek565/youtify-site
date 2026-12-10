@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const source = path.resolve(process.argv[2] || "");
 const version = process.argv[3];
-if (!/^\d+\.\d+\.\d+\.\d+$/.test(version || "")) throw new Error("Expected a four-part Linux version.");
+if (!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(version || "")) throw new Error("Expected a shared or Linux-only version.");
 const root = path.resolve(__dirname, "..");
 const runtime = path.join(root, "runtime");
 const renderer = path.join(root, "renderer");
@@ -16,10 +16,15 @@ function replace(text, old, replacement) {
 }
 fs.mkdirSync(path.join(runtime, "out"), { recursive: true });
 for (const file of ["audio-format.cjs", "audio-requests.cjs", "audio-worker.js", "audio-worker.py", "recording.js"]) {
-  fs.copyFileSync(path.join(source, "out", file), path.join(runtime, "out", file));
+  const shared = file === "audio-format.cjs" ? path.join(root, "shared", file) : null;
+  fs.copyFileSync(shared && fs.existsSync(shared) ? shared : path.join(source, "out", file), path.join(runtime, "out", file));
 }
 fs.cpSync(path.join(source, "out", "main"), path.join(runtime, "out", "main"), { recursive: true });
 fs.cpSync(path.join(source, "out", "renderer"), renderer, { recursive: true });
+for (const file of ["track-ranker.js", "track-selection.wasm"]) {
+  const shared = path.join(root, "shared", file);
+  if (fs.existsSync(shared)) fs.copyFileSync(shared, path.join(renderer, "assets", file));
+}
 fs.mkdirSync(path.join(runtime, "out", "renderer", "assets"), { recursive: true });
 fs.copyFileSync(path.join(renderer, "assets", "track-selection.wasm"), path.join(runtime, "out", "renderer", "assets", "track-selection.wasm"));
 fs.copyFileSync(path.join(root, "desktop.cjs"), path.join(runtime, "desktop.cjs"));

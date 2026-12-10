@@ -1,0 +1,159 @@
+let ranker;
+let searchTitles;
+const MAX_WORD = 64;
+const MAX_TITLE = 512;
+const MAX_QUERY_WORDS = 48;
+
+let initialization;
+
+export const loadTrackRanker = () => initialization ??= fetch(new URL("./track-selection.wasm", import.meta.url))
+  .then(response => {
+    if (!response.ok) throw new Error("Track ranker unavailable");
+    return response.arrayBuffer();
+  })
+  .then(bytes => WebAssembly.instantiate(bytes))
+  .then(({ instance }) => {
+    ranker = instance.exports;
+    refreshMemoryViews();
+  });
+
+function refreshMemoryViews() {
+  const buffer = ranker.memory.buffer;
+  if (searchTitles?.buffer === buffer) return;
+  searchTitles = new Uint32Array(buffer, ranker.search_title_buffer(), MAX_TITLE * 2);
+}
+
+function searchWordDistance(left, right) {
+  if (left === right) return 0;
+  const a = Array.from(left);
+  const b = Array.from(right);
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  let earlier;
+  for (let i = 0; i < a.length; i++) {
+    const row = [i + 1];
+    for (let j = 0; j < b.length; j++) {
+      row[j + 1] = Math.min(previous[j + 1] + 1, row[j] + 1, previous[j] + Number(a[i] !== b[j]));
+      if (i > 0 && j > 0 && a[i] === b[j - 1] && a[i - 1] === b[j]) {
+        row[j + 1] = Math.min(row[j + 1], earlier[j - 1] + 1);
+      }
+    }
+    earlier = previous;
+    previous = row;
+  }
+  return previous[b.length];
+}
+
+export function fuzzyTitleScore(queryWords, titleWords) {
+  const skipped = titleWords.length - queryWords.length;
+  if (!queryWords.length || skipped < 0 || skipped > (titleWords.length >= 4 ? 2 : 1)) return 0;
+  if (searchTitles && queryWords.length <= MAX_QUERY_WORDS &&
+      [...queryWords, ...titleWords].every(word => word.length <= MAX_WORD)) {
+    const query = queryWords.join("\0");
+    const title = titleWords.join("\0");
+    if (query.length <= MAX_TITLE && title.length <= MAX_TITLE) {
+      const pack = (text, start) => {
+        let offset = start;
+        for (const letter of text) searchTitles[offset++] = letter.codePointAt(0);
+        return offset - start;
+      };
+      return ranker.search_title_score(pack(query, 0), pack(title, MAX_TITLE));
+    }
+  }
+  return fallbackTitleScore(queryWords, titleWords);
+}
+
+function fallbackTitleScore(queryWords, titleWords) {
+  const skipped = titleWords.length - queryWords.length;
+  if (!queryWords.length || skipped < 0 || skipped > (titleWords.length >= 4 ? 2 : 1)) return 0;
+  if (queryWords.length === 1 && queryWords[0].length < 5) return 0;
+  const costs = Array(queryWords.length + 1).fill(Infinity);
+  costs[0] = 0;
+  for (const titleWord of titleWords) {
+    for (let index = queryWords.length - 1; index >= 0; index--) {
+      if (costs[index] > 2) continue;
+      const word = queryWords[index];
+      const length = Math.min(word.length, titleWord.length);
+      const allowance = length >= 7 ? 2 : length >= 3 ? 1 : 0;
+      if (Math.abs(word.length - titleWord.length) > allowance) continue;
+      const distance = searchWordDistance(word, titleWord);
+      if (distance <= allowance) costs[index + 1] = Math.min(costs[index + 1], costs[index] + distance);
+    }
+  }
+  const edits = costs[queryWords.length];
+  return edits <= 2 ? 484 - skipped * 12 - edits * 12 : 0;
+}
+
+function recordingSourceFlags(track) {
+  const topic = /\s[-–—]\sTopic$/i.test(track.artist || "");
+  const verified = track.channelVerified === true || /VEVO$/i.test(track.artist || "");
+  const officialAudio = (topic || verified) && /\bofficial (?:music )?(?:audio|visualizer)\b/i.test(track.originalTitle || track.title || "");
+  return Number(topic) * 4 + Number(verified) * 8 + Number(officialAudio) * 16 +
+    Number(track.musicVideoType === "MUSIC_VIDEO_TYPE_OMV") * 32;
+}
+
+export function rankRecordings(items, expectedDuration, album, albumKey, studioPriority, studioBonus, studioMode = false) {
+  if (items.length < 2) return items;
+  const size = items.length;
+  const pointer = ranker?.prepare_candidates?.(size);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Float64Array(ranker.memory.buffer, pointer, size * 4);
+    for (let index = 0; index < size; index++) {
+      const item = items[index];
+      const offset = index * 4;
+      rows[offset] = item.durationMs || 0;
+      rows[offset + 1] = (album && item.album && albumKey(item.album) === album ? 1 : 0) +
+        (item.musicVideoType === "MUSIC_VIDEO_TYPE_ATV" ? 2 : 0) +
+        (studioMode ? recordingSourceFlags(item) : 0);
+      rows[offset + 2] = studioPriority?.(item) || 0;
+    }
+    if (ranker.rank_candidates(size, expectedDuration || 0, studioBonus) === size) {
+      return items.map((_, index) => items[rows[index * 4 + 3]]);
+    }
+  }
+
+  return items.map((item, index) => {
+    const difference = expectedDuration && item.durationMs ? Math.abs(item.durationMs - expectedDuration) : 15_000;
+    const sameAlbum = album && item.album && albumKey(item.album) === album;
+    const flags = studioMode ? recordingSourceFlags(item) : 0;
+    const sourceBonus = (flags & 4 ? 8_000 : 0) + (flags & 8 ? 2_000 : 0) + (flags & 16 ? 5_000 : 0);
+    const videoPenalty = flags & 32 ? 12_000 : 0;
+    const score = difference + index * 30 - (sameAlbum ? 20_000 : 0) - sourceBonus + videoPenalty -
+      (item.musicVideoType === "MUSIC_VIDEO_TYPE_ATV" ? studioBonus : 0);
+    return { item, score, priority: studioPriority?.(item) || 0 };
+  }).sort((a, b) => b.priority - a.priority || a.score - b.score).map(entry => entry.item);
+}
+
+export function rankSearchResults(items, queryWords) {
+  if (items.length < 2 || !queryWords) return items.map(item => item.track);
+  const pointer = ranker?.prepare_search_results(items.length);
+  if (ranker) refreshMemoryViews();
+  if (pointer) {
+    const searchResults = new Float64Array(ranker.memory.buffer, pointer, items.length * 6);
+    for (const [index, item] of items.entries()) {
+      const offset = index * 6;
+      // Keep these bits in the same order as the flags in the Rust scorer.
+      searchResults[offset] = Number(item.exactPair) | Number(item.matchesTitle) << 1 |
+        Number(item.matchesArtist) << 2 | Number(item.partial) << 3 |
+        Number(item.alternate) << 4 | Number(item.catalogueAudio) << 5 | Number(item.familiar) << 6;
+      searchResults[offset + 1] = item.fuzzyTitle;
+      searchResults[offset + 2] = item.fuzzyPair;
+      searchResults[offset + 3] = item.matched;
+      searchResults[offset + 4] = Number(item.track.plays) || 0;
+    }
+    if (ranker.rank_search_results(items.length, queryWords) === items.length) {
+      return items.map((_, index) => items[searchResults[index * 6 + 5]].track);
+    }
+  }
+
+  return items.map(item => {
+    const { track, exactPair, fuzzyPair, matchesTitle, fuzzyTitle, matchesArtist, matched, partial, catalogueAudio, alternate, familiar } = item;
+    const score = exactPair ? 600 : fuzzyPair ? fuzzyPair + 100 : matchesTitle ? 500 : fuzzyTitle || (matchesArtist ? 420
+      : matched === queryWords ? 340 : matched + Number(partial) === queryWords ? 290
+      : 200 * matched / queryWords);
+    const popularity = catalogueAudio && (matchesTitle || fuzzyTitle || fuzzyPair) && !exactPair
+      ? Math.min(54, Math.max(0, (Math.log10(Math.max(1, Number(track.plays) || 0)) - 3) * 9))
+      : 0;
+    return { track, score: score + popularity + (catalogueAudio && matchesTitle ? 8 : 0) + (familiar ? 70 : 0) - (alternate ? 120 : 0) };
+  }).sort((a, b) => b.score - a.score).map(item => item.track);
+}
