@@ -1,4 +1,4 @@
-import { timedLineIndex, pickLyricsRecord } from "./track-ranker.js";
+import { timedLineIndex, pickLyricsRecord, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
 let retryAfter = 0;
@@ -6,6 +6,8 @@ let retryAfter = 0;
 export function parseSyncedLyrics(lrc) {
   if (typeof lrc !== "string") return [];
   const offset = Number(lrc.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1] ?? 0) / 1000;
+  const parsed = parseLrcRows(lrc, offset);
+  if (parsed) return parsed.some(line => line.text) ? parsed : [];
   const lines = [];
   for (const raw of lrc.split(/\r?\n/)) {
     const stamps = raw.match(/^(?:\[\d+:[0-5]\d(?:\.\d+)?\])+/)?.[0];
@@ -52,7 +54,7 @@ async function fetchLyrics(title, artist, album, duration, signal) {
   const url = new URL("https://lrclib.net/api/search");
   url.search = new URLSearchParams({ track_name: title, artist_name: artist });
   const response = await fetch(url, {
-    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.0 (https://youtify-site.vercel.app/)" }
+    signal, credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.7.1 (https://youtify-site.vercel.app/)" }
   });
   if (response.status === 429) {
     retryAfter = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;

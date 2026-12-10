@@ -24,6 +24,23 @@ function refreshMemoryViews() {
   searchTitles = new Uint32Array(buffer, ranker.search_title_buffer(), MAX_TITLE * 2);
 }
 
+export function parseLrcRows(lrc, offset) {
+  if (!ranker?.parse_lrc || /[\uD800-\uDFFF]/u.test(lrc)) return null;
+  const input = new TextEncoder().encode(lrc);
+  const pointer = ranker.prepare_lrc(input.length);
+  if (!pointer) return null;
+  new Uint8Array(ranker.memory.buffer, pointer, input.length).set(input);
+  const count = ranker.parse_lrc(input.length, offset);
+  refreshMemoryViews();
+  if (count < 0) return null;
+  const rows = new Float64Array(ranker.memory.buffer, ranker.parsed_lrc_rows(), count * 3);
+  const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+  return Array.from({ length: count }, (_, index) => {
+    const row = index * 3;
+    return { time: rows[row], text: decoder.decode(input.subarray(rows[row + 1], rows[row + 2])).trim() };
+  });
+}
+
 export function timedLineIndex(lines, progress) {
   if (ranker?.current_lyric_line && lines.length) {
     if (preparedLyricLines !== lines) {
