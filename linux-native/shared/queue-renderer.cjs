@@ -44,6 +44,12 @@ if (process.argv[3]) {
   const css = fs.readFileSync(styles, "utf8").trimEnd();
   fs.writeFileSync(styles, css + `
 
+
+.library .track-row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 42px;
+}
+
 .library .equalizer span {
   transform-origin: bottom;
   animation-name: library-equalizer;
