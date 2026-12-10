@@ -431,6 +431,19 @@ export function updatePlayHistory(history, track, limit) {
   return [track, ...history.filter(item => !matches(item))].slice(0, limit);
 }
 
+export function updateSearchHistory(history, query) {
+  const key = query.normalize("NFKC").toLowerCase();
+  const matches = item => item.normalize("NFKC").toLowerCase() === key;
+  const rows = matchLibraryRows(history, matches, 1);
+  if (rows) return readLibraryItems(history, rows, ranker.prepend_play_history(history.length, 5), query);
+  return [query, ...history.filter(item => !matches(item))].slice(0, 5);
+}
+
+export function compatibleVideoDuration(videoMs, studioMs) {
+  if (ranker?.compatible_video_duration) return Boolean(ranker.compatible_video_duration(videoMs, studioMs));
+  return videoMs > 0 && studioMs >= videoMs * 0.65 && studioMs <= videoMs * 1.6;
+}
+
 export function toggleLibraryFavorite(tracks, track, matchesRecording) {
   const matches = item => matchesRecording(item, track);
   const rows = matchLibraryRows(tracks, matches, 1);

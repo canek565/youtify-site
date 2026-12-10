@@ -101,3 +101,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "player-navigation-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-operations-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-discovery-renderer.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "search-history-renderer.cjs"), bundle, recordingsFile]);
