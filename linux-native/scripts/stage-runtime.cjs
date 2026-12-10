@@ -85,3 +85,4 @@ if (fs.existsSync(queuePatch)) {
   require("node:child_process").execFileSync(process.execPath, [queuePatch, bundle, styles]);
 }
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "popularity-renderer.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "collection-renderer.cjs"), bundle]);

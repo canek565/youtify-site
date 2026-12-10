@@ -227,3 +227,46 @@ export function sortTracksByPopularity(tracks, mode) {
   }
   return [...tracks].sort((a, b) => primary(b) - primary(a) || secondary(b) - secondary(a));
 }
+
+export function restoreCollectionOrder(tracks, queue) {
+  const remaining = new Map(tracks.map(track => [track.id, track]));
+  const count = remaining.size;
+  if (!count || !queue.length) return [...remaining.values()];
+  const pointer = ranker?.prepare_collection_order?.(queue.length + count * 2);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, queue.length + count * 2);
+    const uniqueTracks = [...remaining.values()];
+    const indexes = new Map(uniqueTracks.map((track, index) => [track.id, index]));
+    for (let index = 0; index < queue.length; index++) {
+      rows[index] = indexes.get(queue[index].id) ?? count;
+    }
+    if (ranker.restore_collection_order(count, queue.length) === count) {
+      return uniqueTracks.map((_, index) => uniqueTracks[rows[queue.length + count + index]]);
+    }
+  }
+  const ordered = [];
+  for (const item of queue) {
+    const track = remaining.get(item.id);
+    if (!track) continue;
+    ordered.push(track);
+    remaining.delete(item.id);
+  }
+  return [...ordered, ...remaining.values()];
+}
+
+export function collectionDuration(tracks) {
+  if (!tracks.length) return 0;
+  const pointer = ranker?.prepare_collection_durations?.(tracks.length);
+  if (pointer) {
+    refreshMemoryViews();
+    const rows = new Float64Array(ranker.memory.buffer, pointer, tracks.length);
+    for (let index = 0; index < tracks.length; index++) {
+      const value = tracks[index].durationMs;
+      rows[index] = typeof value === "number" ? value : 0;
+    }
+    return ranker.total_collection_duration(tracks.length);
+  }
+  return tracks.reduce((total, track) =>
+    total + (Number.isFinite(track.durationMs) && track.durationMs > 0 ? track.durationMs : 0), 0);
+}
