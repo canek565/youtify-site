@@ -110,4 +110,10 @@ function preparedAudioAction(response, range) {
   return !reuse ? 0 : kind === 0 && response.statusCode === 206 ? 2 : 1;
 }
 
-module.exports = { openNativeAudio, preparedAudioAction };
+function audioTransportHedge(range) {
+  const initial = !range || range.startsWith("bytes=0-");
+  const windows = process.platform === "win32";
+  return engine?.audio_transport_hedge?.(windows, initial) ?? (windows ? initial ? 95 : 140 : initial ? 110 : 150);
+}
+
+module.exports = { openNativeAudio, preparedAudioAction, audioTransportHedge };

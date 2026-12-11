@@ -9,7 +9,7 @@ function replace(before, after) {
   code = code.replace(before, () => after);
 }
 replace("function openNodeAudioResponse(target, range, signal, redirects = 0) {",
-  `const { openNativeAudio, preparedAudioAction } = require("../native-audio-stream.cjs");
+  `const { openNativeAudio, preparedAudioAction, audioTransportHedge } = require("../native-audio-stream.cjs");
 async function openNodeAudioResponse(target, range, signal) {
   try {
     return await openNativeAudio({ ...target, headers: { "User-Agent": USER_AGENT$1, ...target.headers } }, range, signal);
@@ -23,6 +23,7 @@ replace("resolve(openNodeAudioResponse({ ...target, url: new URL(response.header
   "resolve(openLegacyAudioResponse({ ...target, url: new URL(response.headers.location, url).href }, range, signal, redirects + 1));");
 if (platform === "linux") {
   replace('const preferNode = target.headers?.["User-Agent"] === directPlayerUserAgent;', 'const preferNode = true;');
+  replace("preferNode ? 110 : 220", "audioTransportHedge(range)");
   const start = code.indexOf("  const held = target.prepared?.response;");
   const end = code.indexOf("      prepared.headers = { ...prepared.headers };", start);
   if (start < 0 || end < 0) throw new Error("Missing prepared audio response");
@@ -32,6 +33,7 @@ if (platform === "linux") {
     if (action === 2) {
 ` + code.slice(end);
 } else {
+  replace("timer = setTimeout(() => resolve(true), 180);", "timer = setTimeout(() => resolve(true), audioTransportHedge(range));");
   const start = code.indexOf("    const span = held?.headers");
   const end = code.indexOf("    const response = ready ||", start);
   if (start < 0 || end < 0) throw new Error("Missing prepared audio response");

@@ -1,6 +1,14 @@
-use std::io::{self, BufRead, BufReader, Read, Write};
+use std::io::{self, BufRead, Read, Write};
+#[cfg(not(windows))]
+use std::io::BufReader;
+#[cfg(not(windows))]
 use std::process::{Child, Command, Stdio};
+#[cfg(not(windows))]
 use std::sync::{Arc, Mutex};
+
+#[cfg(windows)]
+#[path = "audio-winhttp.rs"]
+mod winhttp;
 
 const MAX_HEADERS: usize = 32 * 1024;
 const AUDIO_HEADERS: &[&str] = &["content-type", "content-length", "content-range", "content-encoding"];
@@ -17,6 +25,7 @@ fn bounded_line(input: &mut impl BufRead, remain: &mut usize) -> io::Result<Stri
     Ok(line.trim_end_matches(['\r', '\n']).to_string())
 }
 
+#[cfg(any(not(windows), test))]
 fn config_string(value: &str) -> io::Result<String> {
     if value.chars().any(char::is_control) { return Err(invalid()); }
     Ok(value.replace('\\', "\\\\").replace('"', "\\\""))
@@ -78,21 +87,12 @@ fn read_response(input: &mut impl BufRead, range: &str) -> io::Result<(u16, Vec<
     }
 }
 
+#[cfg(not(windows))]
 fn start_curl(config: &str) -> io::Result<Child> {
-    let program = if cfg!(windows) {
-        std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or_else(invalid)?).join("System32/curl.exe")
-    } else {
-        std::path::PathBuf::from("curl")
-    };
-    let mut command = Command::new(program);
+    let mut command = Command::new("curl");
     command.args(["--disable", "--config", "-", "--globoff", "--no-buffer", "--silent", "--include", "--suppress-connect-headers",
         "--proto", "=https", "--connect-timeout", "3", "--speed-limit", "1", "--speed-time", "12"])
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000000);
-    }
     let mut child = command.spawn()?;
     let result = child.stdin.take().ok_or_else(invalid).and_then(|mut input| input.write_all(config.as_bytes()));
     if let Err(error) = result {
@@ -108,7 +108,7 @@ fn stream_audio() -> io::Result<()> {
     let mut remain = MAX_HEADERS;
     let url = bounded_line(&mut input, &mut remain)?;
     if !url.starts_with("https://") { return Err(invalid()); }
-    let mut config = format!("url = \"{}\"\nheader = \"Accept-Encoding: identity\"\n", config_string(&url)?);
+    let mut headers = vec!["Accept-Encoding: identity".to_string()];
     let mut range = String::new();
     loop {
         let line = bounded_line(&mut input, &mut remain)?;
@@ -117,9 +117,30 @@ fn stream_audio() -> io::Result<()> {
         let name = name.to_ascii_lowercase();
         if !matches!(name.as_str(), "user-agent" | "referer" | "origin" | "accept" | "range") { continue; }
         if name == "range" { range = value.trim().to_string(); }
-        config.push_str(&format!("header = \"{}\"\n", config_string(&line)?));
+        if line.chars().any(char::is_control) { return Err(invalid()); }
+        headers.push(line);
     }
     drop(input);
+    #[cfg(windows)]
+    {
+        std::thread::spawn(|| {
+            let _ = io::stdin().read(&mut [0u8]);
+            std::process::exit(0);
+        });
+        winhttp::stream(&url, &headers, &range)
+    }
+    #[cfg(not(windows))]
+    {
+        stream_curl(&url, &headers, &range)
+    }
+}
+
+#[cfg(not(windows))]
+fn stream_curl(url: &str, headers: &[String], range: &str) -> io::Result<()> {
+    let mut config = format!("url = \"{}\"\n", config_string(url)?);
+    for header in headers {
+        config.push_str(&format!("header = \"{}\"\n", config_string(header)?));
+    }
     let mut child = start_curl(&config)?;
     let mut curl = BufReader::new(child.stdout.take().ok_or_else(invalid)?);
     let child = Arc::new(Mutex::new(child));
@@ -129,25 +150,28 @@ fn stream_audio() -> io::Result<()> {
         let _ = watched.lock().unwrap().kill();
     });
     let result = (|| {
-        let (status, headers) = read_response(&mut curl, &range)?;
-        let mut first_byte = [0];
-        curl.read_exact(&mut first_byte)?;
-        let mut output = io::stdout().lock();
-        write!(output, "{status}\n")?;
-        for (name, value) in headers {
-            writeln!(output, "{name}: {value}")?;
-        }
-        output.write_all(b"\n")?;
-        output.write_all(&first_byte)?;
-        output.flush()?;
-        io::copy(&mut curl, &mut output)?;
-        output.flush()
+        let (status, headers) = read_response(&mut curl, range)?;
+        transfer_audio(&mut curl, status, headers)
     })();
     let mut child = child.lock().unwrap();
     if result.is_err() { let _ = child.kill(); }
     let status = child.wait()?;
     result?;
     if status.success() { Ok(()) } else { Err(invalid()) }
+}
+
+fn transfer_audio(input: &mut impl Read, status: u16, headers: Vec<(String, String)>) -> io::Result<()> {
+    let mut buffer = [0u8; 32 * 1024];
+    let first = input.read(&mut buffer)?;
+    if first == 0 { return Err(invalid()); }
+    let mut output = io::stdout().lock();
+    write!(output, "{status}\n")?;
+    for (name, value) in headers { writeln!(output, "{name}: {value}")?; }
+    output.write_all(b"\n")?;
+    output.write_all(&buffer[..first])?;
+    output.flush()?;
+    io::copy(input, &mut output)?;
+    output.flush()
 }
 
 pub fn run() {
