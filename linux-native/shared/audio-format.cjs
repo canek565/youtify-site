@@ -43,7 +43,9 @@ function selectAudioFormats(formats, preferred) {
   return alternative ? [primary, alternative] : [primary];
 }
 
-async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay = 120) {
+const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 170;
+
+async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay = engine?.playback_hedge_delay?.(0) ?? 40) {
   const [primary, alternate] = formats;
   signal?.throwIfAborted();
   if (!primary) throw new Error("No matching audio format");
@@ -80,4 +82,4 @@ async function firstResponsiveFormat(formats, open, discard, signal, alternateDe
   }
 }
 
-module.exports = { selectAudioFormats, firstResponsiveFormat };
+module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay };

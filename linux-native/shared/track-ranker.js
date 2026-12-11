@@ -469,6 +469,29 @@ export function compatibleVideoDuration(videoMs, studioMs) {
   return videoMs > 0 && studioMs >= videoMs * 0.65 && studioMs <= videoMs * 1.6;
 }
 
+export function playbackHedgeDelay(stage) {
+  return ranker?.playback_hedge_delay?.(stage) ?? ([40, 170, 40, 65, 100][stage] ?? 0);
+}
+
+export function selectPlaybackCandidates(items, seen, live, includeVideo, retryLive) {
+  const count = items.length;
+  const pointer = count && ranker?.prepare_playback_candidates?.(count);
+  const isArtTrack = item => item.musicVideoType === "MUSIC_VIDEO_TYPE_ATV";
+  const isVideo = item => item.musicVideoType === "MUSIC_VIDEO_TYPE_OMV";
+  if (pointer) {
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, count);
+    for (const [index, item] of items.entries()) {
+      rows[index] = Number(Boolean(item.youtubeId)) | (Number(isArtTrack(item)) << 1) |
+        (Number(isVideo(item)) << 2) | (Number(seen.has(item.youtubeId)) << 3) |
+        (Number(Boolean(seen.get(item.youtubeId))) << 4);
+    }
+    const selected = ranker.select_playback_candidates(count, Number(live), Number(includeVideo), Number(retryLive));
+    return Array.from({ length: selected }, (_, index) => items[rows[index]]);
+  }
+  return items.filter(item => item.youtubeId && (live || includeVideo || !isVideo(item)) &&
+    (!seen.has(item.youtubeId) || (isArtTrack(item) && !seen.get(item.youtubeId) && (!live || retryLive))));
+}
+
 export function toggleLibraryFavorite(tracks, track, matchesRecording) {
   const matches = item => matchesRecording(item, track);
   const rows = matchLibraryRows(tracks, matches, 1);

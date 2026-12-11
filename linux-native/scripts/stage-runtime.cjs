@@ -104,3 +104,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-discovery-renderer.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "search-history-renderer.cjs"), bundle, recordingsFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recording-renderer.cjs"), recordingsFile]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-startup.cjs"), backendFile, bundle, "linux"]);
