@@ -19,6 +19,10 @@ edit(backend, [[
 ]]);
 
 edit(renderer, [
+  ['toggleLibrarySubscription(followed, { id, name, artwork, popularity, trackIds, externalUrl }, sameSubscription)', `toggleLibrarySubscription(followed, {
+      id, name, artwork, popularity, trackIds, externalUrl,
+      source: artist.source, soundCloudAccount: artist.soundCloudAccount, seedTrack: artist.seedTrack
+    }, sameSubscription)`],
   ['function sameSubscription(first, second) {', `function sameSubscription(first, second) {
   if (first.id?.startsWith("artist:sc:") || second.id?.startsWith("artist:sc:")) return first.id === second.id;`],
   ['    if (artist.artwork) return;', '    if (artist.artwork || artist.source === "soundcloud") return;'],
