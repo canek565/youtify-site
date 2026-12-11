@@ -1,6 +1,7 @@
 "use strict";
 
 const { spawn } = require("node:child_process");
+const { Readable } = require("node:stream");
 const path = require("node:path");
 const engine = require("./track-engine.cjs");
 
@@ -98,22 +99,50 @@ function openNativeAudio(target, range, signal) {
 function preparedAudioAction(response, range) {
   if (!response || response.destroyed || response.readableEnded) return 0;
   const span = response.headers["content-range"]?.match(/^bytes 0-(\d+)\/(\d+)$/);
-  const end = span ? Number(span[1]) : -1;
-  const total = span ? Number(span[2]) : -1;
+  const length = /^\d+$/.test(response.headers["content-length"] || "") ? Number(response.headers["content-length"]) : -1;
+  const total = span ? Number(span[2]) : response.statusCode === 200 ? length : -1;
+  const end = span ? Number(span[1]) : total - 1;
   const bounded = /^bytes=0-(\d+)$/.exec(range || "");
   const kind = !range ? 0 : range === "bytes=0-" ? 1 : bounded ? 2 : 3;
   const requested = bounded ? Number(bounded[1]) : -1;
+  if (kind === 2 && (!Number.isSafeInteger(total) || !Number.isSafeInteger(end) || !Number.isSafeInteger(requested))) return 0;
   const action = engine?.prepared_audio_action?.(response.statusCode, kind, end, total, requested);
   if (action !== undefined) return action;
+  if (kind === 2 && requested >= 0 && requested <= end && end < total) {
+    return response.statusCode === 206 && requested === end ? 1 : 3;
+  }
   const full = response.statusCode === 200 || Boolean(span && end + 1 === total);
   const reuse = kind === 0 ? full : kind === 1 || kind === 2 && Boolean(span) && end === requested;
   return !reuse ? 0 : kind === 0 && response.statusCode === 206 ? 2 : 1;
 }
 
+function preparedAudioPrefix(response, range, head = false) {
+  const last = Number(range.slice("bytes=0-".length));
+  const total = response.headers["content-range"]?.split("/")[1] ?? response.headers["content-length"];
+  const length = last + 1;
+  async function* prefix() {
+    let remaining = length;
+    for await (const chunk of response) {
+      const take = Math.min(chunk.length, remaining);
+      yield chunk.subarray(0, take);
+      remaining -= take;
+      if (!remaining) return;
+    }
+  }
+  const stream = head ? Readable.from([]) : Readable.from(prefix(), { objectMode: false });
+  if (!head) stream.once("close", () => response.destroy());
+  return Object.assign(stream, {
+    statusCode: 206,
+    headers: {
+      ...response.headers, "content-range": `bytes 0-${last}/${total}`, "content-length": String(length)
+    }
+  });
+}
+
 function audioTransportHedge(range) {
   const initial = !range || range.startsWith("bytes=0-");
   const windows = process.platform === "win32";
-  return engine?.audio_transport_hedge?.(windows, initial) ?? (windows ? initial ? 95 : 140 : initial ? 110 : 150);
+  return engine?.audio_transport_hedge?.(windows, initial) ?? (windows ? initial ? 55 : 140 : initial ? 70 : 150);
 }
 
-module.exports = { openNativeAudio, preparedAudioAction, audioTransportHedge };
+module.exports = { openNativeAudio, preparedAudioAction, preparedAudioPrefix, audioTransportHedge };
