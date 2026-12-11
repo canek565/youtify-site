@@ -84,7 +84,7 @@ async function checkDiscord() {
 }
 const timeout = setTimeout(() => { child.kill(); process.exitCode = 1; }, 60000);
 (async () => {
-  assert.equal(await invoke("app:version"), "1.0.3");
+  assert.equal(await invoke("app:version"), require("../tauri.conf.json").version);
   await invoke("view:zoom", 115);
   assert.equal(await invoke("accounts:pick"), 0);
   await assert.rejects(invoke("invalid:call"), /Unknown Youtify operation/);
