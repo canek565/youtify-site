@@ -15,7 +15,7 @@
 На Linux с Rust и библиотеками разработки WebKitGTK 4.1:
 
 ```sh
-bash linux-native/scripts/build-release.sh /path/to/Youtify-Linux-0.6.3.tar.gz 1.0.5
+bash linux-native/scripts/build-release.sh /path/to/Youtify-Linux-0.6.3.tar.gz 1.0.6
 node linux-native/scripts/smoke-backend.cjs
 ```
 

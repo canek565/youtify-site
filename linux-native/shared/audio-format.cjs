@@ -39,11 +39,12 @@ function selectAudioFormats(formats, preferred) {
   });
   const primary = ordered[0];
   const alternative = ordered.find(format => format.url !== primary.url &&
-    format.mimeType.split(";")[0] !== primary.mimeType.split(";")[0]);
+    format.mimeType.split(";")[0] !== primary.mimeType.split(";")[0]) ||
+    ordered.find(format => format.url !== primary.url);
   return alternative ? [primary, alternative] : [primary];
 }
 
-const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 170;
+const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 95;
 
 function waitForAudioBytes(stream, signal, timeout = engine?.audio_probe_timeout?.() ?? 1500) {
   if (stream.readableLength > 0) return Promise.resolve();

@@ -130,4 +130,5 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "audio-first-byte.cjs"), backendFile, "linux"]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-audio-reopen.cjs"), backendFile, "linux"]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-startup-recovery.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "studio-startup.cjs"), backendFile, bundle, "linux"]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mp3-integration.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js")]);

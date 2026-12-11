@@ -1158,8 +1158,8 @@ export function recordingResolutionPhase(edit, live, afterStudio, allowLive, art
 export function recordingLookupPlan(query, direct, album, albumLength, retry) {
   if (!query) return [];
   const flags = 1 | Number(direct) * 2 | Number(album) * 4 | Number(albumLength) * 8 | Number(retry) * 16;
-  const fallback = [direct ? playbackHedgeDelay(2) : 0, direct ? 220 : 100, 0, 0,
-    album ? 280 : -1, albumLength ? -1 : 200, retry ? 0 : -1];
+  const fallback = [direct ? playbackHedgeDelay(2) : 0, direct ? 100 : 60, 0, 0,
+    album ? 130 : -1, albumLength ? -1 : 150, retry ? 0 : -1];
   return fallback.map((delay, stage) => ranker?.recording_lookup_delay?.(stage, flags) ?? delay);
 }
 
@@ -1170,7 +1170,7 @@ export function recordingBatchEnd(count, offset, cancelled) {
 
 export function recordingSearchDelay(stage, retry = false) {
   return ranker?.recording_search_delay?.(stage, retry) ??
-    ([retry ? 0 : 100, 180, 280, 200, retry ? playbackHedgeDelay(4) : 160, 100, 120][stage] || 0);
+    ([retry ? 0 : 65, 60, 130, 150, retry ? playbackHedgeDelay(4) : 160, 100, 120][stage] || 0);
 }
 
 export function beginRecordingAttempt() {
