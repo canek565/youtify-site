@@ -45,7 +45,7 @@ function selectAudioFormats(formats, preferred) {
 
 const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 170;
 
-function waitForAudioBytes(stream, signal, timeout = 850) {
+function waitForAudioBytes(stream, signal, timeout = engine?.audio_probe_timeout?.() ?? 1500) {
   if (stream.readableLength > 0) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const cleanup = () => {

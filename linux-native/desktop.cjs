@@ -57,6 +57,7 @@ module.exports = {
   dialog: {
     chooseProfileFolder: title => askHost("chooseProfileFolder", title),
     showOpenDialog: options => askHost("openFile", options.title),
+    chooseAudioFile: title => askHost("openAudioFile", title),
   },
   shell: { openExternal: url => askHost("openUrl", url) },
   setZoom: percent => askHost("setZoom", percent),

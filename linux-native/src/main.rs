@@ -120,11 +120,13 @@ impl Backend {
 fn handle_host(app: &AppHandle, message: &Value) -> Reply {
     let value = &message["value"];
     match message["name"].as_str() {
-        Some("openFile") => {
-            let file = rfd::FileDialog::new()
-                .set_title(value.as_str().unwrap_or("Импорт профиля"))
-                .add_filter("JSON", &["json"])
-                .pick_file();
+        Some("openFile" | "openAudioFile") => {
+            let dialog = rfd::FileDialog::new().set_title(value.as_str().unwrap_or("Открыть файл"));
+            let file = if message["name"] == "openAudioFile" {
+                dialog.add_filter("Audio", &["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac", "wma", "webm", "aiff"])
+            } else {
+                dialog.add_filter("JSON", &["json"])
+            }.pick_file();
             Ok(match file {
                 Some(path) => json!({"canceled":false,"filePaths":[path]}),
                 None => json!({"canceled":true,"filePaths":[]}),
@@ -196,9 +198,10 @@ fn is_soundcloud_widget(url: &tauri::Url) -> bool {
 }
 
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--audio-stream") {
-        audio_stream::run();
-        return;
+    match std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("--audio-stream") => return audio_stream::run(),
+        Some("--export-mp3") => return audio_stream::mp3_export::run(),
+        _ => {}
     }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {

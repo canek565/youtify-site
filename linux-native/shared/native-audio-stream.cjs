@@ -96,7 +96,7 @@ function openNativeAudio(target, range, signal) {
 }
 
 function preparedAudioAction(response, range) {
-  if (!response || response.destroyed) return 0;
+  if (!response || response.destroyed || response.readableEnded) return 0;
   const span = response.headers["content-range"]?.match(/^bytes 0-(\d+)\/(\d+)$/);
   const end = span ? Number(span[1]) : -1;
   const total = span ? Number(span[2]) : -1;
