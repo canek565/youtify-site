@@ -119,3 +119,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-edits.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-controller.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "home-discovery.cjs"), backendFile, bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mix-playlists.cjs"), backendFile, bundle]);

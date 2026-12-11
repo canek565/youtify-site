@@ -1050,3 +1050,102 @@ export function rankPersonalMix(items, artistOf, scoreOf, limit) {
       return count < 3;
     }).slice(0, limit);
 }
+
+export function createMixPlanner(rows) {
+  const run = (limit, mode, focus, selectTaste) => {
+    const ptr = rows.length && ranker?.prepare_mix_rows?.(rows.length);
+    if (ptr) {
+      const data = new Uint32Array(ranker.memory.buffer, ptr, rows.length * 8);
+      rows.forEach((row, index) => data.set(row, index * 8));
+      const count = selectTaste ? ranker.select_mix_tastes(rows.length, limit, focus) :
+        ranker.build_personal_playlist(rows.length, limit, mode, focus);
+      const result = new Uint32Array(ranker.memory.buffer, ptr, count * 8);
+      return Array.from({ length: count }, (_, index) => result[index * 8 + 7]);
+    }
+    const artistWeights = new Map(), genreWeights = new Map();
+    for (const [artist, genre, , flags, position] of rows) {
+      if (flags & 8) continue;
+      const weight = ((flags & 1) ? 5 : 0) + ((flags & 2) ? position < 8 ? 8 : 3 : 0) + ((flags & 4) ? 3 : 0);
+      if (!weight) continue;
+      artistWeights.set(artist, (artistWeights.get(artist) || 0) + weight);
+      if (genre) genreWeights.set(genre, (genreWeights.get(genre) || 0) + weight);
+    }
+    if (selectTaste) return [...(focus ? genreWeights : artistWeights)].sort((a,b) => b[1] - a[1] || a[0] - b[0])
+      .slice(0, limit).map(([id]) => id);
+    const score = ([artist, genre, , flags, , popularity, related]) => {
+      const artistWeight = artistWeights.get(artist) || artistWeights.get(related) || 0;
+      const genreWeight = genreWeights.get(genre) || 0;
+      if (!(flags & 8) || mode === 0 && !(artistWeight || genreWeight) || mode === 1 && genre !== focus ||
+          mode === 2 && artist !== focus && related !== focus || mode === 3 && (!(flags & 1) || flags & 2)) return -Infinity;
+      return Math.min(artistWeight, 35) * 4 + Math.min(genreWeight, 50) * 3 + Math.min(popularity, 100) -
+        ((flags & 16) ? 180 : 0) + (mode === 2 && artist === focus ? 60 : 0);
+    };
+    const available = rows.map((row, index) => ({ row, index, score: score(row) })).filter(item => Number.isFinite(item.score));
+    const chosen = [], recordings = new Set(), artists = new Map();
+    let previous;
+    while (chosen.length < limit) {
+      const adjusted = item => item.score - (item.row[0] === previous ? 35 : 0) - 14 * (artists.get(item.row[0]) || 0);
+      const next = available.filter(({ row }) => !recordings.has(row[2]) && (mode >= 2 || (artists.get(row[0]) || 0) < 5))
+        .sort((a,b) => adjusted(b) - adjusted(a) || a.index - b.index)[0];
+      if (!next) break;
+      previous = next.row[0];
+      recordings.add(next.row[2]);
+      artists.set(previous, (artists.get(previous) || 0) + 1);
+      chosen.push(next.index);
+    }
+    return chosen;
+  };
+  return {
+    tastes: (limit, genres = false) => run(limit, 0, Number(genres), true),
+    playlist: (limit, mode, focus = 0) => run(limit, mode, focus, false)
+  };
+}
+
+export function beginQueueTraversal(track, session) {
+  const wasm = ranker;
+  const tracks = [null];
+  const ids = new Map();
+  const idOf = item => {
+    if (!item) return 0;
+    if (!ids.has(item.id)) {
+      ids.set(item.id, tracks.length);
+      tracks.push(item);
+    }
+    return ids.get(item.id);
+  };
+  const original = idOf(track);
+  const token = wasm?.begin_queue_traversal?.(original, session);
+  const tested = new Set();
+  let cursor = original, expected = 0, previousLive, filled = false, size = 0;
+  return {
+    get cursor() { return tracks[token === undefined ? cursor : wasm.queue_traversal_cursor(token)]; },
+    get size() { return size; },
+    has: id => token === undefined ? tested.has(ids.get(id)) : Boolean(wasm.queue_traversal_has(token, ids.get(id) || 0)),
+    plan(next, radio, playback, allowLive) {
+      const candidate = idOf(next);
+      if (token !== undefined) {
+        const action = wasm.plan_queue_traversal(token, candidate, radio, playback, allowLive);
+        if (action === 1) size++;
+        return action;
+      }
+      const action = playbackQueueAction(Boolean(candidate), tested.has(candidate) || size > 0 && candidate === original, radio, filled);
+      if (action === 1) { tested.add(candidate); size++; }
+      if (action === 2) filled = true;
+      expected = playback + Number(action === 1);
+      previousLive = allowLive;
+      return action;
+    },
+    settle(next, queueSession, playback, allowLive, advance) {
+      const candidate = idOf(next);
+      if (token !== undefined) return Boolean(wasm.settle_queue_traversal(token, candidate, queueSession, playback, allowLive, advance));
+      if (session !== queueSession || expected !== playback || candidate && previousLive !== allowLive) return false;
+      if (candidate && advance) cursor = candidate;
+      return true;
+    }
+  };
+}
+
+export function completedTrackAction(resolving, repeat, widget, audio) {
+  return ranker?.completed_track_action?.(resolving, repeat, widget, audio) ??
+    (resolving ? 0 : repeat && widget ? 2 : repeat && audio ? 3 : 1);
+}
