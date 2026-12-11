@@ -54,8 +54,7 @@ async function resolveSoundCloudLink(query) {
   }];
 }
 
-async function searchPublicSoundCloud(query) {
-  const url = runSearch("publicUrl", query);
+async function readPublicPage(url) {
   const response = await fetch(url, {
     headers:{ Accept:"text/html" }, signal:AbortSignal.timeout(4000), redirect:"error"
   });
@@ -72,7 +71,29 @@ async function searchPublicSoundCloud(query) {
       page += decoder.decode(value, { stream:true });
     }
   } finally { await reader.cancel().catch(() => {}); }
-  const links = runSearch("pageLinks", page);
+  return page;
+}
+
+async function listSoundCloudArtist(slug) {
+  if (typeof slug !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(slug)) return [];
+  const profile = "https://soundcloud.com/" + slug;
+  const page = await readPublicPage(profile + "/tracks");
+  const links = new Set();
+  for (const match of page.matchAll(/\bhref=["']([^"'<>]+)["']/gi)) {
+    const href = match[1];
+    if (!href.startsWith("/" + slug + "/") && !href.startsWith(profile + "/")) continue;
+    const url = soundCloudUrl(new URL(href, profile).href);
+    if (!url || url.hostname !== "soundcloud.com") continue;
+    const [, account, track, ...rest] = url.pathname.split("/");
+    if (account !== slug || !track || rest.length || /^(tracks|sets|albums|likes|reposts|popular-tracks|comments|followers|following|spotlight|stations)$/.test(track)) continue;
+    links.add(url.href);
+    if (links.size === 24) break;
+  }
+  return (await Promise.all([...links].map(link => resolveSoundCloudLink(link).catch(() => [])))).flat();
+}
+
+async function searchPublicSoundCloud(query) {
+  const links = runSearch("pageLinks", await readPublicPage(runSearch("publicUrl", query)));
   if (!links) return [];
   const tracks = (await Promise.all(links.split("\n").map(link => resolveSoundCloudLink(link).catch(() => [])))).flat();
   // Convert Unicode to the same folded representation on both platforms before handing it to WASM.
@@ -106,9 +127,10 @@ async function searchSoundCloudApi(query, token) {
     if (!url || url.hostname !== "soundcloud.com" || !track.title || !track.user?.username || track.access === "blocked") return [];
     return [{
       id:"sc:" + url.pathname, platform:"soundcloud", title:track.title, artist:track.user.username,
-      externalUrl:url.href, soundCloudUrl:url.href, artwork:artworkUrl(track.artwork_url), durationMs:Number(track.duration) || 0
+      externalUrl:url.href, soundCloudUrl:url.href, artwork:artworkUrl(track.artwork_url),
+      artistArtwork:artworkUrl(track.user.avatar_url), durationMs:Number(track.duration) || 0
     }];
   });
 }
 
-module.exports = { resolveSoundCloudLink, searchSoundCloud };
+module.exports = { resolveSoundCloudLink, searchSoundCloud, listSoundCloudArtist };
