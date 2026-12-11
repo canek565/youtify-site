@@ -6,13 +6,16 @@ const MAX_TITLE = 512;
 const MAX_QUERY_WORDS = 48;
 
 let initialization;
+let compareCatalogRecording;
 
 export const loadTrackRanker = () => initialization ??= fetch(new URL("./track-selection.wasm", import.meta.url))
   .then(response => {
     if (!response.ok) throw new Error("Track ranker unavailable");
     return response.arrayBuffer();
   })
-  .then(bytes => WebAssembly.instantiate(bytes))
+  .then(bytes => WebAssembly.instantiate(bytes, {
+    catalog: { same_recording: (first, second) => Number(Boolean(compareCatalogRecording?.(first, second))) }
+  }))
   .then(({ instance }) => {
     ranker = instance.exports;
     globalThis[Symbol.for("youtify.track-engine")] = ranker;
@@ -819,4 +822,65 @@ export function partitionReleases(releases, selectedAlbum, normalize) {
   }
   return { selectedRelease: releases.find(release => normalize(release.name) === selectedKey),
     fullAlbums: releases.filter(release => !release.single), singles: releases.filter(release => release.single) };
+}
+
+function withCatalogRecordingMatcher(compare, operation) {
+  const previous = compareCatalogRecording;
+  compareCatalogRecording = compare;
+  try { return operation(); }
+  finally { compareCatalogRecording = previous; }
+}
+
+export function groupCatalogRecordings(tracks, keyOf, equivalent, catalogRow) {
+  const pointer = tracks.length && ranker?.prepare_recording_groups?.(tracks.length);
+  if (pointer) {
+    const buckets = new Map();
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 3);
+    for (const [index, track] of tracks.entries()) {
+      const key = catalogRow ? "" : keyOf(track);
+      if (!buckets.has(key)) buckets.set(key, buckets.size);
+      rows[index * 3] = buckets.get(key);
+    }
+    const count = withCatalogRecordingMatcher((first, second) => equivalent(tracks[first], tracks[second]),
+      () => ranker.group_recordings(tracks.length, buckets.size, catalogRow));
+    const output = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 3);
+    let offset = 0;
+    return Array.from({ length: count }, (_, group) =>
+      Array.from({ length: output[group * 3 + 1] }, () => tracks[output[offset++ * 3 + 2]]));
+  }
+  const groups = [];
+  const buckets = new Map();
+  for (const track of tracks) {
+    const key = catalogRow ? "" : keyOf(track);
+    const existing = buckets.get(key) || [];
+    const matched = catalogRow ? groups.find(group => equivalent(group[0], track))
+      : existing.find(group => group.every(item => equivalent(item, track)));
+    if (matched) matched.push(track);
+    else {
+      const group = [track];
+      groups.push(group);
+      existing.push(group);
+      buckets.set(key, existing);
+    }
+  }
+  return groups;
+}
+
+export function locateCatalogRecording(tracks, current, equivalent) {
+  const pointer = tracks.length && ranker?.prepare_recording_groups?.(tracks.length);
+  if (!pointer) return tracks.find(track => track.id === current.id) || tracks.find(track => equivalent(track, current));
+  const rows = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 3);
+  tracks.forEach((track, index) => { rows[index * 3] = Number(track.id === current.id); });
+  const index = withCatalogRecordingMatcher(first => equivalent(tracks[first], current),
+    () => ranker.locate_recording(tracks.length));
+  return tracks[index];
+}
+
+export function selectRelatedCatalogRecordings(reference, incoming, equivalent) {
+  const pointer = incoming.length && ranker?.prepare_recording_groups?.(incoming.length);
+  if (!pointer) return incoming.filter(track => reference.some(item => equivalent(item, track)));
+  const count = withCatalogRecordingMatcher((first, second) => equivalent(reference[first], incoming[second - reference.length]),
+    () => ranker.select_related_recordings(reference.length, incoming.length));
+  const rows = new Uint32Array(ranker.memory.buffer, pointer, count * 3);
+  return Array.from({ length: count }, (_, index) => incoming[rows[index * 3]]);
 }
