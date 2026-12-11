@@ -661,3 +661,46 @@ export function selectCatalogSources(group, albumOf, youtubePriority, keepOrder)
   const plays = Math.max(0, ...group.map(track => Number(track.plays) || 0));
   return { sp, yt, dz, primary, plays };
 }
+
+export function mergeArtistProfiles(profiles, keyOf, inferred) {
+  const count = profiles.length;
+  const total = profiles.reduce((sum, profile) => sum + profile.trackIds.length, 0);
+  const rowPointer = count && ranker?.prepare_artist_rows?.(count);
+  const trackPointer = rowPointer && ranker.prepare_artist_tracks(total);
+  if (rowPointer && trackPointer) {
+    const rows = new Float64Array(ranker.memory.buffer, rowPointer, count * 6);
+    const encodedTracks = new Uint32Array(ranker.memory.buffer, trackPointer, total);
+    const keys = new Map();
+    const idCodes = new Map();
+    const ids = [];
+    let offset = 0;
+    for (const [index, profile] of profiles.entries()) {
+      const key = keyOf(profile.name);
+      if (!keys.has(key)) keys.set(key, keys.size);
+      rows.set([keys.get(key), offset, profile.trackIds.length, Number(profile.popularity), Number(Boolean(profile.artwork)), 0], index * 6);
+      for (const id of profile.trackIds) {
+        if (!idCodes.has(id)) { idCodes.set(id, ids.length); ids.push(id); }
+        encodedTracks[offset++] = idCodes.get(id);
+      }
+    }
+    const length = ranker.merge_artist_rows(count, total, Number(inferred));
+    return Array.from({ length }, (_, index) => {
+      const [first, artwork, start, size, popularity] = rows.subarray(index * 6, index * 6 + 5);
+      return { ...profiles[first], artwork: profiles[artwork].artwork,
+        popularity: inferred ? popularity : profiles[first].popularity,
+        trackIds: Array.from(encodedTracks.subarray(start, start + size), id => ids[id]) };
+    });
+  }
+  const groups = new Map();
+  for (const profile of profiles) {
+    const key = keyOf(profile.name);
+    const existing = groups.get(key);
+    if (!existing) groups.set(key, { ...profile, trackIds: new Set(profile.trackIds) });
+    else {
+      for (const id of profile.trackIds) existing.trackIds.add(id);
+      if (inferred) existing.popularity = Math.max(existing.popularity, profile.popularity);
+      else if (!existing.artwork) existing.artwork = profile.artwork;
+    }
+  }
+  return Array.from(groups.values(), profile => ({ ...profile, trackIds: [...profile.trackIds] }));
+}
