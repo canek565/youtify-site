@@ -52,16 +52,65 @@ async function resolveSoundCloudLink(query) {
   }];
 }
 
-async function searchSoundCloud(query) {
+async function searchPublicSoundCloud(query) {
+  const url = new URL("https://soundcloud.com/search/sounds");
+  url.searchParams.set("q", query);
+  const response = await fetch(url, {
+    headers:{ Accept:"text/html" }, signal:AbortSignal.timeout(4000), redirect:"error"
+  });
+  if (!response.ok || !response.body) throw new Error("SoundCloud public search unavailable");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let page = "", bytes = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) { page += decoder.decode(); break; }
+      bytes += value.byteLength;
+      if (bytes > 384 * 1024) break;
+      page += decoder.decode(value, { stream:true });
+    }
+  } finally { await reader.cancel().catch(() => {}); }
+  const links = new Set();
+  for (const [, section] of page.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript\s*>/gi)) {
+    for (const [, href] of section.matchAll(/<h2\b[^>]*>\s*<a\b[^>]*\bhref=["']([^"'<>]+)["']/gi)) {
+      if (!href.startsWith("/")) continue;
+      const candidate = soundCloudUrl(url.origin + href);
+      if (candidate?.hostname === "soundcloud.com") links.add(candidate.href);
+      if (links.size >= 10) break;
+    }
+    if (links.size >= 10) break;
+  }
+  const tracks = await Promise.all([...links].map(link => resolveSoundCloudLink(link).catch(() => [])));
+  const normalize = value => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const expected = normalize(query);
+  const relevance = ({ title, artist }) => {
+    title = normalize(title);
+    artist = normalize(artist);
+    if (expected === artist + " " + title || expected === title + " " + artist) return 2;
+    return Number(expected === title);
+  };
+  return tracks.flat().sort((first, second) => relevance(second) - relevance(first));
+}
+
+async function searchSoundCloud(query, officialOnly = false) {
   if (soundCloudUrl(query)) return resolveSoundCloudLink(query);
+  if (typeof query !== "string" || !query.trim() || query.length > 300) return [];
   const token = process.env.YOUTIFY_SOUNDCLOUD_ACCESS_TOKEN;
-  if (!token || typeof query !== "string" || !query.trim() || query.length > 300) return [];
+  if (token) {
+    const tracks = await searchSoundCloudApi(query, token).catch(() => null);
+    if (tracks) return tracks;
+  }
+  return officialOnly ? [] : searchPublicSoundCloud(query.trim());
+}
+
+async function searchSoundCloudApi(query, token) {
   const params = new URLSearchParams({ q:query.trim(), limit:"20", access:"playable" });
   const response = await fetch("https://api.soundcloud.com/tracks?" + params, {
     headers:{ Authorization:"OAuth " + token, Accept:"application/json" },
     redirect:"error", signal:AbortSignal.timeout(4500)
   });
-  if (!response.ok) return [];
+  if (!response.ok) return null;
   const data = await response.json();
   const tracks = Array.isArray(data) ? data : data.collection || [];
   return tracks.flatMap(track => {
