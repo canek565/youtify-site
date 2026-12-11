@@ -1194,3 +1194,36 @@ export function beginRecordingAttempt() {
     }
   };
 }
+
+let activeTimeline = -1, pendingTimelineSeek, timelineBackend;
+const finitePosition = value => Number.isFinite(value) && value >= 0 ? value : 0;
+const clampPosition = (value, duration) => Number.isFinite(duration) && duration >= 0 ? Math.min(value, duration) : value;
+export function setAudioTimeline(source, resume, ready, duration) {
+  timelineBackend = ranker?.set_audio_timeline ? ranker : undefined;
+  if (timelineBackend) return timelineBackend.set_audio_timeline(source, resume, ready, duration);
+  activeTimeline = source;
+  resume = finitePosition(resume);
+  pendingTimelineSeek = resume > 0 && !ready ? resume : undefined;
+  return pendingTimelineSeek === undefined ? clampPosition(resume, duration) : NaN;
+}
+export function seekAudioTimeline(source, value, ready, duration) {
+  if (timelineBackend) return timelineBackend.seek_audio_timeline(source, value, ready, duration);
+  if (activeTimeline !== source || !Number.isFinite(value) || value < 0) return NaN;
+  pendingTimelineSeek = ready ? undefined : value;
+  return ready ? clampPosition(value, duration) : NaN;
+}
+export function completeAudioMetadata(source, duration) {
+  if (timelineBackend) return timelineBackend.complete_audio_metadata(source, duration);
+  if (source !== activeTimeline || !Number.isFinite(duration) || duration < 0) return NaN;
+  const value = pendingTimelineSeek;
+  pendingTimelineSeek = undefined;
+  return value === undefined ? NaN : clampPosition(value, duration);
+}
+export function recoverAudioPosition(current, progress, duration) {
+  return ranker?.recover_audio_position?.(current, progress, duration) ??
+    clampPosition(finitePosition(current) || finitePosition(progress), duration);
+}
+export function playbackResultAction(expectedRequest, request, expectedQueue, queue, successful) {
+  return ranker?.playback_result_action?.(expectedRequest, request, expectedQueue, queue, successful) ??
+    (expectedRequest !== request || expectedQueue !== queue ? 0 : successful ? 1 : 2);
+}
