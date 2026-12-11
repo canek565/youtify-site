@@ -34,6 +34,7 @@ if (platform === "linux") {
 ` + code.slice(end);
 } else {
   replace("timer = setTimeout(() => resolve(true), 180);", "timer = setTimeout(() => resolve(true), audioTransportHedge(range));");
+  replace("timer = setTimeout(resolve, 350);", "timer = setTimeout(resolve, extractorHedgeDelay);");
   const start = code.indexOf("    const span = held?.headers");
   const end = code.indexOf("    const response = ready ||", start);
   if (start < 0 || end < 0) throw new Error("Missing prepared audio response");
