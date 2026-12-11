@@ -11,6 +11,14 @@ function replace(source, before, after) {
 }
 
 let backend = read(backendFile);
+backend = replace(backend, 'firstResponsiveFormat, extractorHedgeDelay } = require("../audio-format.cjs");',
+  'firstResponsiveFormat, extractorHedgeDelay, waitForAudioBytes } = require("../audio-format.cjs");');
+const probeStart = backend.indexOf("async function verifyPlayableStream(");
+const probeEnd = backend.indexOf("\nconst directPlayerUserAgent", probeStart);
+if (probeStart < 0 || probeEnd < 0) throw new Error("Missing audio probe");
+const timerLine = '    const timer = setTimeout(() => detachPreparedAudio(target)?.destroy(), ';
+backend = backend.slice(0, probeStart) + replace(backend.slice(probeStart, probeEnd), timerLine,
+  '    await waitForAudioBytes(response, connection.signal);\n' + timerLine) + backend.slice(probeEnd);
 backend = replace(backend,
   'desktop.ipcMain.handle("search:songs", async (_event, query) => {',
   'desktop.ipcMain.handle("search:songs", async (_event, query, forPlayback) => {\n' +
@@ -51,6 +59,9 @@ const lookup = linux
   ? 'const playable = await findPlayableRecording(track, allowLive, excluded, selection, requestedLive);'
   : 'const playable = await findPlayableRecording(track, excluded, studioOnly, selection, requestedLive);';
 renderer = replace(renderer, lookup, lookup + '\n      if (playable) void api.cancelYoutubeStream(selection.token).catch(() => {});');
+renderer = replace(renderer, 'audio?.currentTime === 0 && audio.readyState < 3) {\n        recoverPlayback(audio);\n      }\n    }, ' +
+  (linux ? '12000' : '2800') + ');',
+  'audio?.currentTime === 0 && audio.readyState < 3) {\n        recoverPlayback(audio);\n      }\n    }, 1600);');
 
 const bridge = read(bridgeFile);
 const ipc = linux ? "ipcRenderer" : "electron.ipcRenderer";

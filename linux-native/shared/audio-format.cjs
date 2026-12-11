@@ -45,6 +45,41 @@ function selectAudioFormats(formats, preferred) {
 
 const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 170;
 
+function waitForAudioBytes(stream, signal, timeout = 850) {
+  if (stream.readableLength > 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timer);
+      stream.off("readable", readable);
+      stream.off("end", closed);
+      stream.off("close", closed);
+      stream.off("error", fail);
+      signal?.removeEventListener("abort", aborted);
+    };
+    const fail = error => {
+      cleanup();
+      stream.destroy();
+      reject(error);
+    };
+    const closed = () => fail(new Error("Audio stream ended before sending data"));
+    const aborted = () => fail(signal.reason);
+    const readable = () => {
+      if (!stream.readableLength) return;
+      cleanup();
+      resolve();
+    };
+    const timer = setTimeout(() => fail(new Error("Audio stream sent no data")), timeout);
+    stream.on("readable", readable);
+    stream.once("end", closed);
+    stream.once("close", closed);
+    stream.once("error", fail);
+    signal?.addEventListener("abort", aborted, { once: true });
+    if (signal?.aborted) aborted();
+    else if (stream.destroyed || stream.readableEnded) closed();
+    else readable();
+  });
+}
+
 async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay = engine?.playback_hedge_delay?.(0) ?? 40) {
   const [primary, alternate] = formats;
   signal?.throwIfAborted();
@@ -82,4 +117,4 @@ async function firstResponsiveFormat(formats, open, discard, signal, alternateDe
   }
 }
 
-module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay };
+module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay, waitForAudioBytes };
