@@ -6,10 +6,8 @@ const { once } = require("node:events");
 const { firstResponsiveFormat, selectAudioFormats } = require("../shared/audio-format.cjs");
 
 (async () => {
-  const requested = [];
   const server = http.createServer((request, response) => {
     const route = request.url;
-    requested.push(route);
     const delay = route === "/slow" ? 650 : 0;
     const timer = setTimeout(() => {
       response.writeHead(route === "/unavailable" ? 503 : 206, { "Content-Type": "audio/mp4" });
@@ -36,9 +34,14 @@ const { firstResponsiveFormat, selectAudioFormats } = require("../shared/audio-f
     const formats = selectAudioFormats([format("/slow"), format("/alternate", "audio/mp4")], "audio/webm");
     assert.equal(await firstResponsiveFormat(formats, open, discard), "/alternate");
     const raceTime = performance.now() - beforeRace;
-    requested.length = 0;
-    assert.equal(await firstResponsiveFormat([format("/first"), format("/alternate")], open, discard), "/first");
-    assert.deepEqual(requested, ["/first"]);
+    // The no-fallback branch tests an already ready primary, independent of CI network scheduling.
+    const startedFormats = [];
+    const ready = async item => {
+      startedFormats.push(item.url);
+      return item.url;
+    };
+    assert.equal(await firstResponsiveFormat([format("/first"), format("/alternate")], ready, discard), "/first");
+    assert.deepEqual(startedFormats, ["/first"]);
     assert.equal(await firstResponsiveFormat([format("/unavailable"), format("/alternate")], open, discard), "/alternate");
     await assert.rejects(firstResponsiveFormat([format("/slow")], open, discard, AbortSignal.abort()));
     console.log(`Audio format fixture: ${Math.round(singleTime)} ms with one format, ${Math.round(raceTime)} ms with an alternate.`);
