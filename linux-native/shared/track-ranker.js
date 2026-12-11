@@ -884,3 +884,43 @@ export function selectRelatedCatalogRecordings(reference, incoming, equivalent) 
   const rows = new Uint32Array(ranker.memory.buffer, pointer, count * 3);
   return Array.from({ length: count }, (_, index) => incoming[rows[index * 3]]);
 }
+
+export function pickRecommendationItems(items, keyOf, limit, options = {}) {
+  const { excluded, allowed, shuffle = "off", random = Math.random } = options;
+  const mode = shuffle === "before" ? 2 : shuffle === "after" ? 1 : 0;
+  const address = items.length && ranker?.prepare_recommendations?.(items.length);
+  if (address) {
+    const keys = new Map();
+    const rows = new Float64Array(ranker.memory.buffer, address, items.length * 4);
+    let eligible = 0;
+    let unique = 0;
+    const available = mode === 1 ? new Set() : null;
+    for (const [index, item] of items.entries()) {
+      const key = keyOf(item, index);
+      if (!keys.has(key)) keys.set(key, keys.size);
+      const permitted = !allowed || allowed(item);
+      const blocked = Boolean(excluded?.has(key));
+      rows.set([keys.get(key), Number(!permitted) | (Number(blocked) << 1), 0, 0], index * 4);
+      if (permitted) {
+        eligible++;
+        if (available && !blocked && !available.has(key)) { available.add(key); unique++; }
+      }
+    }
+    const draws = mode === 2 ? eligible : mode === 1 ? unique : 0;
+    for (let index = 0; index + 1 < draws; index++) rows[index * 4 + 2] = random();
+    const count = ranker.choose_recommendations(items.length, limit, mode);
+    const result = new Float64Array(ranker.memory.buffer, address, count * 4);
+    return Array.from({ length: count }, (_, index) => items[result[index * 4 + 3]]);
+  }
+  const prepared = items.map((item, index) => ({ item, key: keyOf(item, index) }))
+    .filter(({ item }) => !allowed || allowed(item));
+  const ordered = mode === 2 ? shuffleTrackOrder(prepared, random) : prepared;
+  const seen = new Set(excluded);
+  const unique = ordered.filter(({ key }) => {
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const chosen = mode === 1 ? shuffleTrackOrder(unique, random) : unique;
+  return chosen.slice(0, limit).map(({ item }) => item);
+}
