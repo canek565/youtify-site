@@ -967,3 +967,39 @@ export function planProfileImport(incoming, existing, prefix, sameContent) {
   if (match >= 0) return match;
   return canonical && !existing.some(item => item.id === incoming.id) ? -1 : -2;
 }
+
+function libraryEdit(items, matches, operation, update) {
+  const address = ranker?.prepare_library_edit?.(items.length + 1);
+  if (address) {
+    const rows = new Uint32Array(ranker.memory.buffer, address, (items.length + 1) * 2);
+    items.forEach((item, index) => { rows[index * 2 + 1] = Number(Boolean(matches(item))); });
+    const count = ranker.edit_library_collection(items.length, operation);
+    const values = Array.from({ length: count }, (_, index) => rows[index * 2]);
+    return values.map(value => value & 1 ? update(items[value >>> 1]) : items[value >>> 1]);
+  }
+  if (operation === 0) return items.map(item => matches(item) ? update(item) : item);
+  if (operation === 1) return items.filter(item => !matches(item));
+  const remaining = items.filter(item => !matches(item));
+  return remaining.length === items.length ? [...remaining, update()] : remaining;
+}
+
+export function updateLibraryItem(items, id, update) {
+  return libraryEdit(items, item => item.id === id, 0, update);
+}
+
+export function deleteLibraryItem(items, id) {
+  return libraryEdit(items, item => item.id === id, 1);
+}
+
+export function toggleLibrarySubscription(items, candidate, matches) {
+  return libraryEdit(items, item => matches(item, candidate), 2, () => candidate);
+}
+
+export function playlistEditTargets(operation, target, selected, playing) {
+  const selectedMatch = selected === target;
+  const playingMatch = playing === target;
+  const action = ranker?.playlist_edit_targets?.(operation, selectedMatch, playingMatch) ??
+    (Number(selectedMatch) | (Number(playingMatch && operation < 3) << 1) |
+      (Number(playingMatch && operation === 2) << 2));
+  return { refreshView: Boolean(action & 1), refreshQueue: Boolean(action & 2), cancelShuffle: Boolean(action & 4) };
+}

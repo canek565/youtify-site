@@ -116,3 +116,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recording-policy.cjs"), recordingsFile, "linux"]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recommendation-pipeline.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "profile-backup-rust.cjs"), path.join(renderer, "assets", "profile-backup.js")]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "library-edits.cjs"), bundle]);
