@@ -1003,3 +1003,50 @@ export function playlistEditTargets(operation, target, selected, playing) {
       (Number(playingMatch && operation === 2) << 2));
   return { refreshView: Boolean(action & 1), refreshQueue: Boolean(action & 2), cancelShuffle: Boolean(action & 4) };
 }
+
+const earlyPlaybackEpochs = [0, 0];
+export function playbackEpoch(queue = false, advance = false) {
+  const index = Number(queue);
+  if (ranker?.playback_epoch) return earlyPlaybackEpochs[index] + (ranker.playback_epoch(queue, advance) >>> 0);
+  if (advance) earlyPlaybackEpochs[index]++;
+  return earlyPlaybackEpochs[index];
+}
+
+export function playbackStartRoute(current, cached, live, retry) {
+  return ranker?.playback_start_route?.(current, cached, live, retry) ??
+    (retry || live ? 0 : current ? 1 : cached ? 2 : 0);
+}
+
+export function playbackRecoveryRoute(active, resolving, sameSource, retry) {
+  return ranker?.playback_recovery_route?.(active, resolving, sameSource, retry) ??
+    (!active || resolving || !sameSource ? 0 : retry ? 1 : 2);
+}
+
+export function playbackQueueAction(candidate, repeated, radio, prepared) {
+  return ranker?.playback_queue_action?.(candidate, repeated, radio, prepared) ??
+    (candidate ? Number(!repeated) : radio && !prepared ? 2 : 0);
+}
+
+export function rankPersonalMix(items, artistOf, scoreOf, limit) {
+  const address = items.length && ranker?.prepare_recommendations?.(items.length);
+  if (address) {
+    const artists = new Map();
+    const rows = new Float64Array(ranker.memory.buffer, address, items.length * 4);
+    items.forEach((item, index) => {
+      const artist = artistOf(item);
+      if (!artists.has(artist)) artists.set(artist, artists.size);
+      rows.set([artists.get(artist), scoreOf(item), 0, 0], index * 4);
+    });
+    const count = ranker.rank_personal_mix(items.length, limit);
+    const result = new Float64Array(ranker.memory.buffer, address, count * 4);
+    return Array.from({ length: count }, (_, index) => items[result[index * 4 + 3]]);
+  }
+  const counts = new Map();
+  return items.map(item => ({ item, score: scoreOf(item) })).sort((a,b) => b.score - a.score).map(row => row.item)
+    .filter(item => {
+      const key = artistOf(item);
+      const count = counts.get(key) || 0;
+      counts.set(key, count + 1);
+      return count < 3;
+    }).slice(0, limit);
+}
