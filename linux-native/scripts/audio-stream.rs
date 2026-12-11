@@ -150,8 +150,13 @@ fn stream_audio() -> io::Result<()> {
     if status.success() { Ok(()) } else { Err(invalid()) }
 }
 
-fn main() {
+pub fn run() {
     if stream_audio().is_err() { std::process::exit(1); }
+}
+
+#[cfg(windows)]
+fn main() {
+    run();
 }
 
 #[cfg(test)]

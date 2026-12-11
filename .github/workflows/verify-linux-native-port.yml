@@ -122,7 +122,6 @@ jobs:
           cmp x64/linux/runtime/package.json arm64/linux/runtime/package.json
           diff -rq x64/linux/runtime arm64/linux/runtime
           cp -p arm64/linux/youtify-linux-aarch64 x64/linux/
-          cp -p arm64/linux/youtify-audio-stream-aarch64 x64/linux/
           tar -C x64 -czf Youtify-Linux-0.9.7.tar.gz install-linux.sh youtify-linux.sh linux
           python3 - <<'PY'
           import pathlib, tarfile

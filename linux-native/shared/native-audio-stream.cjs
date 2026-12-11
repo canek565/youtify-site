@@ -6,7 +6,7 @@ const engine = require("./track-engine.cjs");
 
 const linuxArchitecture = { x64: "x86_64", arm64: "aarch64" }[process.arch];
 const helper = process.platform === "win32" ? path.join(__dirname, "youtify-audio-stream.exe") :
-  linuxArchitecture && path.join(__dirname, "..", "..", "youtify-audio-stream-" + linuxArchitecture);
+  linuxArchitecture && path.join(__dirname, "..", "..", "youtify-linux-" + linuxArchitecture);
 const MAX_HEADERS = 32 * 1024;
 
 function openNativeAudio(target, range, signal) {
@@ -21,7 +21,8 @@ function openNativeAudio(target, range, signal) {
   const request = [url.href, ...fields.map(([name, value]) => name + ": " + value), "", ""].join("\n");
   if (Buffer.byteLength(request) > MAX_HEADERS) throw new Error("Audio request headers too long");
   return new Promise((resolve, reject) => {
-    const child = spawn(helper, [], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+    const args = process.platform === "linux" ? ["--audio-stream"] : [];
+    const child = spawn(helper, args, { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
     const body = child.stdout;
     let pending = Buffer.alloc(0);
     let stopping = false;

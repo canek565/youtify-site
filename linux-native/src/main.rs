@@ -10,6 +10,9 @@ use std::{
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tokio::sync::oneshot;
 
+#[path = "../scripts/audio-stream.rs"]
+mod audio_stream;
+
 type Reply = Result<Value, String>;
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Reply>>>>;
 
@@ -193,6 +196,10 @@ fn is_soundcloud_widget(url: &tauri::Url) -> bool {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--audio-stream") {
+        audio_stream::run();
+        return;
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
