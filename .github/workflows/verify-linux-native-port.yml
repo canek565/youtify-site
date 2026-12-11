@@ -37,12 +37,12 @@ jobs:
           echo 'fdd2f31d104e59f60193f23ab7fcb50548226b26b2ab7e34ccd78b032e3faf0d  base.tar.gz' | sha256sum -c -
       - name: Build, install, and launch the package
         run: |
-          bash linux-native/scripts/build-release.sh base.tar.gz 0.8.4
+          bash linux-native/scripts/build-release.sh base.tar.gz 0.8.5
           mkdir release
-          tar -xzf linux-native/dist/Youtify-Linux-0.8.4.tar.gz -C release
+          tar -xzf linux-native/dist/Youtify-Linux-0.8.5.tar.gz -C release
           export XDG_DATA_HOME="$RUNNER_TEMP/youtify-data"
           export XDG_CONFIG_HOME="$RUNNER_TEMP/youtify-config"
-          launcher=$(bash release/install-linux.sh 0.8.4)
+          launcher=$(bash release/install-linux.sh 0.8.5)
           desktop-file-validate "$XDG_DATA_HOME/applications/youtify-linux.desktop"
           export YOUTIFY_TEST_LAUNCHER="$launcher"
           xvfb-run -a dbus-run-session -- bash -eu -c '
@@ -51,7 +51,7 @@ jobs:
             trap "kill $app 2>/dev/null || true" EXIT
             for attempt in $(seq 1 25); do
               if xdotool search --onlyvisible --name "^Youtify$" >/dev/null 2>&1 &&
-                grep -F "Youtify 0.8.4 started" "$XDG_CONFIG_HOME/youtify-linux/playback.log" 2>/dev/null; then exit 0; fi
+                grep -F "Youtify 0.8.5 started" "$XDG_CONFIG_HOME/youtify-linux/playback.log" 2>/dev/null; then exit 0; fi
               kill -0 "$app"
               sleep 1
             done
@@ -69,7 +69,7 @@ jobs:
           export XDG_CONFIG_HOME="$RUNNER_TEMP/youtify-config"
           export YOUTIFY_DATA_DIR="$RUNNER_TEMP/youtify-audio-test"
           export YOUTIFY_TEST_AUDIO="http://127.0.0.1:8651/fixture.m4a"
-          export YOUTIFY_TEST_VERSION=0.8.4
+          export YOUTIFY_TEST_VERSION=0.8.5
           export YOUTIFY_TEST_WIDGET='https://soundcloud.com/olivertree/fuck'
           binary="$XDG_DATA_HOME/youtify-linux/current/linux/youtify-linux-$(uname -m)"
           install -m 755 linux-native/target/release/youtify-linux "$binary"
@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: youtify-native-linux-${{ matrix.architecture }}
-          path: linux-native/dist/Youtify-Linux-0.8.4.tar.gz
+          path: linux-native/dist/Youtify-Linux-0.8.5.tar.gz
           if-no-files-found: error
 
   universal:
@@ -109,23 +109,23 @@ jobs:
       - name: Join the verified Linux builds
         run: |
           mkdir x64 arm64
-          tar -xzf packages/youtify-native-linux-x86_64/Youtify-Linux-0.8.4.tar.gz -C x64
-          tar -xzf packages/youtify-native-linux-aarch64/Youtify-Linux-0.8.4.tar.gz -C arm64
+          tar -xzf packages/youtify-native-linux-x86_64/Youtify-Linux-0.8.5.tar.gz -C x64
+          tar -xzf packages/youtify-native-linux-aarch64/Youtify-Linux-0.8.5.tar.gz -C arm64
           cmp x64/linux/runtime/package.json arm64/linux/runtime/package.json
           diff -rq x64/linux/runtime arm64/linux/runtime
           cp -p arm64/linux/youtify-linux-aarch64 x64/linux/
-          tar -C x64 -czf Youtify-Linux-0.8.4.tar.gz install-linux.sh youtify-linux.sh linux
+          tar -C x64 -czf Youtify-Linux-0.8.5.tar.gz install-linux.sh youtify-linux.sh linux
           python3 - <<'PY'
           import pathlib, tarfile
-          file = pathlib.Path("Youtify-Linux-0.8.4.tar.gz")
+          file = pathlib.Path("Youtify-Linux-0.8.5.tar.gz")
           limit = 20 * 1024 * 1024
           with tarfile.open(file) as archive:
               assert file.stat().st_size <= limit
               assert sum(entry.size for entry in archive) <= limit
           PY
-          sha256sum Youtify-Linux-0.8.4.tar.gz
+          sha256sum Youtify-Linux-0.8.5.tar.gz
       - uses: actions/upload-artifact@v6
         with:
           name: youtify-linux-universal
-          path: Youtify-Linux-0.8.4.tar.gz
+          path: Youtify-Linux-0.8.5.tar.gz
           if-no-files-found: error

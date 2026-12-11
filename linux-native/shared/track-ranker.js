@@ -573,6 +573,55 @@ export function countCatalogTerms(query, trackWords) {
   return ranker.count_catalog_terms(query.length, trackWords.length);
 }
 
+export function searchCatalogFeatures(query, title, artist, canonical, album) {
+  const fields = [query, title, artist, canonical, album];
+  const supportsFuzzy = query.length <= MAX_QUERY_WORDS && [query, title].every(words =>
+    words.every(word => word.length <= MAX_WORD) && words.join("\0").length <= MAX_TITLE);
+  if (ranker?.analyze_search_features && supportsFuzzy) {
+    const encoded = fields.map(words => words.join("\0"));
+    const length = encoded.reduce((size, value) => size + value.length, 0);
+    const address = length && ranker.prepare_search_features(length);
+    if (address) {
+      const input = new Uint32Array(ranker.memory.buffer, address, length);
+      let offset = 0;
+      const sizes = encoded.map(value => {
+        const start = offset;
+        for (const letter of value) input[offset++] = letter.codePointAt(0);
+        return offset - start;
+      });
+      const result = ranker.analyze_search_features(...sizes);
+      if (result) {
+        const [flags, fuzzyTitle, fuzzyPair, matched] = new Uint32Array(ranker.memory.buffer, result, 4);
+        return { exactPair: Boolean(flags & 1), matchesTitle: Boolean(flags & 2), matchesArtist: Boolean(flags & 4),
+          partial: Boolean(flags & 8), fuzzyTitle, fuzzyPair, matched };
+      }
+    }
+  }
+  const phrase = query.join("");
+  const loose = words => words.filter(word => word !== "the").join("");
+  const loosePhrase = loose(query);
+  const titleKey = title.join("");
+  const looseTitle = loose(title);
+  const artistKey = artist.join("");
+  const albumKey = album.join("");
+  const matchesTitle = titleKey === phrase || (looseTitle.length >= 5 && looseTitle === loosePhrase);
+  const exactPair = [artistKey, canonical.join(""), albumKey, artistKey && albumKey ? artistKey + albumKey : ""].some(name =>
+    name && titleKey && (phrase === name + titleKey || phrase === titleKey + name ||
+      looseTitle.length >= 5 && (loosePhrase === name + looseTitle || loosePhrase === looseTitle + name)));
+  const fuzzyPair = [artist, canonical, album].reduce((best, words) => {
+    if (!words.length || words.length >= query.length) return best;
+    if (words.every((word, index) => word === query[index])) best = Math.max(best, fuzzyTitleScore(query.slice(words.length), title));
+    if (words.every((word, index) => word === query[query.length - words.length + index]))
+      best = Math.max(best, fuzzyTitleScore(query.slice(0, -words.length), title));
+    return best;
+  }, 0);
+  const trackWords = [...title, ...artist, ...album];
+  const matched = countCatalogTerms(query, trackWords);
+  const prefix = query.at(-1) || "";
+  return { exactPair, matchesTitle, matchesArtist: artistKey === phrase, fuzzyTitle: matchesTitle ? 0 : fuzzyTitleScore(query, title),
+    fuzzyPair, matched, partial: prefix.length >= 3 && trackWords.some(word => word.startsWith(prefix)) };
+}
+
 export function selectCatalogSources(group, albumOf, youtubePriority, keepOrder) {
   const youtubeOf = track => track.platform === "youtube" ? track : track.youtubeRecording;
   const pointer = group.length && ranker?.prepare_catalog_sources?.(group.length);
