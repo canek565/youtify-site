@@ -1149,3 +1149,48 @@ export function completedTrackAction(resolving, repeat, widget, audio) {
   return ranker?.completed_track_action?.(resolving, repeat, widget, audio) ??
     (resolving ? 0 : repeat && widget ? 2 : repeat && audio ? 3 : 1);
 }
+
+export function recordingResolutionPhase(edit, live, afterStudio, allowLive, artist, linked, cancelled) {
+  return ranker?.recording_resolution_phase?.(edit, live, afterStudio, allowLive, artist, linked, cancelled) ??
+    (cancelled ? 0 : edit ? Number(linked) : !afterStudio && !live ? 2 : !allowLive || !artist ? 0 : live && linked ? 3 : 4);
+}
+
+export function recordingLookupPlan(query, direct, album, albumLength, retry) {
+  if (!query) return [];
+  const flags = 1 | Number(direct) * 2 | Number(album) * 4 | Number(albumLength) * 8 | Number(retry) * 16;
+  const fallback = [direct ? playbackHedgeDelay(2) : 0, direct ? 220 : 100, 0, 0,
+    album ? 280 : -1, albumLength ? -1 : 200, retry ? 0 : -1];
+  return fallback.map((delay, stage) => ranker?.recording_lookup_delay?.(stage, flags) ?? delay);
+}
+
+export function recordingBatchEnd(count, offset, cancelled) {
+  return ranker?.recording_batch_end?.(count, offset, cancelled) ??
+    (cancelled || offset >= count ? offset : Math.min(count, offset + 2));
+}
+
+export function recordingSearchDelay(stage, retry = false) {
+  return ranker?.recording_search_delay?.(stage, retry) ??
+    ([retry ? 0 : 100, 180, 280, 200, retry ? playbackHedgeDelay(4) : 160, 100, 120][stage] || 0);
+}
+
+export function beginRecordingAttempt() {
+  const wasm = ranker;
+  const token = wasm?.begin_recording_attempt?.();
+  const ids = new Map();
+  const fallback = new Map();
+  const status = id => token === undefined ? (fallback.has(id) ? 1 + Number(fallback.get(id)) : 0) :
+    wasm.recording_attempt_status(token, ids.get(id) || 0);
+  return {
+    has: id => status(id) !== 0,
+    get: id => status(id) === 2,
+    claim(id, artTrack, live, video, cancelled) {
+      if (token !== undefined) {
+        if (!ids.has(id)) ids.set(id, ids.size + 1);
+        return Boolean(wasm.claim_recording_candidate(token, ids.get(id), artTrack, live, video, cancelled));
+      }
+      if (live || video || cancelled || fallback.has(id) && (fallback.get(id) || !artTrack)) return false;
+      fallback.set(id, artTrack);
+      return true;
+    }
+  };
+}
