@@ -707,3 +707,72 @@ export function mergeArtistProfiles(profiles, keyOf, inferred) {
   }
   return Array.from(groups.values(), profile => ({ ...profile, trackIds: [...profile.trackIds] }));
 }
+
+export function groupReleaseTracks(tracks, albumOf) {
+  const pointer = tracks.length && ranker?.prepare_release_rows?.(tracks.length);
+  if (pointer) {
+    const names = new Map();
+    const albums = tracks.map(albumOf);
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 4);
+    for (const [index, name] of albums.entries()) {
+      if (name && !names.has(name)) names.set(name, names.size);
+      rows[index * 4] = name ? names.get(name) : 0xffffffff;
+    }
+    const count = ranker.group_release_tracks(tracks.length, names.size);
+    const result = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 4);
+    let offset = 0;
+    return Array.from({ length: count }, (_, group) => {
+      const first = result[group * 4 + 2];
+      const length = result[group * 4 + 3];
+      return [albums[first], Array.from({ length }, () => tracks[result[offset++ * 4 + 1]])];
+    });
+  }
+  const groups = new Map();
+  for (const track of tracks) {
+    const name = albumOf(track);
+    if (!name) continue;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(track);
+  }
+  return [...groups];
+}
+
+export function describeRelease(name, tracks) {
+  const titleMatches = name.toLowerCase() === tracks[0]?.title?.toLowerCase();
+  const namedSingle = /single/i.test(name);
+  const pointer = tracks.length && ranker?.prepare_release_rows?.(tracks.length);
+  if (pointer) {
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 4);
+    tracks.forEach((track, index) => { rows[index * 4] = Number(Boolean(track.artwork)); });
+    const description = ranker.describe_release(tracks.length, Number(titleMatches || namedSingle));
+    if (description >= 0) {
+      return { name, tracks, cover: tracks[(description >>> 1) - 1]?.artwork || "", single: Boolean(description & 1) };
+    }
+  }
+  return { name, tracks, cover: tracks.find(track => track.artwork)?.artwork || "",
+    single: tracks.length === 1 || titleMatches || namedSingle };
+}
+
+export function partitionReleases(releases, selectedAlbum, normalize) {
+  const selectedKey = normalize(selectedAlbum);
+  const pointer = releases.length && ranker?.prepare_release_rows?.(releases.length);
+  if (pointer) {
+    const rows = new Uint32Array(ranker.memory.buffer, pointer, releases.length * 4);
+    releases.forEach((release, index) => {
+      rows[index * 4] = Number(normalize(release.name) === selectedKey);
+      rows[index * 4 + 1] = Number(release.single);
+    });
+    const selected = ranker.partition_releases(releases.length, 1);
+    const fullAlbums = [];
+    const singles = [];
+    for (let index = 0; index < releases.length; index++) {
+      const album = rows[index * 4 + 2];
+      const single = rows[index * 4 + 3];
+      if (album) fullAlbums.push(releases[album - 1]);
+      if (single) singles.push(releases[single - 1]);
+    }
+    return { selectedRelease: releases[selected], fullAlbums, singles };
+  }
+  return { selectedRelease: releases.find(release => normalize(release.name) === selectedKey),
+    fullAlbums: releases.filter(release => !release.single), singles: releases.filter(release => release.single) };
+}
