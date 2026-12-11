@@ -105,3 +105,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "search-history-renderer.cjs"), bundle, recordingsFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recording-renderer.cjs"), recordingsFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-startup.cjs"), backendFile, bundle, "linux"]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "cold-start.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js"), "linux"]);

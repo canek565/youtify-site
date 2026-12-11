@@ -11,7 +11,7 @@ function replace(source, before, after) {
 let backend = fs.readFileSync(backendFile, "utf8").replaceAll("\r\n", "\n");
 backend = backend.replace(/const \{ selectAudioFormats(?:, firstResponsiveFormat)? \} = require\("\.\.\/audio-format\.cjs"\);/,
   'const { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay } = require("../audio-format.cjs");');
-backend = replace(backend, "setTimeout(resolve, 350)", "setTimeout(resolve, extractorHedgeDelay)");
+if (linux) backend = replace(backend, "setTimeout(resolve, 350)", "setTimeout(resolve, extractorHedgeDelay)");
 const regionStart = backend.indexOf("  const [primary, secondary]", backend.indexOf("async function resolveDirectPlayerStream"));
 const regionEnd = backend.indexOf("\n}\n", regionStart);
 if (regionStart < 0 || regionEnd < 0) throw new Error("Missing direct audio probe");
@@ -20,22 +20,8 @@ backend = backend.slice(0, regionStart) + [
   '  const formats = playerAudioFormats(await response.json(), id, verify);',
   '  return firstResponsiveFormat(formats,',
   '    (format, attemptSignal) => verifyPlayableStream(registerStreamUrl(format.url, ' + headers + '), 1600, attemptSignal),',
-  '    url => forgetStream(new URL(url).searchParams.get("key")), signal);'
+  '    url => forgetStream(new URL(url).searchParams.get("key")), signal' + (linux ? "" : ", 75") + ');'
 ].join("\n") + backend.slice(regionEnd);
-if (!linux) {
-  backend = replace(backend, "const player = resolvePlayerStream(id, verify).then(url => checkStream(url));",
-    "const player = resolvePlayerStream(id, verify, sourceSignal);");
-  backend = replace(backend, "async function resolvePlayerStream(id, verify) {",
-    "async function resolvePlayerStream(id, verify, signal) {");
-  backend = replace(backend, '    const [audio] = playerAudioFormats(data, id, verify);\n    return audio ? registerStreamUrl(audio.url) : null;',
-    '    return await firstResponsiveFormat(playerAudioFormats(data, id, verify),\n' +
-    '      (format, attemptSignal) => verifyPlayableStream(registerStreamUrl(format.url), 7000, attemptSignal),\n' +
-    '      url => forgetStream(new URL(url).searchParams.get("key")), signal);');
-  backend = replace(backend, '      console.error("YouTube playback blocked:", data?.playabilityStatus?.reason);\n      return null;',
-    '      throw new Error("YouTube playback blocked");');
-  backend = replace(backend, '    console.error("YouTube stream resolve failed:", error);\n    return null;',
-    '    if (!signal.aborted) console.error("YouTube stream resolve failed:", error);\n    throw error;');
-}
 
 let renderer = fs.readFileSync(rendererFile, "utf8").replaceAll("\r\n", "\n");
 renderer = replace(renderer, "import { updateSearchHistory,", "import { selectPlaybackCandidates, playbackHedgeDelay, updateSearchHistory,");
@@ -50,8 +36,7 @@ if (linux) {
   playback = playback.replace("setTimeout(() => resolve(true), 160)", "setTimeout(() => resolve(true), playbackHedgeDelay(4))")
     .replace("searchTimer = window.setTimeout(() => resolve(true), 100)", "searchTimer = window.setTimeout(() => resolve(true), playbackHedgeDelay(2))");
 } else {
-  playback = playback.replace("() => tryBatch(offset + 2), 160", "() => tryBatch(offset + 2), playbackHedgeDelay(4)")
-    .replace("excluded.length ? 0 : 100", "excluded.length ? 0 : playbackHedgeDelay(3)")
+  playback = playback.replace("() => tryBatch(offset + 2), 160", "() => tryBatch(offset + 2), excluded.length ? playbackHedgeDelay(4) : 160")
     .replace(", findStudio, 65)", ", findStudio, playbackHedgeDelay(2))");
 }
 renderer = renderer.slice(0, start) + playback + renderer.slice(end);
