@@ -422,6 +422,50 @@ export function previousTrackIndex(count, current, removed, wrap) {
   return index >= 0 && index < count ? index : wrap ? count - 1 : 0;
 }
 
+export function queueMode(playlistId, repeat, likedRepeatMode) {
+  const kind = !playlistId ? 0 : playlistId === "library:liked" ? 1 : playlistId.startsWith("artist-queue:") ? 2 : 3;
+  const likedRepeat = likedRepeatMode === "all";
+  return ranker?.queue_mode?.(kind, Boolean(repeat), likedRepeat) ??
+    (kind === 0 ? 2 : kind === 1 ? Number(likedRepeat) * 2 : kind === 2 ? 0 : repeat ? 2 : 1);
+}
+
+function queueLocationRows(tracks, first, second = () => false) {
+  const address = tracks.length && ranker?.prepare_queue_locations?.(tracks.length);
+  if (address) {
+    const rows = new Uint32Array(ranker.memory.buffer, address, tracks.length);
+    for (const [index, track] of tracks.entries())
+      rows[index] = Number(Boolean(first(track))) | (Number(Boolean(second(track))) << 1);
+  }
+  return address;
+}
+
+export function locateQueuePair(tracks, firstId, secondId) {
+  const first = track => track.id === firstId;
+  const second = track => track.id === secondId;
+  const address = queueLocationRows(tracks, first, second);
+  if (!address) return [tracks.findIndex(first), tracks.findIndex(second)];
+  const locations = ranker.locate_queue_pair(tracks.length);
+  return new Int32Array(ranker.memory.buffer, locations, 2);
+}
+
+export function locateQueueStep(tracks, currentId, removed, wrap, backwards = false) {
+  const first = track => track.id === currentId;
+  const address = queueLocationRows(tracks, first);
+  if (address) return ranker.locate_queue_step(tracks.length, removed, wrap, backwards);
+  const index = tracks.findIndex(first);
+  return backwards ? previousTrackIndex(tracks.length, index, removed, wrap)
+    : nextTrackIndex(tracks.length, index, Math.max(0, removed), wrap);
+}
+
+export function locateQueueRemoval(tracks, removedId, removingCurrent, previous, remainingIds) {
+  const first = track => track.id === removedId;
+  const second = track => remainingIds?.has(track.id);
+  const address = queueLocationRows(tracks, first, second);
+  if (!address) return [queueRemovalCursor(tracks.findIndex(first), removingCurrent, previous), tracks.findIndex(second)];
+  const locations = ranker.locate_queue_removal(tracks.length, removingCurrent, previous);
+  return new Int32Array(ranker.memory.buffer, locations, 2);
+}
+
 function libraryRows(count) {
   const pointer = count && ranker?.prepare_library_items?.(count);
   if (!pointer) return null;
