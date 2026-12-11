@@ -131,6 +131,7 @@ function searchWordDistance(left, right) {
 export function fuzzyTitleScore(queryWords, titleWords) {
   const skipped = titleWords.length - queryWords.length;
   if (!queryWords.length || skipped < 0 || skipped > (titleWords.length >= 4 ? 2 : 1)) return 0;
+  if (ranker) refreshMemoryViews();
   if (searchTitles && queryWords.length <= MAX_QUERY_WORDS &&
       [...queryWords, ...titleWords].every(word => word.length <= MAX_WORD)) {
     const query = queryWords.join("\0");
@@ -684,11 +685,13 @@ export function mergeArtistProfiles(profiles, keyOf, inferred) {
       }
     }
     const length = ranker.merge_artist_rows(count, total, Number(inferred));
+    const resultRows = new Float64Array(ranker.memory.buffer, rowPointer, length * 6);
+    const resultTracks = new Uint32Array(ranker.memory.buffer, trackPointer, total);
     return Array.from({ length }, (_, index) => {
-      const [first, artwork, start, size, popularity] = rows.subarray(index * 6, index * 6 + 5);
+      const [first, artwork, start, size, popularity] = resultRows.subarray(index * 6, index * 6 + 5);
       return { ...profiles[first], artwork: profiles[artwork].artwork,
         popularity: inferred ? popularity : profiles[first].popularity,
-        trackIds: Array.from(encodedTracks.subarray(start, start + size), id => ids[id]) };
+        trackIds: Array.from(resultTracks.subarray(start, start + size), id => ids[id]) };
     });
   }
   const groups = new Map();
