@@ -556,3 +556,59 @@ export function matchesLibraryPhrase(query, title, artist, album) {
   }
   return [title, artist + title, title + artist, album + title, title + album].includes(query);
 }
+
+export function countCatalogTerms(query, trackWords) {
+  const count = query.length + trackWords.length;
+  const pointer = count && ranker?.prepare_catalog_terms?.(count);
+  if (!pointer) return query.filter(word => trackWords.includes(word)).length;
+  const rows = new Uint32Array(ranker.memory.buffer, pointer, count);
+  const ids = new Map();
+  let index = 0;
+  for (const terms of [query, trackWords]) {
+    for (const word of terms) {
+      if (!ids.has(word)) ids.set(word, ids.size);
+      rows[index++] = ids.get(word);
+    }
+  }
+  return ranker.count_catalog_terms(query.length, trackWords.length);
+}
+
+export function selectCatalogSources(group, albumOf, youtubePriority, keepOrder) {
+  const youtubeOf = track => track.platform === "youtube" ? track : track.youtubeRecording;
+  const pointer = group.length && ranker?.prepare_catalog_sources?.(group.length);
+  if (pointer) {
+    const rows = new Float64Array(ranker.memory.buffer, pointer, group.length * 6);
+    const albums = new Map([["", 0]]);
+    const albumKey = track => {
+      const name = albumOf(track).toLowerCase();
+      if (!albums.has(name)) albums.set(name, albums.size);
+      return albums.get(name);
+    };
+    for (const [index, track] of group.entries()) {
+      const youtube = youtubeOf(track);
+      const deezer = track.platform === "deezer";
+      const flags = Number(track.platform === "spotify") | (Number(Boolean(youtube)) << 1) |
+        (Number(deezer) << 2) | (Number(track.id === "dz:3065579911") << 3);
+      rows.set([flags, youtube ? youtubePriority(youtube) : 0, youtube ? albumKey(youtube) : 0,
+        deezer ? albumKey(track) : 0, Number(track.plays) || 0, 0], index * 6);
+    }
+    if (ranker.pick_catalog_sources(group.length, Number(keepOrder))) {
+      const [spotifyIndex, youtubeIndex, deezerIndex, primaryIndex, plays] = rows;
+      const sp = group[spotifyIndex];
+      const yt = youtubeIndex < 0 ? undefined : youtubeOf(group[youtubeIndex]);
+      const dz = group[deezerIndex];
+      const primary = keepOrder || sp || dz || !yt ? group[primaryIndex] : yt;
+      return { sp, yt, dz, primary, plays };
+    }
+  }
+  const sp = group.find(track => track.platform === "spotify");
+  const youtube = group.map(youtubeOf).filter(Boolean);
+  const yt = youtube.sort((a, b) => youtubePriority(b) - youtubePriority(a))[0];
+  const album = albumOf(yt).toLowerCase();
+  const deezer = group.filter(track => track.platform === "deezer");
+  const dz = deezer.find(track => track.id === "dz:3065579911") ||
+    deezer.find(track => album && albumOf(track).toLowerCase() === album) || deezer[0];
+  const primary = keepOrder ? group[0] : sp ?? dz ?? yt ?? group[0];
+  const plays = Math.max(0, ...group.map(track => Number(track.plays) || 0));
+  return { sp, yt, dz, primary, plays };
+}
