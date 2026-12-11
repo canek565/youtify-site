@@ -13,9 +13,10 @@ globalThis.fetch = async (input, options) => {
   if (url.pathname === "/search/sounds") {
     assert.equal(url.searchParams.get("q"), "M83 Midnight City");
     const html = `<h2><a href="/outside/unrelated">Outside search list</a></h2>
+      <script>const example = '<noscript><h2><a href="/outside/script">Fake</a></h2></noscript>';</script>
       <noscript><ul>
         <li><h2><a href="/cover/midnight-city">Cover</a></h2></li>
-        <li><h2><a href="/m83/midnight-city">Midnight City</a></h2></li>
+        <li><H2><A data-href="/outside/ignored" HREF='/m83/midnight-city'>Midnight City</A></H2></li>
         <li><h2><a href="/m83/midnight-city?ref=duplicate">Duplicate</a></h2></li>
         <li><h2><a href="/m83/sets/album">Playlist</a></h2></li>
         <li><h2><a href="https://example.test/unknown/track">External</a></h2></li>

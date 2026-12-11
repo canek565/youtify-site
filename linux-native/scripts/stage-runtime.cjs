@@ -125,3 +125,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "playback-integration.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "official-source-fallback.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-search.cjs"), backendFile, bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-source-display.cjs"), bundle]);

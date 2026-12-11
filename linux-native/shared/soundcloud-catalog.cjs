@@ -1,21 +1,25 @@
 "use strict";
 
+const engine = require("./track-engine.cjs");
+const encoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+const operations = { canonical: 0, publicUrl: 1, pageLinks: 2, embedUrl: 3, apiUrl: 4, rank: 5, embedTitle: 6 };
+
+function runSearch(operation, input) {
+  if (!engine?.run_soundcloud_search) throw new Error("SoundCloud search engine unavailable");
+  const bytes = encoder.encode(input);
+  if (!bytes.length) return "";
+  const pointer = engine.prepare_soundcloud_input(bytes.length);
+  if (!pointer) return "";
+  new Uint8Array(engine.memory.buffer, pointer, bytes.length).set(bytes);
+  const length = engine.run_soundcloud_search(operations[operation], bytes.length);
+  return length ? textDecoder.decode(new Uint8Array(engine.memory.buffer, engine.soundcloud_output(), length)) : "";
+}
+
 function soundCloudUrl(value) {
-  if (typeof value !== "string" || value.length > 500) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-    if (url.hostname === "on.soundcloud.com" || url.hostname === "snd.sc") {
-      return /^\/[A-Za-z0-9]+\/?$/.test(url.pathname) ? url : null;
-    }
-    if (!["soundcloud.com", "www.soundcloud.com", "m.soundcloud.com"].includes(url.hostname)) return null;
-    if (!/^\/[\w-]+\/[\w-]+\/?$/u.test(url.pathname) || /\/(sets|tracks|likes|reposts|followers|following|albums|popular-tracks)\/?$/i.test(url.pathname)) return null;
-    url.hostname = "soundcloud.com";
-    url.pathname = url.pathname.replace(/\/$/, "");
-    url.search = "";
-    url.hash = "";
-    return url;
-  } catch { return null; }
+  if (typeof value !== "string") return null;
+  const target = runSearch("canonical", value);
+  return target ? new URL(target) : null;
 }
 
 function artworkUrl(value) {
@@ -38,14 +42,12 @@ async function resolveSoundCloudLink(query) {
     if (!url) return [];
   }
   if (url.hostname !== "soundcloud.com") return [];
-  const response = await fetch("https://soundcloud.com/oembed?" + new URLSearchParams({ format:"json", url:url.href }),
-    { signal, redirect:"error" });
+  const response = await fetch(runSearch("embedUrl", url.href), { signal, redirect:"error" });
   if (!response.ok) return [];
   const data = await response.json();
   if (data.provider_name !== "SoundCloud" || typeof data.title !== "string") return [];
   const artist = String(data.author_name || url.pathname.split("/")[1]);
-  const by = " by " + artist;
-  const title = data.title.endsWith(by) ? data.title.slice(0, -by.length) : data.title;
+  const title = runSearch("embedTitle", data.title.replaceAll("\0", "") + "\0" + artist.replaceAll("\0", ""));
   return [{
     id:"sc:" + url.pathname, platform:"soundcloud", title, artist,
     externalUrl:url.href, soundCloudUrl:url.href, artwork:artworkUrl(data.thumbnail_url), durationMs:0
@@ -53,8 +55,7 @@ async function resolveSoundCloudLink(query) {
 }
 
 async function searchPublicSoundCloud(query) {
-  const url = new URL("https://soundcloud.com/search/sounds");
-  url.searchParams.set("q", query);
+  const url = runSearch("publicUrl", query);
   const response = await fetch(url, {
     headers:{ Accept:"text/html" }, signal:AbortSignal.timeout(4000), redirect:"error"
   });
@@ -71,26 +72,14 @@ async function searchPublicSoundCloud(query) {
       page += decoder.decode(value, { stream:true });
     }
   } finally { await reader.cancel().catch(() => {}); }
-  const links = new Set();
-  for (const [, section] of page.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript\s*>/gi)) {
-    for (const [, href] of section.matchAll(/<h2\b[^>]*>\s*<a\b[^>]*\bhref=["']([^"'<>]+)["']/gi)) {
-      if (!href.startsWith("/")) continue;
-      const candidate = soundCloudUrl(url.origin + href);
-      if (candidate?.hostname === "soundcloud.com") links.add(candidate.href);
-      if (links.size >= 10) break;
-    }
-    if (links.size >= 10) break;
-  }
-  const tracks = await Promise.all([...links].map(link => resolveSoundCloudLink(link).catch(() => [])));
+  const links = runSearch("pageLinks", page);
+  if (!links) return [];
+  const tracks = (await Promise.all(links.split("\n").map(link => resolveSoundCloudLink(link).catch(() => [])))).flat();
+  // Convert Unicode to the same folded representation on both platforms before handing it to WASM.
   const normalize = value => value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const expected = normalize(query);
-  const relevance = ({ title, artist }) => {
-    title = normalize(title);
-    artist = normalize(artist);
-    if (expected === artist + " " + title || expected === title + " " + artist) return 2;
-    return Number(expected === title);
-  };
-  return tracks.flat().sort((first, second) => relevance(second) - relevance(first));
+  const rows = [normalize(query), ...tracks.flatMap(track => [normalize(track.title), normalize(track.artist)])];
+  const order = runSearch("rank", rows.join("\0"));
+  return order ? order.split(",").map(index => tracks[Number(index)]) : [];
 }
 
 async function searchSoundCloud(query, officialOnly = false) {
@@ -105,8 +94,7 @@ async function searchSoundCloud(query, officialOnly = false) {
 }
 
 async function searchSoundCloudApi(query, token) {
-  const params = new URLSearchParams({ q:query.trim(), limit:"20", access:"playable" });
-  const response = await fetch("https://api.soundcloud.com/tracks?" + params, {
+  const response = await fetch(runSearch("apiUrl", query), {
     headers:{ Authorization:"OAuth " + token, Accept:"application/json" },
     redirect:"error", signal:AbortSignal.timeout(4500)
   });
