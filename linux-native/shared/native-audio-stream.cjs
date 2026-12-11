@@ -1,0 +1,112 @@
+"use strict";
+
+const { spawn } = require("node:child_process");
+const path = require("node:path");
+const engine = require("./track-engine.cjs");
+
+const linuxArchitecture = { x64: "x86_64", arm64: "aarch64" }[process.arch];
+const helper = process.platform === "win32" ? path.join(__dirname, "youtify-audio-stream.exe") :
+  linuxArchitecture && path.join(__dirname, "..", "..", "youtify-audio-stream-" + linuxArchitecture);
+const MAX_HEADERS = 32 * 1024;
+
+function openNativeAudio(target, range, signal) {
+  if (!helper) return Promise.reject(new Error("Native audio stream unavailable"));
+  signal?.throwIfAborted();
+  const url = new URL(target.url);
+  if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid media URL");
+  const fields = Object.entries(target.headers || {}).filter(([key, value]) =>
+    /^(user-agent|referer|origin|accept)$/i.test(key) && typeof value === "string" && !/[\x00-\x1f\x7f]/.test(value));
+  if (range && /^bytes=\d*-\d*$/.test(range)) fields.push(["Range", range]);
+  else if (range) throw new Error("Unsupported audio byte range");
+  const request = [url.href, ...fields.map(([name, value]) => name + ": " + value), "", ""].join("\n");
+  if (Buffer.byteLength(request) > MAX_HEADERS) throw new Error("Audio request headers too long");
+  return new Promise((resolve, reject) => {
+    const child = spawn(helper, [], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+    const body = child.stdout;
+    let pending = Buffer.alloc(0);
+    let stopping = false;
+    function stop() {
+      if (stopping) return;
+      stopping = true;
+      child.stdin.end();
+      const timeout = setTimeout(() => { if (child.exitCode === null && child.signalCode === null) child.kill(); }, 1000);
+      timeout.unref();
+      child.once("exit", () => clearTimeout(timeout));
+    }
+    function abort() {
+      stop();
+      body.destroy(signal.reason);
+    }
+    function cleanHeaders() {
+      body.off("readable", readHeaders);
+      body.off("error", fail);
+      body.off("end", noResponse);
+      child.off("exit", checkExit);
+    }
+    function fail(error) {
+      cleanHeaders();
+      stop();
+      body.destroy();
+      reject(error);
+    }
+    function noResponse() {
+      fail(new Error("Native audio response unavailable"));
+    }
+    function checkExit(code) {
+      // A short valid stream can exit while its final bytes are still in the pipe.
+      if (code !== 0 && !body.readableLength) noResponse();
+    }
+    function readHeaders() {
+      let chunk;
+      while ((chunk = body.read()) !== null) {
+        pending = Buffer.concat([pending, chunk]);
+        const split = pending.indexOf("\n\n");
+        if (split < 0) {
+          if (pending.length > MAX_HEADERS) fail(new Error("Native audio headers too long"));
+          continue;
+        }
+        if (split > MAX_HEADERS) return fail(new Error("Native audio headers too long"));
+        const [status, ...lines] = pending.subarray(0, split).toString("utf8").split("\n");
+        if (status !== "200" && status !== "206") return noResponse();
+        body.statusCode = Number(status);
+        body.headers = Object.fromEntries(lines.map(line => {
+          const colon = line.indexOf(":");
+          return [line.slice(0, colon), line.slice(colon + 1).trim()];
+        }));
+        cleanHeaders();
+        body.unshift(pending.subarray(split + 2));
+        pending = null;
+        resolve(body);
+        return;
+      }
+    }
+    body.on("error", () => {});
+    body.on("readable", readHeaders);
+    body.once("error", fail);
+    body.once("end", noResponse);
+    body.once("close", () => { stop(); signal?.removeEventListener("abort", abort); });
+    child.once("error", fail);
+    child.once("exit", checkExit);
+    child.stdin.on("error", () => {});
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+    else child.stdin.write(request);
+  });
+}
+
+function preparedAudioAction(response, range) {
+  if (!response || response.destroyed) return 0;
+  const span = response.headers["content-range"]?.match(/^bytes 0-(\d+)\/(\d+)$/);
+  const end = span ? Number(span[1]) : -1;
+  const total = span ? Number(span[2]) : -1;
+  const bounded = /^bytes=0-(\d+)$/.exec(range || "");
+  const kind = !range ? 0 : range === "bytes=0-" ? 1 : bounded ? 2 : 3;
+  const requested = bounded ? Number(bounded[1]) : -1;
+  const action = engine?.prepared_audio_action?.(response.statusCode, kind, end, total, requested);
+  if (action !== undefined) return action;
+  const full = response.statusCode === 200 || Boolean(span && end + 1 === total);
+  const reuse = kind === 0 ? full : kind === 1 || kind === 2 && Boolean(span) && end === requested;
+  return !reuse ? 0 : kind === 0 && response.statusCode === 206 ? 2 : 1;
+}
+
+module.exports = { openNativeAudio, preparedAudioAction };

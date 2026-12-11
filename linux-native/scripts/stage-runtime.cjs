@@ -121,3 +121,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "home-discovery.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mix-playlists.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "recording-resolution.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "audio-transport.cjs"), backendFile, "linux"]);
