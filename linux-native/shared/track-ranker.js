@@ -924,3 +924,46 @@ export function pickRecommendationItems(items, keyOf, limit, options = {}) {
   const chosen = mode === 1 ? shuffleTrackOrder(unique, random) : unique;
   return chosen.slice(0, limit).map(({ item }) => item);
 }
+
+const profileTextRules = [
+  /^#[\da-f]{6}$/i,
+  /^[\w-]{11}$/,
+  /^https?:\/\//i,
+  /^(?:https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i,
+  /^(?:youtube|deezer|spotify)$/
+];
+
+export function validateProfileText(value, kind) {
+  if (typeof value !== "string") return false;
+  if (ranker?.validate_profile_text) {
+    const checked = kind === 2 || kind === 3 ? value.slice(0, 64) : value;
+    if ((kind === 0 && checked.length !== 7) || (kind === 1 && checked.length !== 11) ||
+        (kind === 4 && (checked.length < 6 || checked.length > 7)) || !checked.length) return false;
+    const bytes = new TextEncoder().encode(checked);
+    const address = ranker.prepare_profile_text(bytes.length);
+    if (address) {
+      new Uint8Array(ranker.memory.buffer, address, bytes.length).set(bytes);
+      return Boolean(ranker.validate_profile_text(bytes.length, kind));
+    }
+  }
+  return profileTextRules[kind].test(value);
+}
+
+export function planProfileImport(incoming, existing, prefix, sameContent) {
+  const canonical = incoming.id.startsWith(prefix + "-");
+  const imported = prefix + "-imported-";
+  const address = existing.length && ranker?.prepare_profile_import?.(existing.length);
+  if (address) {
+    const rows = new Uint32Array(existing.length * 3);
+    for (const [index, item] of existing.entries()) {
+      const sameId = item.id === incoming.id;
+      const importedId = !sameId && item.id.startsWith(imported);
+      rows.set([Number(sameId), Number(importedId), Number((sameId || importedId) && sameContent(item))], index * 3);
+    }
+    new Uint32Array(ranker.memory.buffer, address, rows.length).set(rows);
+    return ranker.plan_profile_import(existing.length, canonical);
+  }
+  const match = existing.findIndex(item => (item.id === incoming.id || item.id.startsWith(imported)) && sameContent(item));
+  if (match >= 0) return match;
+  return canonical && !existing.some(item => item.id === incoming.id) ? -1 : -2;
+}
