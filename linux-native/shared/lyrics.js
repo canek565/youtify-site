@@ -83,9 +83,14 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
   for (const { record, mode } of ranked) {
     if (mode === 1) { instrumental = true; continue; }
     const lines = parseSyncedLyrics(record.syncedLyrics);
-    if (mode === 3 && lines.length) return { status: "synced", lines };
+    // Some releases time an entire verse as one line. Prefer another
+    // duration-compatible transcript before falling back to readable prose.
+    const collapsed = lines.some(line => line.text.length > 180);
+    if (mode === 3 && lines.length && !collapsed) return { status: "synced", lines };
     const text = record.plainLyrics?.trim?.() || lines.map(line => line.text).filter(Boolean).join("\n");
-    if (text && !plain) plain = { status: "plain", text };
+    if (text && (!plain || (plain.text.split("\n").some(s => s.length > 180) && !collapsed))) {
+      plain = { status: "plain", text };
+    }
   }
   return plain || { status: instrumental ? "instrumental" : "missing" };
 }
