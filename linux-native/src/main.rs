@@ -21,6 +21,8 @@ mod account_operations;
 mod deezer_catalog;
 #[path = "../scripts/spotify-catalog.rs"]
 mod spotify_catalog;
+#[path = "../scripts/soundcloud-artist-catalog.rs"]
+mod soundcloud_artist_catalog;
 
 type Reply = Result<Value, String>;
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Reply>>>>;
@@ -217,6 +219,7 @@ fn main() {
         Some("--account-operation") => return account_operations::run(),
         Some("--deezer-catalog") => return deezer_catalog::run(),
         Some("--spotify-catalog") => return spotify_catalog::run(),
+        Some("--soundcloud-artist-catalog") => return soundcloud_artist_catalog::run(),
         Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
             return protected_storage::run(action),
         _ => {}

@@ -100,7 +100,7 @@ function artistLinks(page, profile, slug) {
   return links;
 }
 
-async function listPublicArtistPages(account, slug) {
+async function listPublicArtistPages(account) {
   const tracks = [];
   const origin = "https://api-v2.soundcloud.com";
   const route = "/users/" + account.user.id + "/tracks";
@@ -118,17 +118,8 @@ async function listPublicArtistPages(account, slug) {
       const rows = await response.json();
       if (!Array.isArray(rows.collection)) break;
       for (const track of rows.collection) {
-        const url = soundCloudUrl(track.permalink_url);
-        if (!url || url.hostname !== "soundcloud.com" || url.pathname.split("/")[1] !== slug ||
-            String(track.user?.id) !== String(account.user.id) || typeof track.title !== "string" ||
-            track.access === "blocked" || track.policy === "BLOCK") continue;
-        tracks.push({
-          id: "sc:" + url.pathname, platform: "soundcloud", title: track.title,
-          artist: track.user.username || account.user.username || slug,
-          externalUrl: url.href, soundCloudUrl: url.href, artwork: artworkUrl(track.artwork_url),
-          artistArtwork: artworkUrl(account.user.avatar_url), durationMs: Number(track.duration) || 0,
-          plays: Number(track.playback_count) || 0
-        });
+        const url = soundCloudUrl(track?.permalink_url);
+        if (url?.hostname === "soundcloud.com") tracks.push({ path: url.pathname, artwork: artworkUrl(track.artwork_url), track });
       }
       page = typeof rows.next_href === "string" ? new URL(rows.next_href, origin) : null;
     } catch { break; }
@@ -136,7 +127,7 @@ async function listPublicArtistPages(account, slug) {
   return tracks;
 }
 
-async function listSoundCloudArtist(slug) {
+async function listSoundCloudArtist(slug, normalizeArtistCatalog) {
   if (typeof slug !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(slug)) return [];
   slug = slug.toLowerCase();
   const profile = "https://soundcloud.com/" + slug;
@@ -145,7 +136,11 @@ async function listSoundCloudArtist(slug) {
     readPublicPage(profile + "/popular-tracks").catch(() => "")
   ]);
   const account = publicArtistData(page, slug) || publicArtistData(popular, slug);
-  const tracks = account?.client ? await listPublicArtistPages(account, slug) : [];
+  const raw = account?.client ? await listPublicArtistPages(account) : [];
+  const tracks = raw.length ? await normalizeArtistCatalog({
+    rows: raw, slug, account: { id: account.user.id, username: account.user.username },
+    artistArtwork: artworkUrl(account.user.avatar_url)
+  }).catch(() => []) : [];
   const links = new Set([...artistLinks(popular, profile, slug), ...artistLinks(page, profile, slug)]);
   const known = new Map(tracks.map(track => [track.soundCloudUrl, track]));
   for (const link of known.keys()) links.delete(link);
@@ -153,7 +148,7 @@ async function listSoundCloudArtist(slug) {
   for (const track of extra) {
     known.set(track.soundCloudUrl, { ...track, artistArtwork: artworkUrl(account?.user.avatar_url) });
   }
-  return [...known.values()].sort((first, second) => (second.plays || 0) - (first.plays || 0));
+  return [...known.values()];
 }
 
 async function searchPublicSoundCloud(query) {

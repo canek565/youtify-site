@@ -2,6 +2,8 @@
 
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const binary = path.resolve(process.argv[3]);
 const { listSoundCloudArtist } = require(path.resolve(process.argv[2]));
 const user = { id: 17, permalink: "nirvana", username: "Nirvana", avatar_url: "https://i1.sndcdn.com/artist.jpg" };
 const rows = [{ hydratable: "user", data: user }, { hydratable: "apiClient", data: { id: "fixture-client-id" } }];
@@ -29,7 +31,14 @@ global.fetch = async value => {
   });
 };
 (async () => {
-  const catalog = await listSoundCloudArtist("nirvana");
+  const catalog = await listSoundCloudArtist("nirvana", async input => {
+    const result = spawnSync(binary, ["--soundcloud-artist-catalog"], {
+      input: JSON.stringify(input), encoding: "utf8", windowsHide: true
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  });
   assert.deepEqual(visited, ["0", "50", "100"]);
   assert.deepEqual(catalog.map(item => item.title), ["Heart-Shaped Box", "Lithium"]);
   assert.equal(catalog.every(item => item.artistArtwork === user.avatar_url), true);

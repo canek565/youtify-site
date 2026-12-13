@@ -196,6 +196,9 @@ mod deezer_catalog;
 #[cfg(all(windows, not(test)))]
 #[path = "spotify-catalog.rs"]
 mod spotify_catalog;
+#[cfg(all(windows, not(test)))]
+#[path = "soundcloud-artist-catalog.rs"]
+mod soundcloud_artist_catalog;
 
 #[cfg(all(windows, not(test)))]
 fn main() {
@@ -205,6 +208,7 @@ fn main() {
         Some("--account-operation") => return account_operations::run(),
         Some("--deezer-catalog") => return deezer_catalog::run(),
         Some("--spotify-catalog") => return spotify_catalog::run(),
+        Some("--soundcloud-artist-catalog") => return soundcloud_artist_catalog::run(),
         Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
             return protected_storage::run(action),
         _ => {}
