@@ -190,6 +190,9 @@ mod protected_storage;
 #[cfg(all(windows, not(test)))]
 #[path = "account-operations.rs"]
 mod account_operations;
+#[cfg(all(windows, not(test)))]
+#[path = "deezer-catalog.rs"]
+mod deezer_catalog;
 
 #[cfg(all(windows, not(test)))]
 fn main() {
@@ -197,6 +200,7 @@ fn main() {
         Some("--storage-read") => return local_storage::run(false),
         Some("--storage-write") => return local_storage::run(true),
         Some("--account-operation") => return account_operations::run(),
+        Some("--deezer-catalog") => return deezer_catalog::run(),
         Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
             return protected_storage::run(action),
         _ => {}

@@ -17,6 +17,8 @@ use audio_stream::local_storage;
 mod protected_storage;
 #[path = "../scripts/account-operations.rs"]
 mod account_operations;
+#[path = "../scripts/deezer-catalog.rs"]
+mod deezer_catalog;
 
 type Reply = Result<Value, String>;
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Reply>>>>;
@@ -211,6 +213,7 @@ fn main() {
         Some("--storage-read") => return audio_stream::local_storage::run(false),
         Some("--storage-write") => return audio_stream::local_storage::run(true),
         Some("--account-operation") => return account_operations::run(),
+        Some("--deezer-catalog") => return deezer_catalog::run(),
         Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
             return protected_storage::run(action),
         _ => {}
