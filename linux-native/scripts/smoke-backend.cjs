@@ -8,7 +8,8 @@ const net = require("node:net");
 const { once } = require("node:events");
 const path = require("node:path");
 const readline = require("node:readline");
-const root = path.resolve(__dirname, "..");
+const root = process.env.YOUTIFY_TEST_RELEASE_ROOT
+  ? path.resolve(process.env.YOUTIFY_TEST_RELEASE_ROOT) : path.resolve(__dirname, "..");
 const data = fs.mkdtempSync(path.join(os.tmpdir(), "youtify-native-test-"));
 const child = spawn(process.execPath, [path.join(root, "runtime", "desktop.cjs")], {
   env: { ...process.env, YOUTIFY_DATA_DIR: data, XDG_RUNTIME_DIR: data },

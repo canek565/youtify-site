@@ -90,6 +90,8 @@ jobs:
             exit 1
           '
       - name: Verify catalog search and Discord local IPC
+        env:
+          YOUTIFY_TEST_RELEASE_ROOT: release/linux
         run: node linux-native/scripts/smoke-backend.cjs --catalog-only
       - name: Verify public SoundCloud title search
         run: node linux-native/scripts/smoke-soundcloud-search.cjs
