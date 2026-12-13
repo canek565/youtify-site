@@ -32,4 +32,24 @@ t=t.slice(0,i)+`      const search = phrase => api.searchAlbums(phrase).catch(()
 `+t.slice(j);
 t=t.replace('    const albumTracks = catalogAlbum.tracks;', '    const albumTracks = catalogAlbum.tracks;\n    if(albumTracks.some(t=>t.compilation))return albumTracks;');
 t=t.replace('album: { artist: artist.name, loading: trackListLoading, sortControl }','album: { artist: exactAlbum?.some(t=>t.compilation) ? tr("Разные исполнители") : artist.name, compilation: !!exactAlbum?.some(t=>t.compilation), loading: trackListLoading, sortControl }');
+const credits=String.raw`album && (() => {
+              const names=new Map();
+              const add=value=>{
+                const label=String(value||"").trim();
+                if(label && !/^(various artists|разные исполнители)$/i.test(label))names.set(label.toLowerCase(),label);
+              };
+              for(const row of tracks){
+                add(row.artist);
+                const guest=row.title?.match(/[(\[]\s*(?:feat(?:uring)?|ft)\.?\s+([^\])]+)[\])]/i);
+                if(guest)guest[1].split(/\s+&\s+/).forEach(add);
+              }
+              if(names.size<2)return jsxRuntimeExports.jsx("p",{children:album.artist});
+              return jsxRuntimeExports.jsxs("details",{style:{marginBlock:"8px",fontSize:"13px"},children:[
+                jsxRuntimeExports.jsx("summary",{style:{cursor:"pointer"},children:album.compilation?album.artist:tr("Разные исполнители")}),
+                jsxRuntimeExports.jsx("div",{className:"album-credits",style:{whiteSpace:"normal",overflowWrap:"anywhere",lineHeight:1.6,maxHeight:"11em",overflowY:"auto"},children:[...names.values()].join(" · ")})
+              ]});
+            })()`;
+const header='album && jsxRuntimeExports.jsx("p", { children: album.artist })';
+if(!t.includes(header))throw Error("album header");
+t=t.replace(header,()=>credits);
 fs.writeFileSync(bundle,t);
