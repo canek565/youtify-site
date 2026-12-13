@@ -158,6 +158,8 @@ jobs:
         run: node linux-native/scripts/smoke-deezer-http.cjs "release/linux/youtify-linux-$(uname -m)"
       - name: Verify native Deezer catalog mapping
         run: node linux-native/scripts/smoke-deezer-catalog.cjs "release/linux/youtify-linux-$(uname -m)"
+      - name: Verify transcription plumbing and instrumental gaps
+        run: node linux-native/scripts/smoke-transcription.cjs
       - name: Verify native lyrics requests
         run: node linux-native/scripts/smoke-lyrics-catalog.cjs "release/linux/youtify-linux-$(uname -m)"
       - name: Verify Spotify requests and token refresh

@@ -78,3 +78,17 @@
 @keyframes youtify-view-in { from { opacity: .72; } to { opacity: 1; } }
 @keyframes youtify-panel-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes youtify-lyric-highlight { from { opacity: .68; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+
+.lyrics-panel .lyrics-line[aria-current="true"] { color:white; background:transparent; }
+.lyrics-panel .lyrics-line:hover, .lyrics-panel .lyrics-line:focus-visible {
+  text-decoration:underline; text-underline-offset:.09em; text-decoration-thickness:.085em;
+}
+.lyrics-panel .lyrics-note { font-family:"Segoe UI Symbol","Noto Music",sans-serif; }
+.lyrics-panel.lyrics-expanded { background:#650404; color:#fff; --muted:#ffbbaa; --text:#fff; }
+.lyrics-panel.lyrics-expanded .lyrics-scroll { padding:3vh max(24px,calc((100% - 1300px)/2)) 35vh; }
+.lyrics-panel.lyrics-expanded .lyrics-line, .lyrics-panel.lyrics-expanded .lyrics-plain {
+  font-size:clamp(25px,4.2vw,62px); line-height:1.18; font-weight:800; padding:0.36em 12px; letter-spacing:-.03em;
+}
+.lyrics-panel.lyrics-expanded .lyrics-line:not([aria-current]) { color:#ffbbaa; }
+.lyrics-panel.lyrics-expanded .lyrics-note { font-weight:600; }
+.lyrics-panel .lyrics-status button { white-space:normal; height:auto; }

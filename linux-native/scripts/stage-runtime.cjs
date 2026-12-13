@@ -225,3 +225,4 @@ write(bridgePath,replace(read(bridgePath),'  appVersion: () => ipcRenderer.invok
 write(backendFile,replace(read(backendFile),'  desktop.ipcMain.handle("audio:timing",','  desktop.ipcMain.handle("artwork:bytes",(_event,url)=>require("../cover-fetch.cjs")(url));\n  desktop.ipcMain.handle("audio:timing",'));
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","source-control.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","artist-spelling.cjs"),bundle]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","transcribe-integration.cjs"),backendFile,path.join(renderer,"native-bridge.js"),bundle]);

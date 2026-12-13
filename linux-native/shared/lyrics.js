@@ -174,14 +174,58 @@ export function useLyricsDisplay(React) {
   return { open, expanded, show: () => setOpen(true), close, collapse, toggleExpanded };
 }
 
-export function LyricsPanel({ React, JSX, track, progress, seek, display, tr }) {
+const recognitionLabels={
+  en:["Recognize locally · Whisper (model download on first use)","Listening for words…","Install FFmpeg and Whisper to recognize lyrics locally.","No words recognized","Automatic transcription","Another track is being processed"],
+  ru:["Распознать на устройстве · Whisper (при первом запуске загрузится модель)","Распознаём слова…","Для распознавания установи FFmpeg и Whisper.","Не удалось распознать слова","Автоматическая расшифровка","Уже обрабатывается другой трек"],
+  uk:["Розпізнати на пристрої · Whisper (модель завантажиться під час першого запуску)","Розпізнаємо слова…","Встанови FFmpeg і Whisper для розпізнавання.","Не вдалося розпізнати слова","Автоматична транскрипція","Обробляється інший трек"],
+  de:["Lokal erkennen · Whisper (Modell wird beim ersten Start geladen)","Text wird erkannt…","Installiere FFmpeg und Whisper zur Texterkennung.","Keine Wörter erkannt","Automatische Transkription","Ein anderer Titel wird verarbeitet"],
+  es:["Reconocer localmente · Whisper (descarga inicial del modelo)","Reconociendo palabras…","Instala FFmpeg y Whisper para reconocer la letra.","No se reconocieron palabras","Transcripción automática","Se está procesando otra canción"],
+  pl:["Rozpoznaj lokalnie · Whisper (model pobierany przy pierwszym użyciu)","Rozpoznawanie słów…","Zainstaluj FFmpeg i Whisper, aby rozpoznawać tekst.","Nie rozpoznano słów","Automatyczna transkrypcja","Trwa przetwarzanie innego utworu"]
+};
+
+export function withMusicNotes(lines, duration) {
+  const out=[];
+  const note=time=>{if(!out.at(-1)?.note)out.push({time,text:"♪",note:true});};
+  if(lines[0]?.time>=2)note(0);
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const next=lines[i+1]?.time ?? duration;
+    if(!line.text.trim() || /^(?:[♪♫♬]+|\[?(?:instrumental|music|solo|проигрыш)\]?)$/i.test(line.text.trim())){
+      if(next-line.time>=1 || !next)note(line.time);
+      continue;
+    }
+    out.push(line);
+    const end=line.end>line.time ? line.end : line.time+Math.min(8,Math.max(4,line.text.length/7));
+    if(next-end>=(line.end?2:4))note(end);
+  }
+  return out;
+}
+
+export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, language, stream }) {
+  const labels=recognitionLabels[language]||recognitionLabels.en;
+
   const { useEffect, useRef, useState } = React;
   const [result, setResult] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const viewport = useRef(null);
   const { expanded, close, collapse, toggleExpanded } = display;
   const expandLabel = tr(expanded ? "Свернуть текст" : "Текст на весь экран");
-  const active = result.status === "synced" ? activeLyricLine(result.lines, progress) : -1;
+  const timed=React.useMemo(()=>result.status==="synced"?withMusicNotes(result.lines,track.durationMs/1000):[],[result,track.durationMs]);
+  const active = result.status === "synced" ? activeLyricLine(timed, progress) : -1;
+  const [scan,setScan]=useState(false);
+  useEffect(()=>{setScan(false);},[stream,track.id]);
+  useEffect(()=>{
+    if(!scan||!stream)return;
+    let stopped=false,timer;
+    async function check(start){
+      const data=await window.api.transcribeLyrics({stream,start}).catch(()=>({status:"failed"}));
+      if(stopped)return;
+      if(data?.status==="scanning")timer=setTimeout(()=>check(false),900);
+      else {setResult(data||{status:"failed"});setScan(false);}
+    }
+    check(true);
+    return ()=>{stopped=true;clearTimeout(timer);};
+  },[scan,stream,track.id]);
   const { title, artist, album, durationMs } = track;
   const credits = track.artistNames;
   useEffect(() => {
@@ -196,7 +240,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr }) 
       .catch(() => { if (!controller.signal.aborted) setResult({ status: "error" }); })
       .finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
-  }, [title, artist, album, durationMs, credits, attempt]);
+  }, [title, artist, album, durationMs, credits, attempt, stream]);
   useEffect(() => {
     const container = viewport.current;
     if (!container) return;
@@ -221,7 +265,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr }) 
   }, [expanded, collapse, close]);
   return JSX.jsxs("section", { className: expanded ? "lyrics-panel lyrics-expanded" : "lyrics-panel", "aria-label": tr("Текст песни"), children: [
     JSX.jsxs("header", { className: "lyrics-header", children: [
-      JSX.jsxs("div", { children: [JSX.jsx("strong", { children: title }), JSX.jsx("small", { children: artist })] }),
+      JSX.jsxs("div", { children: [JSX.jsx("strong", { children: title }), JSX.jsx("small", { children: result.automatic ? artist+" · "+labels[4] : artist })] }),
       JSX.jsxs("div", { className: "lyrics-actions", children: [
         JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
           "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:
@@ -235,13 +279,15 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr }) 
       ] })
     ] }),
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
-      result.status === "synced" ? result.lines.map((line, index) => line.text
-        ? JSX.jsx("button", { type: "button", className: "lyrics-line", "aria-current": index === active ? "true" : undefined,
+      result.status === "synced" ? timed.map((line, index) => line.text
+        ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line", "aria-current": index === active ? "true" : undefined,
           onClick: () => seek(line.time), children: line.text }, index)
         : JSX.jsx("div", { className: "lyrics-gap", "aria-current": index === active ? "true" : undefined }, index))
         : result.status === "plain" ? JSX.jsx("div", { className: "lyrics-plain", children: result.text })
         : JSX.jsxs("div", { className: "lyrics-status", role: "status", children: [
-          tr(messages[result.status]), result.status === "error" && JSX.jsx("button", { type: "button", className: "secondary-button",
+          scan ? labels[1] : result.status==="tools"?labels[2]:result.status==="failed"?labels[3]:result.status==="busy"?labels[5]:result.status==="instrumental"?"♪ "+tr(messages.instrumental):tr(messages[result.status]),
+          !scan && stream && ["error","missing","failed","busy","tools"].includes(result.status) && JSX.jsx("button",{type:"button",className:"secondary-button",onClick:()=>setScan(true),children:labels[0]}),
+          !scan && result.status === "error" && JSX.jsx("button", { type: "button", className: "secondary-button",
             onClick: () => setAttempt(value => value + 1), children: tr("Повторить загрузку") })
         ] })
     })
