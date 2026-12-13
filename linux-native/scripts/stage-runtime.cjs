@@ -143,3 +143,4 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mp3-integration.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "renderer-locales.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "studio-metadata-recovery.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-startup-recovery.cjs"), bundle]);
