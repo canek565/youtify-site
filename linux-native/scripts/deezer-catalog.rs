@@ -63,18 +63,6 @@ fn mapped(items: &Value, mode: &str) -> Vec<Value> {
     }).collect()
 }
 
-fn query_value(value: &str) -> String {
-    let mut encoded = String::new();
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
-            encoded.push(byte as char);
-        } else {
-            use std::fmt::Write;
-            let _ = write!(encoded, "%{byte:02X}");
-        }
-    }
-    encoded
-}
 
 fn request(path: &str) -> io::Result<Value> {
     let url = format!("https://api.deezer.com/{path}");
@@ -143,7 +131,7 @@ fn with_track_genres(name: &str, raw: &Value, tracks: Vec<Value>, artists: Vec<V
 }
 
 fn recommendation_bundle(name: &str, with_genres: bool) -> Option<Value> {
-    let found = request(&format!("search/artist?q={}&limit=1", query_value(name))).ok()?;
+    let found = request(&format!("search/artist?q={}&limit=1", http::query_value(name))).ok()?;
     let id = id(&found["data"][0]).filter(|id| id.bytes().all(|byte| byte.is_ascii_digit()))?;
     let (top, related) = std::thread::scope(|scope| {
         let top = scope.spawn(|| request(&format!("artist/{id}/top?limit=6")).ok());
@@ -200,7 +188,7 @@ fn dispatch() -> io::Result<()> {
     let output = match mode.as_str() {
         "artists" | "related" | "tracks" | "top" => json!(mapped(&input, &mode)),
         "search-artists" | "search-tracks" => {
-            let query = query_value(text(&[&input["query"]], ""));
+            let query = http::query_value(text(&[&input["query"]], ""));
             let (path, mapping) = if mode == "search-artists" {
                 (format!("search/artist?q={query}&limit=20"), "artists")
             } else {

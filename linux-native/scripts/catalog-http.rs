@@ -14,20 +14,30 @@ impl Response {
 }
 
 pub(crate) fn get(hosts: &[&str], url: &str, accept: &str, token: Option<&str>, limit: usize) -> Option<Response> {
-    if url.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\')) {
+    if token.is_some() && !url.starts_with("https://api.soundcloud.com/") { return None; }
+    let authorization = token.map(|value| format!("OAuth {value}"));
+    request(hosts, url, accept, authorization.as_deref(), None, limit)
+}
+
+pub(crate) fn request(
+    hosts: &[&str], url: &str, accept: &str, authorization: Option<&str>,
+    form: Option<&str>, limit: usize,
+) -> Option<Response> {
+    fn unsafe_config(value: &str) -> bool {
+        value.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\'))
+    }
+    if unsafe_config(url) || authorization.is_some_and(unsafe_config) || form.is_some_and(unsafe_config) {
         return None;
     }
     let host = url.strip_prefix("https://")?.split('/').next()?;
-    if !hosts.contains(&host) {
-        return None;
-    }
+    if !hosts.contains(&host) { return None; }
     let mut config = format!("url = \"{url}\"\nheader = \"Accept: {accept}\"\n");
     config.push_str("user-agent = \"Mozilla/5.0 AppleWebKit/537.36 Chrome/120 Safari/537.36\"\n");
-    if let Some(token) = token {
-        if host != "api.soundcloud.com" || token.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\')) {
-            return None;
-        }
-        config.push_str(&format!("header = \"Authorization: OAuth {token}\"\n"));
+    if let Some(authorization) = authorization {
+        config.push_str(&format!("header = \"Authorization: {authorization}\"\n"));
+    }
+    if let Some(form) = form {
+        config.push_str(&format!("header = \"Content-Type: application/x-www-form-urlencoded\"\ndata = \"{form}\"\n"));
     }
     #[cfg(windows)]
     let mut command = {
@@ -40,7 +50,8 @@ pub(crate) fn get(hosts: &[&str], url: &str, accept: &str, token: Option<&str>, 
     let mut command = Command::new("curl");
     let mut child = command.args([
         "--disable", "--config", "-", "--globoff", "--silent", "--include", "--suppress-connect-headers",
-        "--proto", "=https", "--connect-timeout", "3", "--max-time", "5",
+        "--proto", "=https", "--connect-timeout", "3", "--max-time",
+        if matches!(host, "accounts.spotify.com" | "api.spotify.com") { "7" } else { "5" },
     ]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
 
     let response = (|| {
@@ -66,4 +77,17 @@ pub(crate) fn get(hosts: &[&str], url: &str, accept: &str, token: Option<&str>, 
     if child.try_wait().ok().flatten().is_none() { let _ = child.kill(); }
     let _ = child.wait();
     response
+}
+
+pub(crate) fn query_value(value: &str) -> String {
+    let mut encoded = String::new();
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            use std::fmt::Write;
+            let _ = write!(encoded, "%{byte:02X}");
+        }
+    }
+    encoded
 }

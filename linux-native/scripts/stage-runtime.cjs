@@ -139,12 +139,15 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "account-operations-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "deezer-catalog-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "spotify-catalog-native.cjs"), backendFile]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "spotify-http-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "deezer-http-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-artist-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "song-catalog-recovery.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mp3-integration.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "renderer-locales.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mix-label-locales.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "studio-metadata-recovery.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-startup-recovery.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "current-track-download.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-full-artist.cjs"), bundle]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-preference.cjs"), bundle]);
