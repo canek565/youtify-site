@@ -152,6 +152,7 @@ jobs:
       - name: Verify fallback when an audio response stalls after headers
         run: node linux-native/scripts/smoke-first-audio-byte.cjs
       - run: node linux-native/scripts/smoke-player-session.cjs
+      - run: node linux-native/scripts/smoke-thumbnails.cjs
       - name: Verify bounded reads of prepared audio
         run: node linux-native/scripts/smoke-initial-range.cjs release/linux/runtime/out/native-audio-stream.cjs
       - name: Verify native stream response handling

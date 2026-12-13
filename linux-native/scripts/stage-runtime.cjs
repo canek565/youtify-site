@@ -168,3 +168,33 @@ fastPlayer = replace(fastPlayer, "const preferNode = true;", 'const preferNode =
 write(backendFile, fastPlayer);
 const art = 'src: playlist.cover, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })';
 write(bundle, replace(read(bundle), art, 'src: playlist.cover, alt: "", style: {width:"100%",height:"100%",objectFit:"cover",display:"block"}, onError: event => { const image = event.currentTarget; const fallback = tracks.find(t => t.artwork)?.artwork; if (fallback && image.getAttribute("src") !== fallback) image.src = fallback; } }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })'));
+function linuxArtwork(track, size, eager = false) {
+  const original = track.artwork;
+  let small = original;
+  if (/^https:\/\/cdn-images-\d+\.dzcdn\.net\//i.test(original)) {
+    small = original.replace(/\/\d+x\d+(?=-)/, size <= 128 ? "/250x250" : "/500x500");
+  } else if (/^https:\/\/lh\d+\.googleusercontent\.com\//i.test(original) || /^https:\/\/lh\d+\.ggpht\.com\//i.test(original)) {
+    small = original.replace(/=w\d+-h\d+/, "=w" + size + "-h" + size);
+  } else if (size <= 128 && /^https:\/\/i\d*\.sndcdn\.com\//i.test(original)) {
+    small = original.replace(/-t500x500\.jpg$/, "-large.jpg");
+  }
+  const fallback = /^[\w-]{11}$/.test(track.youtubeId || "") ? "https://i.ytimg.com/vi/" + track.youtubeId + "/hqdefault.jpg" : "";
+  const choices = [...new Set([small, original, fallback].filter(Boolean))];
+  return {
+    src: choices[0], decoding: "async", loading: eager ? "eager" : "lazy",
+    onError(event) {
+      const image = event.currentTarget;
+      const index = choices.indexOf(image.getAttribute("src"));
+      if (index >= 0 && choices[index + 1]) image.src = choices[index + 1];
+    }
+  };
+}
+let artworkUI = read(bundle);
+const coverToken = 'src: track.artwork, alt: "", loading: "lazy"';
+if (artworkUI.split(coverToken).length !== 4) throw Error("Track artwork layout changed");
+let coverIndex = 0;
+artworkUI = artworkUI.replaceAll(coverToken, () => ++coverIndex === 3
+  ? '...linuxArtwork(track, 128, index < 12), alt: ""'
+  : '...linuxArtwork(track, 400), alt: ""');
+artworkUI = replace(artworkUI, 'src: current.artwork, alt: ""', '...linuxArtwork(current, 128, true), alt: ""');
+write(bundle, artworkUI + "\n" + linuxArtwork.toString() + "\n");
