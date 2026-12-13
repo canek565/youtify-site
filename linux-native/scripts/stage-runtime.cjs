@@ -140,6 +140,7 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "deezer-catalog-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "spotify-catalog-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "spotify-http-native.cjs"), backendFile]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "lyrics-native.cjs"), backendFile, path.join(renderer, "native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "deezer-http-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-artist-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "song-catalog-recovery.cjs"), backendFile]);

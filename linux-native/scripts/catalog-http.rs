@@ -4,6 +4,7 @@ use std::{io::{BufRead, BufReader, Read, Write}, process::{Command, Stdio}};
 pub(crate) struct Response {
     pub(crate) status: u16,
     pub(crate) location: Option<String>,
+    pub(crate) retry_after: Option<u64>,
     pub(crate) body: Vec<u8>,
 }
 
@@ -33,6 +34,9 @@ pub(crate) fn request(
     if !hosts.contains(&host) { return None; }
     let mut config = format!("url = \"{url}\"\nheader = \"Accept: {accept}\"\n");
     config.push_str("user-agent = \"Mozilla/5.0 AppleWebKit/537.36 Chrome/120 Safari/537.36\"\n");
+    if host == "lrclib.net" {
+        config.push_str("header = \"Lrclib-Client: Youtify/1.2.4 (https://youtify-site.vercel.app/)\"\n");
+    }
     if let Some(authorization) = authorization {
         config.push_str(&format!("header = \"Authorization: {authorization}\"\n"));
     }
@@ -51,7 +55,7 @@ pub(crate) fn request(
     let mut child = command.args([
         "--disable", "--config", "-", "--globoff", "--silent", "--include", "--suppress-connect-headers",
         "--proto", "=https", "--connect-timeout", "3", "--max-time",
-        if matches!(host, "accounts.spotify.com" | "api.spotify.com") { "7" } else { "5" },
+        if matches!(host, "accounts.spotify.com" | "api.spotify.com") { "7" } else if host == "lrclib.net" { "2.8" } else { "5" },
     ]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
 
     let response = (|| {
@@ -62,17 +66,19 @@ pub(crate) fn request(
         headers.read_line(&mut line).ok()?;
         let status = line.split_ascii_whitespace().nth(1)?.parse().ok()?;
         let mut location = None;
+        let mut retry_after = None;
         loop {
             line.clear();
             if headers.read_line(&mut line).ok()? == 0 { return None; }
             if line.trim().is_empty() { break; }
             if let Some((key, value)) = line.split_once(':') {
                 if key.eq_ignore_ascii_case("location") { location = Some(value.trim().to_owned()); }
+                if key.eq_ignore_ascii_case("retry-after") { retry_after = value.trim().parse().ok(); }
             }
         }
         let mut body = Vec::new();
         reader.take(limit as u64).read_to_end(&mut body).ok()?;
-        Some(Response { status, location, body })
+        Some(Response { status, location, retry_after, body })
     })();
     if child.try_wait().ok().flatten().is_none() { let _ = child.kill(); }
     let _ = child.wait();

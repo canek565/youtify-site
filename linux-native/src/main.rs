@@ -21,6 +21,8 @@ mod account_operations;
 mod deezer_catalog;
 #[path = "../scripts/spotify-catalog.rs"]
 mod spotify_catalog;
+#[path = "../scripts/lyrics-catalog.rs"]
+mod lyrics_catalog;
 #[path = "../scripts/soundcloud-catalog.rs"]
 mod soundcloud_catalog;
 
@@ -219,6 +221,7 @@ fn main() {
         Some("--account-operation") => return account_operations::run(),
         Some("--deezer-catalog") => return deezer_catalog::run(),
         Some("--spotify-catalog") => return spotify_catalog::run(),
+        Some("--lyrics-catalog") => return lyrics_catalog::run(),
         Some("--soundcloud-catalog") => return soundcloud_catalog::run(),
         Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
             return protected_storage::run(action),

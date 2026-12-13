@@ -1,7 +1,6 @@
 import { timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
-let retryAfter = 0;
 
 export function parseSyncedLyrics(lrc) {
   if (typeof lrc !== "string") return [];
@@ -94,7 +93,6 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
 export async function fetchLyrics(title, artist, album, duration, signal, credits = []) {
   const key = JSON.stringify([title, artist, album, duration, credits]);
   if (cache.has(key)) return cache.get(key);
-  if (Date.now() < retryAfter) throw new Error("Lyrics rate limited");
   const primary = credits[0] || mainArtist(artist);
   const clean = cleanTitle(title, primary);
   const records = [];
@@ -106,22 +104,12 @@ export async function fetchLyrics(title, artist, album, duration, signal, credit
   for (const parameters of searches) {
     try {
       signal.throwIfAborted();
-      if (Date.now() < retryAfter) { failed = true; break; }
-      const url = new URL("https://lrclib.net/api/search");
-      url.search = new URLSearchParams(parameters);
-      const response = await fetch(url, {
-        signal: AbortSignal.any([signal, AbortSignal.timeout(2800)]),
-        credentials: "omit", headers: { "Lrclib-Client": "Youtify/0.8.0 (https://youtify-site.vercel.app/)" }
-      });
-      if (response.status === 429) {
-        retryAfter = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;
-        failed = true;
-        break;
-      }
-      if (response.status === 404) continue;
-      if (!response.ok) { failed = true; continue; }
-      const data = await response.json();
-      if (Array.isArray(data)) records.push(...data);
+      const response = await window.api.searchLyrics(parameters);
+      signal.throwIfAborted();
+      if (response.status === "limited") { failed = true; break; }
+      if (response.status === "missing") continue;
+      if (response.status !== "ok") { failed = true; continue; }
+      if (Array.isArray(response.records)) records.push(...response.records);
       result = selectLyrics(records, title, artist, album, duration, credits);
       if (result.status === "synced") break;
     } catch (error) {
