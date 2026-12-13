@@ -180,9 +180,15 @@ pub fn run() {
 
 #[path = "mp3-export.rs"]
 pub mod mp3_export;
+#[path = "profile-export.rs"]
+pub mod profile_export;
 
 #[cfg(all(windows, not(test)))]
 fn main() {
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--export-profile")) {
+        profile_export::run();
+        return;
+    }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--export-mp3")) {
         mp3_export::run();
         return;
