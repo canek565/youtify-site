@@ -31,7 +31,14 @@ if(window.__youtifyTestAudio==="covers"){
     console.log("Visible search artwork",ready.length,visible.length);
     await window.api.audioTiming("unavailable",700000+visible.length*100+ready.length);
     if(!ready.length) throw Error("empty search covers");
-    (await wait(()=>[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Cover fixture")))).click();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"ozzy osborne");
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    await sleep(120);
+    input.form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    const ozzy=await wait(()=>[...document.querySelectorAll(".search-artists button")].find(b=>b.textContent.includes("Ozzy Osbourne")));
+    ozzy.click();
+    await wait(()=>document.querySelector(".artist-hero h1")?.textContent.includes("Ozzy Osbourne"));
+        (await wait(()=>[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Cover fixture")))).click();
     const rows=await wait(()=>{const a=document.querySelectorAll(".track-row .track-artwork");return a.length===80 && a;});
     await wait(()=>document.querySelector("img.playlist-cover.large")?.naturalWidth);
     for(const n of [16,17,20,79]){
