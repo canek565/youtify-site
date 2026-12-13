@@ -134,4 +134,5 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "audio-initial-range.cjs"), backendFile, "linux"]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "profile-export-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "profile-import-native.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "local-storage-native.cjs"), backendFile]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "mp3-integration.cjs"), backendFile, bundle, path.join(renderer, "native-bridge.js")]);

@@ -203,6 +203,8 @@ fn main() {
         Some("--export-mp3") => return audio_stream::mp3_export::run(),
         Some("--export-profile") => return audio_stream::profile_export::run(),
         Some("--import-profile") => return audio_stream::profile_export::import(),
+        Some("--storage-read") => return audio_stream::local_storage::run(false),
+        Some("--storage-write") => return audio_stream::local_storage::run(true),
         _ => {}
     }
     let app = tauri::Builder::default()
