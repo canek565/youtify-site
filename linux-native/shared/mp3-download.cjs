@@ -96,7 +96,81 @@ async function convert(input, directory, title) {
   }
 }
 
-async function exportMp3(dialog, options) {
+function playbackStream(value, port) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || typeof value !== "string") return null;
+  try {
+    const source = new URL(value);
+    if (source.origin !== "https://audio.youtify.local" && source.origin !== "http://127.0.0.1:" + port) return null;
+    if (source.username || source.password || source.pathname !== "/stream") return null;
+    const key = source.searchParams.get("key");
+    if (!/^[a-z0-9-]{10,80}$/i.test(key || "")) return null;
+    const stream = new URL("http://127.0.0.1:" + port + "/stream");
+    stream.searchParams.set("key", key);
+    return stream;
+  } catch { return null; }
+}
+
+async function savePlaybackSource(stream, file) {
+  const signal = AbortSignal.timeout(120000);
+  const response = await fetch(stream, { redirect: "error", signal });
+  const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  const format = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+    "audio/webm": "webm", "audio/ogg": "ogg", "audio/aac": "aac" }[type];
+  const size = Number(response.headers.get("content-length"));
+  if (response.status !== 200 || !response.body || !format || size > maxAudioBytes) {
+    await response.body?.cancel();
+    throw new Error("unavailable");
+  }
+  let received = 0;
+  const limit = new Transform({
+    transform(chunk, _encoding, callback) {
+      received += chunk.length;
+      callback(received > maxAudioBytes ? new Error("file_too_large") : null, chunk);
+    }
+  });
+  await pipeline(response.body, limit, fs.createWriteStream(file, { flags: "wx", mode: 0o600 }), { signal });
+  if (!received || (size > 0 && size !== received)) throw new Error("unavailable");
+  return format;
+}
+
+async function savePlaybackDownload(dialog, options, stream) {
+  const directory = await dialog.chooseProfileFolder(String(options.folderLabel || "Save audio").slice(0, 100));
+  if (!directory) return { status: "cancelled" };
+  const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), "youtify-download-"));
+  try {
+    const input = path.join(staging, "original");
+    const format = await savePlaybackSource(stream, input);
+    const title = String(options.title || "Youtify").slice(0, 120);
+    if (format !== "mp3") {
+      const converted = await convert(input, directory, title);
+      if (converted.status !== "encoder_missing") return converted;
+    }
+    const safe = title.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim().replace(/[. ]+$/, "") || "Youtify";
+    for (let i = 0; i < 1000; i++) {
+      const file = path.join(directory, "_" + safe + (i ? " (" + i + ")" : "") + "." + format);
+      try {
+        await fs.promises.copyFile(input, file, fs.constants.COPYFILE_EXCL);
+        return { status: "saved", format, file };
+      } catch (error) {
+        if (error.code !== "EEXIST") throw error;
+      }
+    }
+    return { status: "failed" };
+  } finally {
+    await fs.promises.rm(staging, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+async function exportMp3(dialog, options, port) {
+  if (options?.stream) {
+    const stream = playbackStream(options.stream, port);
+    if (!stream) return { status: "unavailable" };
+    try {
+      return await savePlaybackDownload(dialog, options, stream);
+    } catch (error) {
+      return { status: error.message === "unavailable" ? "unavailable" : "failed" };
+    }
+  }
   const track = options?.source ? parseTrack(options.source) : null;
   const token = process.env.YOUTIFY_SOUNDCLOUD_ACCESS_TOKEN;
   const local = options?.local === true;

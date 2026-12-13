@@ -133,6 +133,8 @@ jobs:
         run: node linux-native/scripts/smoke-deezer-catalog.cjs "release/linux/youtify-linux-$(uname -m)"
       - name: Verify Rust Spotify catalog
         run: node linux-native/scripts/smoke-spotify-catalog.cjs "release/linux/youtify-linux-$(uname -m)"
+      - name: Verify saving the current track
+        run: node linux-native/scripts/smoke-current-track-download.cjs release/linux/runtime/out/mp3-download.cjs
       - name: Verify SoundCloud startup recovery
         run: node linux-native/scripts/smoke-soundcloud-startup.cjs linux-native/renderer/assets/index-Be2QB7rW.js
       - name: Verify studio metadata recovery
