@@ -7,11 +7,6 @@ function replace(code, before, after) {
   if (!code.includes(before)) throw new Error("Missing official source anchor: " + before);
   return code.replace(before, () => after);
 }
-const catalog = require("node:path").resolve(require("node:path").dirname(backend), "../soundcloud-catalog.cjs");
-let metadata = read(catalog);
-metadata = replace(metadata, "durationMs:Number(track.duration) || 0", "durationMs:Number(track.duration) || 0, verifiedUploader:track.user.verified === true");
-fs.writeFileSync(catalog, metadata);
-
 let code = read(renderer);
 const update = (before, after) => { code = replace(code, before, after); };
 update('function officialSoundCloudRecording(track) {', `const verifiedSoundCloudAlternates = [

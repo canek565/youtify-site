@@ -13,7 +13,6 @@ let main = read(backend);
 main = replace(main, '  desktop.ipcMain.handle("search:songs", async (_event, query, forPlayback) => {',
   `  desktop.ipcMain.handle("search:songs", async (_event, query, forPlayback) => {
     if (forPlayback === "soundcloud") return require("../soundcloud-catalog.cjs").searchSoundCloud(query);`);
-fs.copyFileSync(path.join(__dirname, "soundcloud-catalog.cjs"), path.resolve(path.dirname(backend), "../soundcloud-catalog.cjs"));
 fs.writeFileSync(backend, main);
 
 let code = read(renderer);
