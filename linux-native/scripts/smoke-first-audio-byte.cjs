@@ -30,7 +30,7 @@ const context = {
   AbortSignal, AbortController, Headers, URL, setTimeout, clearTimeout, waitForAudioBytes,
   audioTransportHedge:() => 0,
   isAudioResponse:verifyMedia, playableMedia:verifyMedia,
-  openNodeAudioResponse:openPrimary, openChromiumAudioResponse:openBackup,
+  openNodeAudioResponse:(t,r,s) => r === "bytes=0-" ? openBackup() : openPrimary(t,r,s), openChromiumAudioResponse:openPrimary,
   USER_AGENT$1:"fixture", require$$0$2:{ Readable },
   fetch:async () => ({ body:Readable.toWeb(await openBackup()), status:206, headers:new Headers({ "content-type":"audio/mpeg" }) })
 };

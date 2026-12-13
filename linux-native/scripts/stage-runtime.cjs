@@ -152,3 +152,19 @@ require("node:child_process").execFileSync(process.execPath, [path.join(root, "s
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "current-track-download.cjs"), backendFile, bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-full-artist.cjs"), bundle]);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "soundcloud-preference.cjs"), bundle]);
+const sessionModule = "player-session.cjs";
+fs.copyFileSync(path.join(root, "scripts", sessionModule), path.join(runtime, "out", sessionModule));
+let fastPlayer = read(backendFile);
+const sessionStart = fastPlayer.indexOf("let directVisitor;");
+const sessionEnd = fastPlayer.indexOf("async function resolveDirectPlayerStream", sessionStart);
+if (sessionStart < 0 || sessionEnd < sessionStart) throw Error("Missing player session");
+fastPlayer = fastPlayer.slice(0, sessionStart) +
+  'const playerSession = require("../player-session.cjs")(fetch, directPlayerUserAgent);\nfunction getDirectVisitor() { return playerSession().visitor; }\n' +
+  fastPlayer.slice(sessionEnd);
+fastPlayer = replace(fastPlayer, fastPlayer.slice(fastPlayer.indexOf("async function loadApiKey()"), fastPlayer.indexOf("function context()", fastPlayer.indexOf("async function loadApiKey()"))),
+  "async function loadApiKey() { return apiKey = (await playerSession().key) || FALLBACK_KEY; }\n");
+fastPlayer = replace(fastPlayer, "setTimeout(resolve, 550)", "setTimeout(resolve, 120)");
+fastPlayer = replace(fastPlayer, "const preferNode = true;", 'const preferNode = Boolean(range && !range.startsWith("bytes=0-"));');
+write(backendFile, fastPlayer);
+const art = 'src: playlist.cover, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })';
+write(bundle, replace(read(bundle), art, 'src: playlist.cover, alt: "", style: {width:"100%",height:"100%",objectFit:"cover",display:"block"}, onError: event => { const image = event.currentTarget; const fallback = tracks.find(t => t.artwork)?.artwork; if (fallback && image.getAttribute("src") !== fallback) image.src = fallback; } }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })'));
