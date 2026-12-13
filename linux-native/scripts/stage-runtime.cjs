@@ -226,3 +226,4 @@ write(backendFile,replace(read(backendFile),'  desktop.ipcMain.handle("audio:tim
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","source-control.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","artist-spelling.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","transcribe-integration.cjs"),backendFile,path.join(renderer,"native-bridge.js"),bundle]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","theme-compilation.cjs"),recordingsFile,path.join(renderer,"native-bridge.js"),bundle]);
