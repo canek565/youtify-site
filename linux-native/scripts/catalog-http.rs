@@ -1,19 +1,19 @@
 use serde_json::Value;
 use std::{io::{BufRead, BufReader, Read, Write}, process::{Command, Stdio}};
 
-pub(super) struct Response {
-    pub(super) status: u16,
-    pub(super) location: Option<String>,
-    pub(super) body: Vec<u8>,
+pub(crate) struct Response {
+    pub(crate) status: u16,
+    pub(crate) location: Option<String>,
+    pub(crate) body: Vec<u8>,
 }
 
 impl Response {
-    pub(super) fn json(&self) -> Option<Value> {
+    pub(crate) fn json(&self) -> Option<Value> {
         (self.status == 200).then(|| serde_json::from_slice(&self.body).ok()).flatten()
     }
 }
 
-pub(super) fn get(hosts: &[&str], url: &str, accept: &str, token: Option<&str>, limit: usize) -> Option<Response> {
+pub(crate) fn get(hosts: &[&str], url: &str, accept: &str, token: Option<&str>, limit: usize) -> Option<Response> {
     if url.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\')) {
         return None;
     }
