@@ -29,7 +29,7 @@ function widget() {
   useStore.getState = () => state;
   useStore.setState = () => {};
   const refs = [{ current: frame }, {}];
-  const sandbox = {
+  const wasm=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(require("path").join(require("path").dirname(process.argv[2]),"track-selection.wasm"))),{catalog:{same_recording:()=>0}}).exports; const sandbox = {playbackEngine:()=>wasm,
     useStore, performance: { now: () => now }, URLSearchParams,
     reactExports: { useRef: () => refs.shift(), useLayoutEffect: fn => fn(), useEffect: () => {} },
     jsxRuntimeExports: { jsx: (_type, attributes) => attributes },

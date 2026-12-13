@@ -223,3 +223,4 @@ fs.copyFileSync(path.join(root,"scripts","cover-fetch.cjs"),path.join(runtime,"o
 const bridgePath=path.join(renderer,"native-bridge.js");
 write(bridgePath,replace(read(bridgePath),'  appVersion: () => ipcRenderer.invoke("app:version")','  coverBytes: url => ipcRenderer.invoke("artwork:bytes",url),\n  appVersion: () => ipcRenderer.invoke("app:version")'));
 write(backendFile,replace(read(backendFile),'  desktop.ipcMain.handle("audio:timing",','  desktop.ipcMain.handle("artwork:bytes",(_event,url)=>require("../cover-fetch.cjs")(url));\n  desktop.ipcMain.handle("audio:timing",'));
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","source-control.cjs"),bundle]);

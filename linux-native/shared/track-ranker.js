@@ -785,19 +785,19 @@ export function groupReleaseTracks(tracks, albumOf) {
 }
 
 export function describeRelease(name, tracks) {
-  const titleMatches = name.toLowerCase() === tracks[0]?.title?.toLowerCase();
-  const namedSingle = /single/i.test(name);
+
+  const namedSingle = /(?:\(single\)|\[single\]|[-–—]\s*single)\s*$/i.test(name);
   const pointer = tracks.length && ranker?.prepare_release_rows?.(tracks.length);
   if (pointer) {
     const rows = new Uint32Array(ranker.memory.buffer, pointer, tracks.length * 4);
     tracks.forEach((track, index) => { rows[index * 4] = Number(Boolean(track.artwork)); });
-    const description = ranker.describe_release(tracks.length, Number(titleMatches || namedSingle));
+    const description = ranker.describe_release(tracks.length, Number(namedSingle));
     if (description >= 0) {
       return { name, tracks, cover: tracks[(description >>> 1) - 1]?.artwork || "", single: Boolean(description & 1) };
     }
   }
   return { name, tracks, cover: tracks.find(track => track.artwork)?.artwork || "",
-    single: tracks.length === 1 || titleMatches || namedSingle };
+    single: tracks.length === 1 || namedSingle };
 }
 
 export function partitionReleases(releases, selectedAlbum, normalize) {
@@ -1065,7 +1065,7 @@ export function createMixPlanner(rows) {
     const artistWeights = new Map(), genreWeights = new Map();
     for (const [artist, genre, , flags, position] of rows) {
       if (flags & 8) continue;
-      const weight = ((flags & 1) ? 5 : 0) + ((flags & 2) ? position < 8 ? 8 : 3 : 0) + ((flags & 4) ? 3 : 0);
+      const weight = ((flags & 32) ? 3 : 0) + ((flags & 1) ? 5 : 0) + ((flags & 2) ? position < 8 ? 8 : 3 : 0) + ((flags & 4) ? 3 : 0);
       if (!weight) continue;
       artistWeights.set(artist, (artistWeights.get(artist) || 0) + weight);
       if (genre) genreWeights.set(genre, (genreWeights.get(genre) || 0) + weight);
@@ -1227,3 +1227,5 @@ export function playbackResultAction(expectedRequest, request, expectedQueue, qu
   return ranker?.playback_result_action?.(expectedRequest, request, expectedQueue, queue, successful) ??
     (expectedRequest !== request || expectedQueue !== queue ? 0 : successful ? 1 : 2);
 }
+
+export const playbackEngine = () => ranker;
