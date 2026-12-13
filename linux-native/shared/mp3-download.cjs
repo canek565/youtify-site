@@ -110,15 +110,16 @@ function playbackStream(value, port) {
   } catch { return null; }
 }
 
-async function savePlaybackSource(stream, file) {
+async function savePlaybackSource(stream, file, openStream) {
   const signal = AbortSignal.timeout(120000);
-  const response = await fetch(stream, { redirect: "error", signal });
+  const response = await openStream(stream, signal);
   const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   const format = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
     "audio/webm": "webm", "audio/ogg": "ogg", "audio/aac": "aac" }[type];
   const size = Number(response.headers.get("content-length"));
   if (response.status !== 200 || !response.body || !format || size > maxAudioBytes) {
-    await response.body?.cancel();
+    if (response.body?.destroy) response.body.destroy();
+    else await response.body?.cancel();
     throw new Error("unavailable");
   }
   let received = 0;
@@ -133,13 +134,13 @@ async function savePlaybackSource(stream, file) {
   return format;
 }
 
-async function savePlaybackDownload(dialog, options, stream) {
+async function savePlaybackDownload(dialog, options, stream, openStream) {
   const directory = await dialog.chooseProfileFolder(String(options.folderLabel || "Save audio").slice(0, 100));
   if (!directory) return { status: "cancelled" };
   const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), "youtify-download-"));
   try {
     const input = path.join(staging, "original");
-    const format = await savePlaybackSource(stream, input);
+    const format = await savePlaybackSource(stream, input, openStream);
     const title = String(options.title || "Youtify").slice(0, 120);
     if (format !== "mp3") {
       const converted = await convert(input, directory, title);
@@ -161,12 +162,12 @@ async function savePlaybackDownload(dialog, options, stream) {
   }
 }
 
-async function exportMp3(dialog, options, port) {
+async function exportMp3(dialog, options, port, openStream = (url, signal) => fetch(url, { redirect: "error", signal })) {
   if (options?.stream) {
     const stream = playbackStream(options.stream, port);
     if (!stream) return { status: "unavailable" };
     try {
-      return await savePlaybackDownload(dialog, options, stream);
+      return await savePlaybackDownload(dialog, options, stream, openStream);
     } catch (error) {
       return { status: error.message === "unavailable" ? "unavailable" : "failed" };
     }
