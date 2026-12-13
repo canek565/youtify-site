@@ -166,8 +166,6 @@ fastPlayer = replace(fastPlayer, fastPlayer.slice(fastPlayer.indexOf("async func
 fastPlayer = replace(fastPlayer, "setTimeout(resolve, 550)", "setTimeout(resolve, 120)");
 fastPlayer = replace(fastPlayer, "const preferNode = true;", 'const preferNode = Boolean(range && !range.startsWith("bytes=0-"));');
 write(backendFile, fastPlayer);
-const art = 'src: playlist.cover, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })';
-write(bundle, replace(read(bundle), art, 'src: playlist.cover, alt: "", style: {width:"100%",height:"100%",objectFit:"cover",display:"block"}, onError: event => { const image = event.currentTarget; const fallback = tracks.find(t => t.artwork)?.artwork; if (fallback && image.getAttribute("src") !== fallback) image.src = fallback; } }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music2, { size: 48 })'));
 function linuxArtwork(track, size, eager = false) {
   const original = track.artwork;
   let small = original;
@@ -197,4 +195,21 @@ artworkUI = artworkUI.replaceAll(coverToken, () => ++coverIndex === 3
   ? '...linuxArtwork(track, 128, index < 12), alt: ""'
   : '...linuxArtwork(track, 400), alt: ""');
 artworkUI = replace(artworkUI, 'src: current.artwork, alt: ""', '...linuxArtwork(current, 128, true), alt: ""');
+const heroStart = artworkUI.indexOf('jsxRuntimeExports.jsx("div", { className: "playlist-cover large",');
+const heroEnd = artworkUI.indexOf("\n", heroStart);
+if (heroStart < 0) throw Error("Missing playlist artwork");
+const hero = `playlist.cover || tracks.some(t => t.artwork)
+  ? jsxRuntimeExports.jsx("img", {
+      className: "playlist-cover large", alt: "", loading: "eager",
+      style: {display:"block",objectFit:"cover",animation:"none"},
+      src: playlist.cover || tracks.find(t => t.artwork).artwork,
+      onError: event => {
+        const image = event.currentTarget;
+        const sources = [...new Set([playlist.cover, ...tracks.map(t => t.artwork)].filter(Boolean))].slice(0, 4);
+        const index = sources.indexOf(image.getAttribute("src"));
+        if (index >= 0 && sources[index + 1]) image.src = sources[index + 1];
+      }
+    }, playlist.id)
+  : jsxRuntimeExports.jsx("div", {className:"playlist-cover large",children:jsxRuntimeExports.jsx(Music2,{size:48})}),`;
+artworkUI = artworkUI.slice(0, heroStart) + hero + artworkUI.slice(heroEnd);
 write(bundle, artworkUI + "\n" + linuxArtwork.toString() + "\n");
