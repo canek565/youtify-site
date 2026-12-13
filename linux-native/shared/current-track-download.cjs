@@ -10,7 +10,7 @@ function edit(file, before, after) {
 }
 edit(backendFile,
   'require("../mp3-download.cjs").exportMp3(desktop.dialog, options)',
-  'require("../mp3-download.cjs").exportMp3(desktop.dialog, options, port, async (url, signal) => { const target = urls.get(url.searchParams.get("key")); if (!target) throw new Error("unavailable"); const audio = await openLegacyAudioResponse(target, undefined, signal); return { status: audio.statusCode, headers: new Headers(audio.headers), body: audio }; })');
+  'require("../mp3-download.cjs").exportMp3(desktop.dialog, options, port, async (url, signal, range) => { const target = urls.get(url.searchParams.get("key")); if (!target) throw new Error("unavailable"); const audio = await openLegacyAudioResponse(target, range, signal); return { status: audio.statusCode, headers: new Headers(audio.headers), body: audio }; })');
 edit(rendererFile, 'function Mp3Button({ track, source, compact = false })',
   'function Mp3Button({ track, source, stream, compact = false })');
 edit(rendererFile, '        local: !track, source, title: track ? track.artist + " - " + track.title : "",',

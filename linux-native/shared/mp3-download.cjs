@@ -110,28 +110,67 @@ function playbackStream(value, port) {
   } catch { return null; }
 }
 
-async function savePlaybackSource(stream, file, openStream) {
-  const signal = AbortSignal.timeout(120000);
-  const response = await openStream(stream, signal);
+function playbackFormat(response) {
   const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  const format = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+  return { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
     "audio/webm": "webm", "audio/ogg": "ogg", "audio/aac": "aac" }[type];
-  const size = Number(response.headers.get("content-length"));
-  if (response.status !== 200 || !response.body || !format || size > maxAudioBytes) {
+}
+
+async function readPlaybackRange(response, start, end, total, format) {
+  const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") || "");
+  if (response.status !== 206 || !range || Number(range[1]) !== start ||
+      Number(range[2]) !== end || Number(range[3]) !== total || playbackFormat(response) !== format || !response.body) {
     if (response.body?.destroy) response.body.destroy();
     else await response.body?.cancel();
     throw new Error("unavailable");
   }
-  let received = 0;
-  const limit = new Transform({
-    transform(chunk, _encoding, callback) {
-      received += chunk.length;
-      callback(received > maxAudioBytes ? new Error("file_too_large") : null, chunk);
+  const bytes = Buffer.alloc(end - start + 1);
+  let offset = 0;
+  for await (const chunk of response.body) {
+    if (offset + chunk.length > bytes.length) throw new Error("unavailable");
+    Buffer.from(chunk).copy(bytes, offset);
+    offset += chunk.length;
+  }
+  if (offset !== bytes.length) throw new Error("unavailable");
+  return bytes;
+}
+
+async function savePlaybackSource(stream, file, openStream) {
+  const abort = new AbortController();
+  const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(120000)]);
+  const span = 256 * 1024;
+  const sizeOf = response => Number(response.headers.get("content-length"));
+  const open = (start, end) => openStream(stream, signal, "bytes=" + start + "-" + end);
+  try {
+    const first = await open(0, span - 1);
+    const format = playbackFormat(first);
+    if (first.status === 200 && first.body && format && sizeOf(first) <= maxAudioBytes) {
+      let received = 0;
+      const limit = new Transform({
+        transform(chunk, _encoding, callback) {
+          received += chunk.length;
+          callback(received > maxAudioBytes ? new Error("file_too_large") : null, chunk);
+        }
+      });
+      await pipeline(first.body, limit, fs.createWriteStream(file, { flags: "wx", mode: 0o600 }), { signal });
+      if (!received || (sizeOf(first) && received !== sizeOf(first))) throw new Error("unavailable");
+      return format;
     }
-  });
-  await pipeline(response.body, limit, fs.createWriteStream(file, { flags: "wx", mode: 0o600 }), { signal });
-  if (!received || (size > 0 && size !== received)) throw new Error("unavailable");
-  return format;
+    const total = Number(first.headers.get("content-range")?.split("/")[1]);
+    if (!format || !Number.isSafeInteger(total) || total <= 0 || total > maxAudioBytes) throw new Error("unavailable");
+    await fs.promises.writeFile(file, await readPlaybackRange(first, 0, Math.min(span, total) - 1, total, format), { flag: "wx", mode: 0o600 });
+    for (let start = span; start < total; start += span * 3) {
+      const pending = [];
+      for (let offset = start; offset < Math.min(start + span * 3, total); offset += span) {
+        const end = Math.min(offset + span, total) - 1;
+        pending.push(open(offset, end).then(response => readPlaybackRange(response, offset, end, total, format)));
+      }
+      await fs.promises.appendFile(file, Buffer.concat(await Promise.all(pending)));
+    }
+    return format;
+  } finally {
+    abort.abort();
+  }
 }
 
 async function savePlaybackDownload(dialog, options, stream, openStream) {
@@ -162,7 +201,7 @@ async function savePlaybackDownload(dialog, options, stream, openStream) {
   }
 }
 
-async function exportMp3(dialog, options, port, openStream = (url, signal) => fetch(url, { redirect: "error", signal })) {
+async function exportMp3(dialog, options, port, openStream = (url, signal, range) => fetch(url, { headers: { Range: range }, redirect: "error", signal })) {
   if (options?.stream) {
     const stream = playbackStream(options.stream, port);
     if (!stream) return { status: "unavailable" };

@@ -74,10 +74,19 @@ async function readPublicPage(url) {
   return page;
 }
 
-async function listSoundCloudArtist(slug) {
-  if (typeof slug !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(slug)) return [];
-  const profile = "https://soundcloud.com/" + slug;
-  const page = await readPublicPage(profile + "/tracks");
+function publicArtistData(page, slug) {
+  const data = page.match(/window\.__sc_hydration\s*=\s*(\[[\s\S]*?\])\s*;?\s*<\/script>/i)?.[1];
+  if (!data) return null;
+  try {
+    const rows = JSON.parse(data);
+    const user = rows.find(row => row.hydratable === "user")?.data;
+    const client = rows.find(row => row.hydratable === "apiClient")?.data?.id;
+    if (user?.permalink?.toLowerCase() !== slug || !/^\d+$/.test(String(user.id))) return null;
+    return { user, client: typeof client === "string" && /^[a-z0-9_-]{8,100}$/i.test(client) ? client : null };
+  } catch { return null; }
+}
+
+function artistLinks(page, profile, slug) {
   const links = new Set();
   for (const match of page.matchAll(/\bhref=["']([^"'<>]+)["']/gi)) {
     const href = match[1];
@@ -87,9 +96,64 @@ async function listSoundCloudArtist(slug) {
     const [, account, track, ...rest] = url.pathname.split("/");
     if (account !== slug || !track || rest.length || /^(tracks|sets|albums|likes|reposts|popular-tracks|comments|followers|following|spotlight|stations)$/.test(track)) continue;
     links.add(url.href);
-    if (links.size === 24) break;
   }
-  return (await Promise.all([...links].map(link => resolveSoundCloudLink(link).catch(() => [])))).flat();
+  return links;
+}
+
+async function listPublicArtistPages(account, slug) {
+  const tracks = [];
+  const origin = "https://api-v2.soundcloud.com";
+  const route = "/users/" + account.user.id + "/tracks";
+  const initial = new URL(route, origin);
+  initial.search = new URLSearchParams({ limit: "50", linked_partitioning: "1" });
+  const seen = new Set();
+  let page = initial;
+  while (page && page.origin === origin && page.pathname === route && !page.username && !page.password && seen.size < 240) {
+    page.searchParams.set("client_id", account.client);
+    if (seen.has(page.href)) break;
+    seen.add(page.href);
+    try {
+      const response = await fetch(page, { redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (!response.ok) { await response.body?.cancel(); break; }
+      const rows = await response.json();
+      if (!Array.isArray(rows.collection)) break;
+      for (const track of rows.collection) {
+        const url = soundCloudUrl(track.permalink_url);
+        if (!url || url.hostname !== "soundcloud.com" || url.pathname.split("/")[1] !== slug ||
+            String(track.user?.id) !== String(account.user.id) || typeof track.title !== "string" ||
+            track.access === "blocked" || track.policy === "BLOCK") continue;
+        tracks.push({
+          id: "sc:" + url.pathname, platform: "soundcloud", title: track.title,
+          artist: track.user.username || account.user.username || slug,
+          externalUrl: url.href, soundCloudUrl: url.href, artwork: artworkUrl(track.artwork_url),
+          artistArtwork: artworkUrl(account.user.avatar_url), durationMs: Number(track.duration) || 0,
+          plays: Number(track.playback_count) || 0
+        });
+      }
+      page = typeof rows.next_href === "string" ? new URL(rows.next_href, origin) : null;
+    } catch { break; }
+  }
+  return tracks;
+}
+
+async function listSoundCloudArtist(slug) {
+  if (typeof slug !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(slug)) return [];
+  slug = slug.toLowerCase();
+  const profile = "https://soundcloud.com/" + slug;
+  const [page, popular] = await Promise.all([
+    readPublicPage(profile + "/tracks").catch(() => ""),
+    readPublicPage(profile + "/popular-tracks").catch(() => "")
+  ]);
+  const account = publicArtistData(page, slug) || publicArtistData(popular, slug);
+  const tracks = account?.client ? await listPublicArtistPages(account, slug) : [];
+  const links = new Set([...artistLinks(popular, profile, slug), ...artistLinks(page, profile, slug)]);
+  const known = new Map(tracks.map(track => [track.soundCloudUrl, track]));
+  for (const link of known.keys()) links.delete(link);
+  const extra = (await Promise.all([...links].map(link => resolveSoundCloudLink(link).catch(() => [])))).flat();
+  for (const track of extra) {
+    known.set(track.soundCloudUrl, { ...track, artistArtwork: artworkUrl(account?.user.avatar_url) });
+  }
+  return [...known.values()].sort((first, second) => (second.plays || 0) - (first.plays || 0));
 }
 
 async function searchPublicSoundCloud(query) {
