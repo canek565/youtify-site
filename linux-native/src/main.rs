@@ -12,6 +12,9 @@ use tokio::sync::oneshot;
 
 #[path = "../scripts/audio-stream.rs"]
 mod audio_stream;
+use audio_stream::local_storage;
+#[path = "../scripts/protected-storage.rs"]
+mod protected_storage;
 
 type Reply = Result<Value, String>;
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Reply>>>>;
@@ -205,6 +208,8 @@ fn main() {
         Some("--import-profile") => return audio_stream::profile_export::import(),
         Some("--storage-read") => return audio_stream::local_storage::run(false),
         Some("--storage-write") => return audio_stream::local_storage::run(true),
+        Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
+            return protected_storage::run(action),
         _ => {}
     }
     let app = tauri::Builder::default()

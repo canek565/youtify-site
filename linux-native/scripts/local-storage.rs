@@ -1,6 +1,6 @@
 use std::{env, fs, io, path::Path};
 
-fn write_atomic(destination: &Path) -> io::Result<()> {
+pub(crate) fn write_atomic(destination: &Path, input: &mut impl io::Read) -> io::Result<()> {
     let parent = destination.parent().ok_or(io::ErrorKind::InvalidInput)?;
     fs::create_dir_all(parent)?;
     for suffix in 0..1000 {
@@ -17,7 +17,7 @@ fn write_atomic(destination: &Path) -> io::Result<()> {
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(error),
         };
-        let written = io::copy(&mut io::stdin().lock(), &mut file).and_then(|_| file.sync_all());
+        let written = io::copy(input, &mut file).and_then(|_| file.sync_all());
         drop(file);
         let result = written.and_then(|_| fs::rename(&staging, destination));
         if result.is_err() {
@@ -35,7 +35,7 @@ fn dispatch(write: bool) -> io::Result<()> {
         return Err(io::ErrorKind::InvalidInput.into());
     }
     if write {
-        write_atomic(path)
+        write_atomic(path, &mut io::stdin().lock())
     } else {
         io::copy(&mut fs::File::open(path)?, &mut io::stdout().lock()).map(|_| ())
     }

@@ -184,12 +184,17 @@ pub mod mp3_export;
 pub mod profile_export;
 #[path = "local-storage.rs"]
 pub mod local_storage;
+#[cfg(all(windows, not(test)))]
+#[path = "protected-storage.rs"]
+mod protected_storage;
 
 #[cfg(all(windows, not(test)))]
 fn main() {
     match std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str) {
         Some("--storage-read") => return local_storage::run(false),
         Some("--storage-write") => return local_storage::run(true),
+        Some(action @ ("--protected-read" | "--protected-write" | "--sync-read" | "--sync-write")) =>
+            return protected_storage::run(action),
         _ => {}
     }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--import-profile")) {
