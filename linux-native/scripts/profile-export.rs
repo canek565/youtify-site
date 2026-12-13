@@ -1,4 +1,4 @@
-use std::{env, fs::OpenOptions, io::{self, Read, Write}, path::Path};
+use std::{env, fs::{File, OpenOptions}, io::{self, Read, Write}, path::Path};
 
 const LIMIT: u64 = 10 * 1024 * 1024;
 
@@ -52,5 +52,26 @@ pub fn run() {
     match export() {
         Ok(name) => println!("{name}"),
         Err(error) => { eprintln!("{error}"); std::process::exit(1); }
+    }
+}
+
+fn read_backup() -> io::Result<()> {
+    let path = env::args_os().nth(2).ok_or(io::ErrorKind::InvalidInput)?;
+    let path = Path::new(&path);
+    if !path.is_absolute() || !std::fs::metadata(path)?.is_file() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let mut contents = Vec::new();
+    File::open(path)?.take(LIMIT + 1).read_to_end(&mut contents)?;
+    if contents.len() as u64 > LIMIT {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "Profile backup is too large"));
+    }
+    io::stdout().write_all(&contents)
+}
+
+pub fn import() {
+    if let Err(error) = read_backup() {
+        eprintln!("{error}");
+        std::process::exit(1);
     }
 }

@@ -202,6 +202,7 @@ fn main() {
         Some("--audio-stream") => return audio_stream::run(),
         Some("--export-mp3") => return audio_stream::mp3_export::run(),
         Some("--export-profile") => return audio_stream::profile_export::run(),
+        Some("--import-profile") => return audio_stream::profile_export::import(),
         _ => {}
     }
     let app = tauri::Builder::default()
