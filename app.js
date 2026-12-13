@@ -5,7 +5,8 @@ const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
   installer: "https://youtify-site.vercel.app/downloads/v0.4.9/Youtify-Setup.exe"
 };
 
-const LANGS = ['en', 'uk', 'ru'];
+const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español" };
+const LANGS = Object.keys(LANGUAGE_NAMES);
 const preferredLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
 const browserLanguage = preferredLanguages.map(locale => locale?.split('-')[0].toLowerCase()).find(locale => LANGS.includes(locale));
 const savedLanguage = localStorage.getItem('youtify_site_lang');
@@ -185,6 +186,179 @@ const STRINGS = {
   }
 };
 
+Object.assign(STRINGS, {
+  "pl": {
+    "chooseDistro": "Wybierz dystrybucję",
+    "chooseHint": "Wybierz swoją dystrybucję Linuksa, aby zobaczyć kroki instalacji.",
+    "closeDialog": "Zamknij",
+    "distroIntro": "Zainstaluj wymagane pakiety. Sprawdź, czy polecenie node --version pokazuje wersję 22 lub nowszą.",
+    "deckGuide": "Użyj trybu pulpitu i konsoli. Host potrzebuje Node.js 22+, GTK 3, WebKitGTK 4.1 i GStreamer z obsługą AAC i Opus. Instalator Youtify działa bez sudo.",
+    "atomicGuide": "Uruchom instalator w systemie hosta. Zainstaluj środowisko wykonawcze pulpitu na hoście, postępując zgodnie z instrukcjami swojej dystrybucji.",
+    "otherDistros": "Inne dystrybucje i kompatybilność",
+    "otherGuide": "Archiwum obsługuje x86-64 i ARM64 z glibc. Zainstaluj Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer z AAC i Opus, Python 3, curl i xdg-utils ze swojej dystrybucji.",
+    "troubleshoot": "Jeśli w menu brakuje Youtify, uruchom pierwsze polecenie z wyodrębnionego folderu. Brak libwebkit2gtk-4.1 lub libjavascriptcoregtk-4.1 oznacza, że ​​potrzebujesz WebKitGTK 4.1. Po zainstalowaniu wypróbuj drugie polecenie, aby otworzyć aplikację.",
+    "checkTools": "Sprawdź wymagane narzędzia",
+    "launchCommand": "Uruchom w terminalu",
+    "downloads": "Pobierz Youtify",
+    "linuxRequirements": "Komputer stacjonarny x86-64 lub ARM64 · Node.js 22+ · WebKitGTK 4.1",
+    "linuxGuide": "Zainstaluj na Linuksie",
+    "linuxExtract": "Pobierz i rozpakuj archiwum. Otwórz terminal w rozpakowanym folderze i uruchom polecenie:",
+    "linuxLaunch": "Instalator wyświetli ścieżkę do programu. Znajdziesz Youtify w menu aplikacji. W Omarchy naciśnij Super + Spacja i wpisz Youtify.",
+    "linuxUpdate": "Aktualizuj poprzez Ustawienia → Aktualizacje. Przed przejściem z Linuksa 0.6.3 lub starszego wyeksportuj swój profil Youtify jako JSON i zaimportuj go po instalacji.",
+    "copyCommand": "Kopiuj polecenie",
+    "copied": "Polecenie skopiowane.",
+    "selected": "Wybrano polecenie. Naciśnij Ctrl+C, aby skopiować.",
+    "install": "Pobierz dla Windows (.exe)",
+    "installLinux": "Pobierz dla systemu Linux (.tar.gz)",
+    "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
+    "title1": "Cała Twoja muzyka.",
+    "title2": "Jedna aplikacja.",
+    "desc": "Wyszukaj Spotify, YouTube Music i Deezer z jednego odtwarzacza muzycznego. Twórz playlisty, znajduj nagrania studyjne i wracaj do swoich ulubionych utworów.",
+    "hint": "64-bitowy Windows 10 lub 11 · konto nie jest wymagane",
+    "features": "Co możesz zrobić",
+    "f1": "Szukaj w usługach",
+    "f1d": "Znajdź utwory z YouTube Music i Deezer w jednym wyszukiwaniu. Możesz także włączyć wyszukiwanie Spotify w Ustawieniach.",
+    "f2": "Trzymaj swoją bibliotekę na swoim urządzeniu",
+    "f2d": "Twój profil lokalny przechowuje razem Twoje playlisty, polubione utwory i historię słuchania.",
+    "f3": "Odtwarzaj swoje playlisty w odpowiedniej kolejności",
+    "f3d": "Przeciągnij ścieżki, aby je zmienić. Youtify ładuje wstępnie następny utwór i odtwarza rekomendacje po zakończeniu listy odtwarzania.",
+    "f4": "Udostępnij to, co gra na Discordzie",
+    "f4d": "Pokaż utwór, okładkę i postęp odtwarzania w swoim statusie Discord.",
+    "f5": "Zrób to swoje",
+    "f5d": "Ustaw skalę interfejsu, wybierz kolory i odfiltruj nagrania koncertowe.",
+    "f6": "Otrzymuj powiadomienia o aktualizacjach",
+    "f6d": "Pobierz i zainstaluj nowe wersje bezpośrednio z Ustawień.",
+    "win": "Windows",
+    "linux": "Linux",
+    "yourPlaylists": "TWOJE LISTY ODTWARZANIA",
+    "heroMain": "Strona główna",
+    "heroSearch": "Szukaj",
+    "heroMix": "Stworzone dla Ciebie",
+    "heroPlaylists": "Listy odtwarzania",
+    "heroTitle": "Cała Twoja muzyka. Jedna aplikacja.",
+    "heroCta": "Rozpocznij wyszukiwanie",
+    "heroLiked": "Lubiane utwory",
+    "heroPlaylist": "Nocna przejażdżka",
+    "heroLibrary": "Twoja biblioteka",
+    "pageTitle": "Youtify — muzyka bez granic",
+    "pageDesc": "Pobierz Youtify na Windows i Linux. Przeszukuj Spotify, YouTube Music i Deezer, organizuj playlisty i słuchaj nagrań studyjnych.",
+    "languageButton": "Zmień język"
+  },
+  "de": {
+    "chooseDistro": "Wählen Sie eine Distribution",
+    "chooseHint": "Wählen Sie Ihre Linux-Distribution aus, um die Installationsschritte anzuzeigen.",
+    "closeDialog": "Schließen",
+    "distroIntro": "Installieren Sie die benötigten Pakete. Prüfen Sie mit node --version, ob Node.js 22 oder neuer installiert ist.",
+    "deckGuide": "Verwenden Sie den Desktop-Modus und Konsole. Der Host benötigt Node.js 22+, GTK 3, WebKitGTK 4.1 und GStreamer mit AAC- und Opus-Unterstützung. Der Youtify-Installer läuft ohne sudo.",
+    "atomicGuide": "Führen Sie das Installationsprogramm auf dem Hostsystem aus. Installieren Sie die Desktop-Laufzeitumgebung gemäß den Anweisungen Ihrer Distribution auf dem Host.",
+    "otherDistros": "Andere Distributionen und Kompatibilität",
+    "otherGuide": "Das Archiv unterstützt x86-64 und ARM64 mit glibc. Installieren Sie Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer mit AAC und Opus, Python 3, Curl und xdg-utils aus Ihrer Distribution.",
+    "troubleshoot": "Wenn Youtify im Menü fehlt, führen Sie den ersten Befehl aus dem extrahierten Ordner aus. Ein fehlendes libwebkit2gtk-4.1 oder libjavascriptcoregtk-4.1 bedeutet, dass Sie WebKitGTK 4.1 benötigen. Versuchen Sie nach der Installation den zweiten Befehl, um die App zu öffnen.",
+    "checkTools": "Überprüfen Sie die benötigten Werkzeuge",
+    "launchCommand": "Im Terminal starten",
+    "downloads": "Laden Sie Youtify herunter",
+    "linuxRequirements": "x86-64- oder ARM64-Desktop · Node.js 22+ · WebKitGTK 4.1",
+    "linuxGuide": "Unter Linux installieren",
+    "linuxExtract": "Laden Sie das Archiv herunter und extrahieren Sie es. Öffnen Sie ein Terminal im extrahierten Ordner und führen Sie Folgendes aus:",
+    "linuxLaunch": "Die Installation druckt den Launcher-Pfad. Suchen Sie Youtify im Anwendungsmenü. Drücken Sie in Omarchy Super + Leertaste und geben Sie Youtify ein.",
+    "linuxUpdate": "Aktualisieren Sie über Einstellungen → Updates. Bevor Sie von Linux 0.6.3 oder früher wechseln, exportieren Sie Ihr Youtify-Profil als JSON und importieren Sie es nach der Installation.",
+    "copyCommand": "Befehl kopieren",
+    "copied": "Befehl kopiert.",
+    "selected": "Befehl ausgewählt. Drücken Sie zum Kopieren Strg+C.",
+    "install": "Für Windows herunterladen (.exe)",
+    "installLinux": "Für Linux herunterladen (.tar.gz)",
+    "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
+    "title1": "All deine Musik.",
+    "title2": "Eine App.",
+    "desc": "Durchsuchen Sie Spotify, YouTube Music und Deezer von einem Musikplayer aus. Erstellen Sie Wiedergabelisten, finden Sie Studioaufnahmen und hören Sie sich Ihre Lieblingstitel noch einmal an.",
+    "hint": "Windows 10 oder 11 (64 Bit) · kein Konto erforderlich",
+    "features": "Was Sie tun können",
+    "f1": "Suchen Sie dienstübergreifend",
+    "f1d": "Finden Sie Titel von YouTube Music und Deezer in einer Suche. Sie können die Spotify-Suche auch in den Einstellungen aktivieren.",
+    "f2": "Behalten Sie Ihre Bibliothek auf Ihrem Gerät",
+    "f2d": "Ihr lokales Profil speichert Ihre Playlists, Lieblingstitel und Ihren Hörverlauf.",
+    "f3": "Spielen Sie Ihre Playlists der Reihe nach ab",
+    "f3d": "Ziehen Sie Spuren, um sie neu anzuordnen. Youtify lädt den nächsten Titel vorab und spielt Empfehlungen ab, wenn die Wiedergabeliste endet.",
+    "f4": "Teilen Sie, was auf Discord läuft",
+    "f4d": "Zeigen Sie den Titel, das Cover und den Wiedergabefortschritt in Ihrem Discord-Status an.",
+    "f5": "Machen Sie es zu Ihrem",
+    "f5d": "Stellen Sie die Skalierung der Benutzeroberfläche ein, wählen Sie Ihre Farben und filtern Sie Konzertaufnahmen heraus.",
+    "f6": "Erhalten Sie Update-Benachrichtigungen",
+    "f6d": "Laden Sie neue Versionen direkt über die Einstellungen herunter und installieren Sie sie.",
+    "win": "Windows",
+    "linux": "Linux",
+    "yourPlaylists": "DEINE PLAYLISTEN",
+    "heroMain": "Startseite",
+    "heroSearch": "Suchen",
+    "heroMix": "Für Sie gemacht",
+    "heroPlaylists": "Wiedergabelisten",
+    "heroTitle": "All deine Musik. Eine App.",
+    "heroCta": "Beginnen Sie mit der Suche",
+    "heroLiked": "Mir gefallen die Titel",
+    "heroPlaylist": "Nachtfahrt",
+    "heroLibrary": "Ihre Bibliothek",
+    "pageTitle": "Youtify – Musik ohne Grenzen",
+    "pageDesc": "Laden Sie Youtify für Windows und Linux herunter. Durchsuchen Sie Spotify, YouTube Music und Deezer, organisieren Sie Wiedergabelisten und hören Sie sich Studioaufnahmen an.",
+    "languageButton": "Sprache ändern"
+  },
+  "es": {
+    "chooseDistro": "Elige una distribución",
+    "chooseHint": "Elija su distribución de Linux para ver los pasos de instalación.",
+    "closeDialog": "Cerrar",
+    "distroIntro": "Instala los paquetes necesarios. Comprueba con node --version que tienes la versión 22 o posterior.",
+    "deckGuide": "Utilice el modo Escritorio y Konsole. El host necesita Node.js 22+, GTK 3, WebKitGTK 4.1 y GStreamer con soporte para AAC y Opus. El instalador de Youtify se ejecuta sin sudo.",
+    "atomicGuide": "Ejecute el instalador en el sistema host. Instale el tiempo de ejecución del escritorio en el host siguiendo las instrucciones de su distribución.",
+    "otherDistros": "Otras distribuciones y compatibilidad",
+    "otherGuide": "El archivo admite x86-64 y ARM64 con glibc. Instale Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC y Opus, Python 3, curl y xdg-utils desde su distribución.",
+    "troubleshoot": "Si Youtify no aparece en el menú, ejecute el primer comando de la carpeta extraída. Si falta libwebkit2gtk-4.1 o libjavascriptcoregtk-4.1 significa que necesita WebKitGTK 4.1. Una vez instalada, prueba el segundo comando para abrir la aplicación.",
+    "checkTools": "Verifique las herramientas requeridas",
+    "launchCommand": "Iniciar desde la terminal",
+    "downloads": "Descargar Youtify",
+    "linuxRequirements": "Escritorio x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1",
+    "linuxGuide": "Instalar en Linux",
+    "linuxExtract": "Descargue y extraiga el archivo. Abra una terminal en la carpeta extraída y ejecute:",
+    "linuxLaunch": "La instalación imprime la ruta del iniciador. Encuentra Youtify en el menú de aplicaciones. En Omarchy, presione Super + Espacio y escriba Youtify.",
+    "linuxUpdate": "Actualice a través de Configuración → Actualizaciones. Antes de pasar de Linux 0.6.3 o anterior, exporte su perfil de Youtify como JSON e impórtelo después de la instalación.",
+    "copyCommand": "comando copiar",
+    "copied": "Comando copiado.",
+    "selected": "Comando seleccionado. Presione Ctrl+C para copiar.",
+    "install": "Descargar para Windows (.exe)",
+    "installLinux": "Descargar para Linux (.tar.gz)",
+    "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
+    "title1": "Toda tu música.",
+    "title2": "Una aplicación.",
+    "desc": "Busque Spotify, YouTube Music y Deezer desde un solo reproductor de música. Crea listas de reproducción, encuentra grabaciones de estudio y vuelve a visitar tus pistas favoritas.",
+    "hint": "Windows 10 u 11 de 64 bits · no se requiere cuenta",
+    "features": "que puedes hacer",
+    "f1": "Buscar entre servicios",
+    "f1d": "Encuentra pistas de YouTube Music y Deezer en una sola búsqueda. También puedes habilitar la búsqueda de Spotify en Configuración.",
+    "f2": "Mantenga su biblioteca en su dispositivo",
+    "f2d": "Su perfil local mantiene juntos sus listas de reproducción, las pistas que le gustan y el historial de escucha.",
+    "f3": "Reproduce tus listas de reproducción en orden",
+    "f3d": "Arrastra las pistas para reorganizarlas. Youtify precarga la siguiente pista y reproduce recomendaciones cuando finaliza la lista de reproducción.",
+    "f4": "Comparte lo que se está reproduciendo en Discord",
+    "f4d": "Muestra la pista, la portada y el progreso de la reproducción en tu estado de Discord.",
+    "f5": "Hazlo tuyo",
+    "f5d": "Configure la escala de la interfaz, elija sus colores y filtre grabaciones de conciertos.",
+    "f6": "Recibir notificaciones de actualizaciones",
+    "f6d": "Descargue e instale nuevas versiones directamente desde Configuración.",
+    "win": "Windows",
+    "linux": "Linux",
+    "yourPlaylists": "TUS LISTAS DE REPRODUCCIÓN",
+    "heroMain": "Inicio",
+    "heroSearch": "Buscar",
+    "heroMix": "hecho para ti",
+    "heroPlaylists": "Listas de reproducción",
+    "heroTitle": "Toda tu música. Una aplicación.",
+    "heroCta": "Empezar a buscar",
+    "heroLiked": "Pistas que me gustan",
+    "heroPlaylist": "viaje nocturno",
+    "heroLibrary": "Tu biblioteca",
+    "pageTitle": "Youtify: música sin fronteras",
+    "pageDesc": "Descarga Youtify para Windows y Linux. Busque en Spotify, YouTube Music y Deezer, organice listas de reproducción y escuche grabaciones de estudio.",
+    "languageButton": "Cambiar idioma"
+  }
+});
 function t(key) {
   return (STRINGS[lang] || STRINGS.en)[key] || STRINGS.en[key] || key;
 }
@@ -282,7 +456,7 @@ function render() {
         <span class="brand-name">youtify<span class="brand-dot">.</span></span>
       </a>
       <div class="header-actions">
-        <button class="lang-button" id="langButton" title="${t('languageButton')}" aria-label="${t('languageButton')}">${lang.toUpperCase()}</button>
+        <select class="lang-button" id="langButton" aria-label="${t('languageButton')}">${LANGS.map(value => `<option value="${value}" ${value === lang ? "selected" : ""}>${LANGUAGE_NAMES[value]}</option>`).join("")}</select>
       </div>
     </header>
 
@@ -363,9 +537,8 @@ function render() {
 
   const button = document.getElementById('langButton');
   if (button) {
-    button.addEventListener('click', () => {
-      const index = LANGS.indexOf(lang);
-      setLang(LANGS[(index + 1) % LANGS.length]);
+    button.addEventListener('change', event => {
+      setLang(event.target.value);
       document.getElementById('langButton')?.focus();
     });
   }
