@@ -1,5 +1,7 @@
 use serde_json::{Value, json};
-use std::{env, io::{self, Read}};
+use std::{collections::{HashMap, HashSet}, env, io::{self, Read}};
+
+use super::catalog_http as http;
 
 fn text<'a>(values: &[&'a Value], default: &'a str) -> &'a str {
     values.iter().filter_map(|value| value.as_str()).find(|value| !value.is_empty()).unwrap_or(default)
@@ -51,22 +53,167 @@ fn track(item: &Value, id: &str, top: bool) -> Option<Value> {
     Some(output)
 }
 
-fn dispatch() -> io::Result<()> {
-    let mode = env::args().nth(2).ok_or(io::ErrorKind::InvalidInput)?;
-    if !matches!(mode.as_str(), "artists" | "related" | "tracks" | "top") {
-        return Err(io::ErrorKind::InvalidInput.into());
-    }
-    let mut bytes = Vec::new();
-    io::stdin().lock().read_to_end(&mut bytes)?;
-    let input: Value = serde_json::from_slice(&bytes).map_err(io::Error::other)?;
-    let records: Vec<_> = input.as_array().into_iter().flatten().filter_map(|item| {
+fn mapped(items: &Value, mode: &str) -> Vec<Value> {
+    items.as_array().into_iter().flatten().filter_map(|item| {
         let id = id(item)?;
-        match mode.as_str() {
+        match mode {
             "artists" | "related" => artist(item, &id, mode == "related"),
             _ => track(item, &id, mode == "top"),
         }
+    }).collect()
+}
+
+fn query_value(value: &str) -> String {
+    let mut encoded = String::new();
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            use std::fmt::Write;
+            let _ = write!(encoded, "%{byte:02X}");
+        }
+    }
+    encoded
+}
+
+fn request(path: &str) -> io::Result<Value> {
+    let url = format!("https://api.deezer.com/{path}");
+    let response = http::get(&["api.deezer.com"], &url, "application/json", None, 4 * 1024 * 1024)
+        .ok_or_else(|| io::Error::other("Deezer is unavailable"))?;
+    let status = response.status;
+    response.json().ok_or_else(|| io::Error::other(format!("Deezer response: {status}")))
+}
+
+fn genre_seeds(genre: &str) -> Option<(u32, &'static [&'static str])> {
+    Some(match genre {
+        "rock" => (152, &["Foo Fighters", "AC/DC", "Nirvana"]),
+        "electronic" => (106, &["The Prodigy", "Justice", "Daft Punk"]),
+        "hiphop" => (116, &["Nas", "Kendrick Lamar", "A Tribe Called Quest"]),
+        "lofi" => (0, &["Jinsang", "idealism", "Nujabes", "Kupla", "eevee", "SwuM"]),
+        "pop" => (132, &["Dua Lipa", "Rihanna", "The Weeknd"]),
+        "jazz" => (129, &["Miles Davis", "John Coltrane", "Bill Evans"]),
+        "trap" => (0, &["Future", "Young Thug", "Gucci Mane", "21 Savage", "Metro Boomin", "Migos"]),
+        "indie" => (0, &["Alvvays", "Big Thief", "Japanese Breakfast", "The Strokes", "Beach House", "Soccer Mommy"]),
+        _ => return None,
+    })
+}
+
+fn unique<T>(items: impl IntoIterator<Item = T>, key: impl Fn(&T) -> String, limit: usize) -> Vec<T> {
+    let mut seen = HashSet::new();
+    items.into_iter().filter(|item| seen.insert(key(item))).take(limit).collect()
+}
+
+fn album_id(row: &Value) -> Option<String> {
+    id(&row["album"]).filter(|id| id.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
+fn album_genre(id: &str) -> Option<Value> {
+    let result = request(&format!("album/{id}")).ok()?;
+    result["genres"]["data"].as_array()?.iter()
+        .find(|genre| self::id(genre).is_some() && !text(&[&genre["name"]], "").is_empty()).cloned()
+}
+
+fn with_track_genres(name: &str, raw: &Value, tracks: Vec<Value>, artists: Vec<Value>) -> Value {
+    let rows = raw.as_array().map(Vec::as_slice).unwrap_or_default();
+    let albums = unique(rows.iter().filter_map(album_id), |id| id.clone(), 2);
+    let metadata = std::thread::scope(|scope| {
+        let pending: Vec<_> = albums.iter().map(|id| scope.spawn(move || album_genre(id))).collect();
+        pending.into_iter().map(|worker| worker.join().unwrap_or_default()).collect::<Vec<_>>()
+    });
+    let genres: HashMap<_, _> = albums.into_iter().zip(metadata).filter_map(|(id, genre)| Some((id, genre?))).collect();
+    let mut genre_order: Vec<(&Value, usize)> = Vec::new();
+    let mut by_track = HashMap::new();
+    for row in rows {
+        let Some(genre) = album_id(row).and_then(|id| genres.get(&id)) else { continue; };
+        if let Some(entry) = genre_order.iter_mut().find(|(candidate, _)| *candidate == genre) { entry.1 += 1; }
+        else { genre_order.push((genre, 1)); }
+        if let Some(track_id) = id(row) { by_track.insert(format!("dz:{track_id}"), genre); }
+    }
+    genre_order.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+    let primary = genre_order.first().map(|(genre, _)| *genre);
+    let tracks: Vec<_> = tracks.into_iter().map(|mut track| {
+        if let Some(genre) = track["id"].as_str().and_then(|id| by_track.get(id).copied()).or(primary) {
+            track["mixGenre"] = genre.clone();
+        }
+        track
     }).collect();
-    serde_json::to_writer(io::stdout(), &records).map_err(io::Error::other)
+    let mut bundle = json!({ "name": name, "tracks": tracks, "artists": artists });
+    if let Some(genre) = primary { bundle["genre"] = genre.clone(); }
+    bundle
+}
+
+fn recommendation_bundle(name: &str, with_genres: bool) -> Option<Value> {
+    let found = request(&format!("search/artist?q={}&limit=1", query_value(name))).ok()?;
+    let id = id(&found["data"][0]).filter(|id| id.bytes().all(|byte| byte.is_ascii_digit()))?;
+    let (top, related) = std::thread::scope(|scope| {
+        let top = scope.spawn(|| request(&format!("artist/{id}/top?limit=6")).ok());
+        let related = request(&format!("artist/{id}/related?limit=6")).ok();
+        (top.join().unwrap_or_default(), related)
+    });
+    let tracks = top.as_ref().map(|result| mapped(&result["data"], "top")).unwrap_or_default();
+    let artists = related.as_ref().map(|result| mapped(&result["data"], "related")).unwrap_or_default();
+    if let Some(top) = top.filter(|_| with_genres) {
+        return Some(with_track_genres(name, &top["data"], tracks, artists));
+    }
+    Some(json!({ "name": name, "tracks": tracks, "artists": artists }))
+}
+
+fn recommendations(input: &Value) -> Value {
+    let with_genres = input["mixArtists"].is_array();
+    let names: Vec<String> = if let Some(genre) = input.as_str() {
+        let Some((id, seeds)) = genre_seeds(genre) else { return json!({ "artists": [], "tracks": [] }); };
+        let names = (id != 0).then(|| request(&format!("genre/{id}/artists?limit=20")).ok()).flatten()
+            .and_then(|listing| listing["data"].as_array().cloned()).unwrap_or_default();
+        let mut names: Vec<_> = names.iter().filter_map(|artist| artist["name"].as_str())
+            .filter(|name| !name.is_empty()).take(6).map(str::to_owned).collect();
+        let count = if names.is_empty() { seeds.len() } else { 2 };
+        names.extend(seeds.iter().take(count).map(|name| (*name).to_owned()));
+        names
+    } else {
+        let Some(names) = input.as_array().or_else(|| input["mixArtists"].as_array()) else {
+            return json!({ "artists": [], "tracks": [] });
+        };
+        names.iter().filter_map(Value::as_str).map(str::to_owned).collect()
+    };
+    let names = unique(names.iter().map(|name| name.trim()).filter(|name| !name.is_empty()),
+        |name| (*name).to_owned(), 8);
+    let groups: Vec<_> = std::thread::scope(|scope| {
+        let pending: Vec<_> = names.into_iter().map(|name| scope.spawn(move || recommendation_bundle(name, with_genres))).collect();
+        pending.into_iter().filter_map(|worker| worker.join().ok().flatten()).collect()
+    });
+    let tracks = unique(groups.iter().flat_map(|group| group["tracks"].as_array().into_iter().flatten()), |track| {
+        format!("{}|{}", text(&[&track["title"]], "").trim().to_lowercase(),
+            text(&[&track["artist"]], "").trim().to_lowercase())
+    }, 60);
+    let artists = unique(groups.iter().flat_map(|group| group["artists"].as_array().into_iter().flatten()), |artist| {
+        let name = text(&[&artist["name"]], "").to_lowercase();
+        name.strip_prefix("the ").unwrap_or(&name).trim().to_owned()
+    }, 16);
+    json!({ "groups": groups, "tracks": tracks, "artists": artists })
+}
+
+fn dispatch() -> io::Result<()> {
+    let mode = env::args().nth(2).ok_or(io::ErrorKind::InvalidInput)?;
+    let mut bytes = Vec::new();
+    io::stdin().lock().read_to_end(&mut bytes)?;
+    let input: Value = serde_json::from_slice(&bytes).map_err(io::Error::other)?;
+    let output = match mode.as_str() {
+        "artists" | "related" | "tracks" | "top" => json!(mapped(&input, &mode)),
+        "search-artists" | "search-tracks" => {
+            let query = query_value(text(&[&input["query"]], ""));
+            let (path, mapping) = if mode == "search-artists" {
+                (format!("search/artist?q={query}&limit=20"), "artists")
+            } else {
+                let index = input["index"].as_u64().unwrap_or(0);
+                let limit = input["limit"].as_u64().unwrap_or(100).clamp(1, 100);
+                (format!("search?q={query}&limit={limit}&index={index}"), "tracks")
+            };
+            json!(mapped(&request(&path)?["data"], mapping))
+        }
+        "recommendations" => recommendations(&input),
+        _ => return Err(io::ErrorKind::InvalidInput.into())
+    };
+    serde_json::to_writer(io::stdout(), &output).map_err(io::Error::other)
 }
 
 pub fn run() {

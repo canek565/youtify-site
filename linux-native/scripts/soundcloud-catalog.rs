@@ -1,12 +1,12 @@
 #[path = "../../rust/track-selection/soundcloud.rs"]
 mod search;
+use super::catalog_http as http;
 
 use search::{SearchEndpoint, canonical_link, encode_query, query_url};
 use serde_json::{Value, json};
 use std::{
     collections::HashSet,
-    io::{self, BufRead, BufReader, Read, Write},
-    process::{Command, Stdio},
+    io::{self, Read},
     time::{Duration, Instant},
 };
 
@@ -14,70 +14,8 @@ const PUBLIC: &str = "https://soundcloud.com";
 const API: &str = "https://api-v2.soundcloud.com";
 const PAGE_LIMIT: usize = 384 * 1024;
 
-struct Response {
-    status: u16,
-    location: Option<String>,
-    body: Vec<u8>,
-}
-
-impl Response {
-    fn json(&self) -> Option<Value> {
-        (self.status == 200).then(|| serde_json::from_slice(&self.body).ok()).flatten()
-    }
-}
-
-fn get(url: &str, accept: &str, token: Option<&str>, limit: usize) -> Option<Response> {
-    if url.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\')) {
-        return None;
-    }
-    let host = url.strip_prefix("https://")?.split('/').next()?;
-    if !matches!(host, "soundcloud.com" | "on.soundcloud.com" | "snd.sc" | "api-v2.soundcloud.com" | "api.soundcloud.com") {
-        return None;
-    }
-    let mut config = format!("url = \"{url}\"\nheader = \"Accept: {accept}\"\n");
-    if let Some(token) = token {
-        if host != "api.soundcloud.com" || token.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\\')) {
-            return None;
-        }
-        config.push_str(&format!("header = \"Authorization: OAuth {token}\"\n"));
-    }
-    #[cfg(windows)]
-    let mut command = {
-        use std::{os::windows::process::CommandExt, path::PathBuf};
-        let mut command = Command::new(PathBuf::from(std::env::var_os("SystemRoot")?).join("System32/curl.exe"));
-        command.creation_flags(0x08000000);
-        command
-    };
-    #[cfg(not(windows))]
-    let mut command = Command::new("curl");
-    let mut child = command.args([
-        "--disable", "--config", "-", "--globoff", "--silent", "--include", "--suppress-connect-headers",
-        "--proto", "=https", "--connect-timeout", "3", "--max-time", "5",
-    ]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
-
-    let response = (|| {
-        child.stdin.take()?.write_all(config.as_bytes()).ok()?;
-        let mut reader = BufReader::new(child.stdout.take()?);
-        let mut headers = (&mut reader).take(32 * 1024);
-        let mut line = String::new();
-        headers.read_line(&mut line).ok()?;
-        let status = line.split_ascii_whitespace().nth(1)?.parse().ok()?;
-        let mut location = None;
-        loop {
-            line.clear();
-            if headers.read_line(&mut line).ok()? == 0 { return None; }
-            if line.trim().is_empty() { break; }
-            if let Some((key, value)) = line.split_once(':') {
-                if key.eq_ignore_ascii_case("location") { location = Some(value.trim().to_owned()); }
-            }
-        }
-        let mut body = Vec::new();
-        reader.take(limit as u64).read_to_end(&mut body).ok()?;
-        Some(Response { status, location, body })
-    })();
-    if child.try_wait().ok().flatten().is_none() { let _ = child.kill(); }
-    let _ = child.wait();
-    response
+fn get(url: &str, accept: &str, token: Option<&str>, limit: usize) -> Option<http::Response> {
+    http::get(&["soundcloud.com", "on.soundcloud.com", "snd.sc", "api-v2.soundcloud.com", "api.soundcloud.com"], url, accept, token, limit)
 }
 
 fn text<'a>(value: &'a Value, default: &'a str) -> &'a str {

@@ -12,7 +12,7 @@ use tokio::sync::oneshot;
 
 #[path = "../scripts/audio-stream.rs"]
 mod audio_stream;
-use audio_stream::local_storage;
+use audio_stream::{catalog_http, local_storage};
 #[path = "../scripts/protected-storage.rs"]
 mod protected_storage;
 #[path = "../scripts/account-operations.rs"]

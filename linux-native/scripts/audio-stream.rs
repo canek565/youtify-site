@@ -1,3 +1,6 @@
+#[cfg(not(test))]
+#[path = "catalog-http.rs"]
+pub(crate) mod catalog_http;
 use std::io::{self, BufRead, Read, Write};
 #[cfg(not(windows))]
 use std::io::BufReader;
