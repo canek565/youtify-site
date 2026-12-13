@@ -19,6 +19,18 @@ if(window.__youtifyTestAudio==="covers"){
       localStorage.setItem("youtify-playlists:audit",JSON.stringify([{id:"audit",name:"Cover fixture",cover:picture("#ffaa00"),tracks}]));
       sessionStorage.coverTest="1";location.reload();return;
     }
+    const input=await wait(()=>document.querySelector(".search-bar input"));
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"the right person in the right place");
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    await sleep(120);
+    input.form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    await wait(()=>document.querySelector(".track-card-art .linux-card-image img")?.naturalWidth);
+    await sleep(6000);
+    const visible=[...document.querySelectorAll(".track-card-art")].filter(el=>el.getBoundingClientRect().top<innerHeight-100);
+    const ready=visible.filter(el=>el.querySelector("img")?.naturalWidth);
+    console.log("Visible search artwork",ready.length,visible.length);
+    await window.api.audioTiming("unavailable",700000+visible.length*100+ready.length);
+    if(!ready.length) throw Error("empty search covers");
     (await wait(()=>[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Cover fixture")))).click();
     const rows=await wait(()=>{const a=document.querySelectorAll(".track-row .track-artwork");return a.length===80 && a;});
     await wait(()=>document.querySelector("img.playlist-cover.large")?.naturalWidth);
