@@ -1,0 +1,44 @@
+name: Local speech integration
+on:
+  push:
+    branches: [test/local-speech-125]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak
+          git clone --depth 1 --branch v1.7.6 https://github.com/ggml-org/whisper.cpp.git voice
+          cmake -S voice -B voice/build -DWHISPER_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build voice/build --target whisper-cli -j 4
+          bash voice/models/download-ggml-model.sh tiny voice/models
+          espeak -s 130 -w voice.wav "Hello everyone. This is a music player. Today we are testing the sound."
+          ffmpeg -loglevel error -i voice.wav speech.mp3
+          export YOUTIFY_WHISPER="$PWD/voice/build/bin/whisper-cli"
+          export YOUTIFY_WHISPER_MODEL="$PWD/voice/models/ggml-tiny.bin"
+          cd linux-native/shared
+          echo 'module.exports = {playbackStream,savePlaybackSource};' >> mp3-download.cjs
+          node <<'JS'
+          const {transcribe}=require('./transcribe.cjs'),{Readable}=require('stream');
+          const data=require('fs').readFileSync('../../speech.mp3');
+          const open=async()=>({status:200,headers:new Headers({'content-length':String(data.length),'content-type':'audio/mpeg'}),body:Readable.from([data])});
+          const stream='http://127.0.0.1:9876/stream?key=abcdefghijk12345';
+          transcribe(stream,9876,open,true);
+          const timer=setInterval(()=>{
+            const result=transcribe(stream,9876,open,false);
+            if(result.status==='scanning')return;
+            clearInterval(timer);
+            console.log(result);
+            if(!result.lines?.some(line=>/hello|music|testing|sound/i.test(line.text)))process.exitCode=1;
+          },500);
+          JS
