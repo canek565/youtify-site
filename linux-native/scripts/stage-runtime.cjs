@@ -212,4 +212,7 @@ const hero = `playlist.cover || tracks.some(t => t.artwork)
     }, playlist.id)
   : jsxRuntimeExports.jsx("div", {className:"playlist-cover large",children:jsxRuntimeExports.jsx(Music2,{size:48})}),`;
 artworkUI = artworkUI.slice(0, heroStart) + hero + artworkUI.slice(heroEnd);
-write(bundle, artworkUI + "\n" + linuxArtwork.toString() + "\n");
+const rowImage = artworkUI.split("\n").find(line=>line.includes('className: "track-artwork"') && line.includes("linuxArtwork(track"));
+if (!rowImage) throw Error("Missing track row artwork");
+artworkUI = replace(artworkUI, rowImage, '          jsxRuntimeExports.jsx(LinuxTrackArtwork,{track,index}),');
+write(bundle, artworkUI + "\n" + linuxArtwork.toString() + "\n" + read(path.join(root,"scripts","row-artwork.js")));

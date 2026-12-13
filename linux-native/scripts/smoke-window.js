@@ -1,4 +1,36 @@
-if (window.__youtifyTestAudio === 'audit') {
+if(window.__youtifyTestAudio==="covers"){
+(async()=>{
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const wait=async fn=>{for(let i=0;i<180;i++){const v=fn();if(v)return v;await sleep(75);}throw Error("timeout");};
+  try{
+    if(!sessionStorage.coverTest){
+      const picture=color=>{
+        const c=document.createElement("canvas"); c.width=c.height=90;
+        const ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,90,90);
+        return c.toDataURL();
+      };
+      const tracks=Array.from({length:80},(_,i)=>({
+        id:"audit:"+i,title:"Sample "+i,artist:"Fixture",platform:"deezer",durationMs:180000,
+        artwork:i===17?"http://127.0.0.1:8766/retry":picture(i>=77?"#fd05eb":"#036bd3")
+      }));
+      localStorage.setItem("youtify-onboarding-v1","1");
+      localStorage.setItem("youtify-active-profile","audit");
+      localStorage.setItem("youtify-profiles",JSON.stringify([{id:"audit",name:"Audit",likedTracks:[],recentTracks:[]}]));
+      localStorage.setItem("youtify-playlists:audit",JSON.stringify([{id:"audit",name:"Cover fixture",cover:picture("#ffaa00"),tracks}]));
+      sessionStorage.coverTest="1";location.reload();return;
+    }
+    (await wait(()=>[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Cover fixture")))).click();
+    const rows=await wait(()=>{const a=document.querySelectorAll(".track-row .track-artwork");return a.length===80 && a;});
+    await wait(()=>document.querySelector("img.playlist-cover.large")?.naturalWidth);
+    for(const n of [16,17,20,79]){
+      rows[n].scrollIntoView({block:"center"});
+      await wait(()=>rows[n].querySelector("img")?.naturalWidth);
+    }
+    await sleep(650);
+    await window.api.audioTiming("unavailable",888888);
+  }catch(e){await window.api.audioTiming("unavailable",888887);}
+})();
+} else if (window.__youtifyTestAudio === 'audit') {
 (async () => {
   const cases=[["The Prodigy","Invaders Must Die",296],["twenty one pilots","Shy Away",175],["The Weeknd","Blinding Lights",200],["Oliver Tree","Superhero",198]];
   const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
