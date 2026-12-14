@@ -241,3 +241,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-extract.cjs"),backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-pipeline.cjs"),backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-profiles.cjs"),backendFile]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-youtube-http.cjs"),backendFile]);
