@@ -39,3 +39,14 @@ assert.deepEqual(map(4,[disc,disc],{phrase:"Артист Альбом"}),[{id:al
 assert.deepEqual(map(4,[disc],{phrase:"Other"}),[]);
 for(let i=1;i<=4;i++)assert.deepEqual(map(i,[null,{},[]]),[]);
 console.log("Rust catalog tests passed");
+{ const song = id => ({musicResponsiveListItemRenderer:{id}});
+const tree = {z:[song(3),true,null,1.4,-5,"test"], a:{children:[song(1),song(1)]}};
+assert.deepEqual(map(5, JSON.stringify(tree)).map(x=>x.id),[3,1,1]);
+assert.deepEqual(map(5, tree).map(x=>x.id),[3,1,1]);
+assert.deepEqual(map(6,{inner:{videoRenderer:{id:3}},videoRenderer:{id:2},compactVideoRenderer:{id:1}}).map(x=>x.id),[1,2,3]);
+assert.deepEqual(map(6,tree),[]);
+assert.equal(map(5,"{"),null);
+assert.equal(map(5,JSON.stringify(Array.from({length:1000},(_,i)=>song(i)))).length,1000);
+console.log("Nested catalog tests passed");
+
+}
