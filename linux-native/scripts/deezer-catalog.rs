@@ -166,7 +166,30 @@ fn genre_discovery(input: &Value) -> Value {
     json!({"tracks":tracks})
 }
 
+fn artist_releases(name: &str) -> Value {
+    let name = name.trim();
+    if name.is_empty() || name.len() > 512 { return json!([]); }
+    let query = http::query_value(name);
+    let Ok(result) = request(&format!("search/album?q={query}&limit=100")) else { return json!([]) };
+    let key = |s: &str| s.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ");
+    let owner = key(name);
+    let mut seen = HashSet::new();
+    Value::Array(result["data"].as_array().into_iter().flatten().filter_map(|item| {
+        let title = item["title"].as_str()?;
+        let count = item["nb_tracks"].as_u64()?;
+        if count == 0 || key(item["artist"]["name"].as_str()?) != owner { return None; }
+        let single = match item["record_type"].as_str()? {
+            "single" => true,
+            "album" | "ep" | "compile" => false,
+            _ => return None,
+        };
+        if !seen.insert(key(title)) { return None; }
+        Some(json!({"title":title, "count":count,"single":single}))
+    }).collect())
+}
+
 fn recommendations(input: &Value) -> Value {
+    if let Some(name) = input["releaseArtist"].as_str() { return artist_releases(name); }
     if input.get("discoveryGenre").is_some() { return genre_discovery(input); }
     let with_genres = input["mixArtists"].is_array();
     let names: Vec<String> = if let Some(genre) = input.as_str() {
