@@ -29,3 +29,10 @@ for(const label of ['2015 - Remaster','Remastered – 2015','2015: Remastered','
 check(song,{...song,title:'Example (2015 - Live)'},false);
 check(song,{...song,title:'Example (2015 - Remix)'},false);
 console.log("6 remaster checks passed");
+const collection={...song,album:"Greatest Hits",platform:"deezer"};
+const original={...guest,musicVideoType:"MUSIC_VIDEO_TYPE_ATV"};
+check(collection,original,true);
+check(collection,{...original,durationMs:160000},false);
+check(collection,{...original,artist:"Someone Else"},false);
+check(collection,{...original,musicVideoType:"MUSIC_VIDEO_TYPE_OMV"},false);
+console.log("4 compilation checks passed");
