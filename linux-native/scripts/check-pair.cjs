@@ -23,3 +23,9 @@ assert.equal(wasm.preview_clip(211000,30000),1);
 assert.equal(wasm.preview_clip(30000,30000),0);
 assert.equal(wasm.preview_clip(211000,211000),0);
 console.log('15 checks passed',root);
+for(const label of ['2015 - Remaster','Remastered – 2015','2015: Remastered','Remaster / 2015']){
+ check({...song,title:'Example (Remastered 2015)'},{...song,title:'Example ('+label+')'},true);
+}
+check(song,{...song,title:'Example (2015 - Live)'},false);
+check(song,{...song,title:'Example (2015 - Remix)'},false);
+console.log("6 remaster checks passed");
