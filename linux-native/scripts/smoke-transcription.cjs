@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("fs"),os=require("os"),path=require("path"),{Readable}=require("stream");
 const {execFileSync}=require("child_process");
-const {transcribe}=require("../runtime/out/transcribe.cjs");
+const {transcribe}=require(process.argv[2] ? path.resolve(process.argv[2]) : "../runtime/out/transcribe.cjs");
 const {withMusicNotes}=require("../renderer/assets/lyrics.js");
 (async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"lyric-fixture-"));
