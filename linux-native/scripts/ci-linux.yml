@@ -156,6 +156,7 @@ jobs:
           printf '%s' '{"revision":2}' | "$binary" --storage-write "$file"
           node linux-native/scripts/smoke-edition.cjs release/linux/runtime/out/recording.js
           node linux-native/scripts/smoke-variety.cjs linux-native/shared/track-selection.wasm
+          node linux-native/scripts/smoke-clean-fallback.cjs linux-native/renderer/assets/index-Be2QB7rW.js release/linux/runtime/out/recording.js
           node linux-native/scripts/smoke-settings.cjs "$binary"
           "$binary" --storage-read "$file" | grep -Fx '{"revision":2}'
       - name: Verify protected accounts and synchronization
