@@ -234,3 +234,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","row-sources.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","remaster.cjs"),recordingsFile,path.join(renderer,"native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","compilation-match.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","performer-credits.cjs"),bundle]);
