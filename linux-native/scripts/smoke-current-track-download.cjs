@@ -33,3 +33,48 @@ const bytes = Buffer.from("test mp3 stream");
     server.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+const { savePlaybackSource } = require(path.resolve(process.argv[2]));
+async function checkTransfer() {
+  const root=await fs.promises.mkdtemp(path.join(os.tmpdir(),"transfer-test-"));
+  const file=path.join(root,"sample");
+  const span=256*1024, total=span*4+123;
+  const sample=Buffer.alloc(total);
+  for(let i=0;i<total;i++)sample[i]=i%251;
+  let peak=0,busy=0;
+  function source(mode) {
+    return async (_,signal,range)=>{
+      const [,a,b]=range.match(/^bytes=(\d+)-(\d+)$/);
+      const start=Number(a),end=Math.min(Number(b),total-1);
+      peak=Math.max(peak,++busy);
+      await new Promise(resolve=>setTimeout(resolve,start===span?20:1));
+      busy--;
+      if(mode==="interrupt" && start===span)throw Error("network");
+      const body=sample.subarray(start,end+1);
+      const headers={"Content-Type":mode==="change" && start?"audio/webm":"audio/mp4; codecs=aac",
+        "Content-Range":"bytes "+start+"-"+end+"/"+(mode==="size" && start?total+1:total)};
+      if(mode==="misaligned")headers["Content-Range"]="bytes 1-5/6";
+      if(mode==="large")headers["Content-Range"]="bytes 0-262143/536870913";
+      if(mode==="length")headers["Content-Length"]="5";
+      return new Response(mode==="short"?body.subarray(1):mode==="long"?Buffer.concat([body,Buffer.from("x")]):body,{status:206,headers});
+    };
+  }
+  try {
+    assert.equal(await savePlaybackSource(null,file,source("ok")),"m4a");
+    assert.equal(peak,3);
+    assert.deepEqual(await fs.promises.readFile(file),sample);
+    await assert.rejects(savePlaybackSource(null,file,source("ok")));
+    assert.deepEqual(await fs.promises.readFile(file),sample);
+    await fs.promises.unlink(file);
+    await assert.rejects(savePlaybackSource(null,file,async()=>new Response(sample,{headers:{"Content-Length":total+1}}),true));
+    assert.equal(fs.existsSync(file),false);
+    assert.equal(await savePlaybackSource(null,file,async()=>new Response(sample),true),"original");
+    assert.deepEqual(await fs.promises.readFile(file),sample);
+    await fs.promises.unlink(file);
+    for(const mode of ["change","size","interrupt","misaligned","large","short","long","length"]) {
+      await assert.rejects(savePlaybackSource(null,file,source(mode)),undefined,mode);
+      assert.equal(fs.existsSync(file),false,mode);
+    }
+    console.log("Parallel assembly, existing file, response bounds, length, type and interrupted transfer passed");
+  } finally { await fs.promises.rm(root,{recursive:true,force:true}); }
+}
+checkTransfer().catch(e=>{console.error(e);process.exitCode=1;});

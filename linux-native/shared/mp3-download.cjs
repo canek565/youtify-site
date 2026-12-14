@@ -5,12 +5,9 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
-const { Transform } = require("node:stream");
-const { pipeline } = require("node:stream/promises");
 
 const run = promisify(execFile);
 const apiHost = "api.soundcloud.com";
-const maxAudioBytes = 512 * 1024 * 1024;
 
 function parseTrack(value) {
   try {
@@ -68,27 +65,24 @@ async function saveOriginal(url, token, file) {
     if (!approvedUrl(target) || target.hostname === apiHost) throw new Error("invalid_source");
     response = await request(target, token, "*/*", signal);
   }
-  if (!response.ok || !response.body || Number(response.headers.get("content-length")) > maxAudioBytes) {
+  if (response.status !== 200 || !response.body) {
     await response.body?.cancel();
     throw new Error("unavailable");
   }
-  let bytes = 0;
-  const limit = new Transform({
-    transform(chunk, _encoding, callback) {
-      bytes += chunk.length;
-      callback(bytes > maxAudioBytes ? new Error("file_too_large") : null, chunk);
-    }
-  });
-  await pipeline(response.body, limit, fs.createWriteStream(file, { flags: "wx", mode: 0o600 }), { signal });
+  await savePlaybackSource(null,file,async()=>response,true);
 }
 
-async function convert(input, directory, title) {
+function helperPath() {
   const architecture = { x64: "x86_64", arm64: "aarch64" }[process.arch];
   const helper = process.platform === "win32" ? path.join(__dirname, "youtify-audio-stream.exe") :
     architecture && path.join(__dirname, "..", "..", "youtify-linux-" + architecture);
+  return helper;
+}
+async function convert(input, directory, title, ext) {
+  const helper = helperPath();
   if (!helper) return { status: "failed" };
   try {
-    const { stdout } = await run(helper, ["--export-mp3", input, directory, title],
+    const { stdout } = await run(helper, ["--export-mp3", input, directory, title, ...(ext ? [ext] : [])],
       { windowsHide: true, timeout: 120000, maxBuffer: 65536 });
     return { status: "saved", file: stdout.trim() };
   } catch (error) {
@@ -110,65 +104,68 @@ function playbackStream(value, port) {
   } catch { return null; }
 }
 
-function playbackFormat(response) {
-  const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  return { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
-    "audio/webm": "webm", "audio/ogg": "ogg", "audio/aac": "aac" }[type];
-}
-
-async function readPlaybackRange(response, start, end, total, format) {
-  const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") || "");
-  if (response.status !== 206 || !range || Number(range[1]) !== start ||
-      Number(range[2]) !== end || Number(range[3]) !== total || playbackFormat(response) !== format || !response.body) {
-    if (response.body?.destroy) response.body.destroy();
-    else await response.body?.cancel();
-    throw new Error("unavailable");
-  }
-  const bytes = Buffer.alloc(end - start + 1);
-  let offset = 0;
+async function sendResponse(pipe,response,original) {
+  const write = data => new Promise((resolve,reject) => {
+    pipe.write(data,error => error ? reject(error) : resolve());
+  });
+  const frame = async data => {
+    const size = Buffer.alloc(4);
+    size.writeUInt32BE(data.byteLength);
+    await write(size);
+    if (data.byteLength) await write(data);
+  };
+  const get = name => response.headers.get(name) || "";
+  if (!response.body) throw new Error("unavailable");
+  const header = original ? get("content-length") :
+    [response.status,get("content-type"),get("content-range"),get("content-length")].join("\n");
+  await frame(Buffer.from(header));
   for await (const chunk of response.body) {
-    if (offset + chunk.length > bytes.length) throw new Error("unavailable");
-    Buffer.from(chunk).copy(bytes, offset);
-    offset += chunk.length;
+    if (chunk.byteLength) await frame(chunk);
   }
-  if (offset !== bytes.length) throw new Error("unavailable");
-  return bytes;
+  await frame(Buffer.alloc(0));
 }
 
-async function savePlaybackSource(stream, file, openStream) {
+async function savePlaybackSource(stream,file,openStream,original=false) {
   const abort = new AbortController();
-  const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(120000)]);
-  const span = 256 * 1024;
-  const sizeOf = response => Number(response.headers.get("content-length"));
-  const open = (start, end) => openStream(stream, signal, "bytes=" + start + "-" + end);
+  const signal = AbortSignal.any([abort.signal,AbortSignal.timeout(120000)]);
+  const child = require("node:child_process").spawn(helperPath(),["--export-mp3",original?"--original":"--assemble",file],{
+    windowsHide:true,stdio:["pipe","pipe","pipe"]
+  });
+  let reason = "",format;
+  child.stderr.on("data",chunk=>{ reason+=chunk; });
+  child.stdin.on("error",()=>abort.abort());
+  const done = new Promise(resolve=>{
+    child.once("error",()=>{ abort.abort();resolve(false); });
+    child.once("close",code=>{ abort.abort();resolve(code===0); });
+  });
+  const lines = require("node:readline").createInterface({input:child.stdout,crlfDelay:Infinity});
+  const stop = ()=>child.stdin.destroy();
+  signal.addEventListener("abort",stop,{once:true});
   try {
-    const first = await open(0, span - 1);
-    const format = playbackFormat(first);
-    if (first.status === 200 && first.body && format && sizeOf(first) <= maxAudioBytes) {
-      let received = 0;
-      const limit = new Transform({
-        transform(chunk, _encoding, callback) {
-          received += chunk.length;
-          callback(received > maxAudioBytes ? new Error("file_too_large") : null, chunk);
-        }
+    for await (const line of lines) {
+      if (line.startsWith("saved ")) { format=line.slice(6);continue; }
+      if (!line.startsWith("request ")) throw new Error("unavailable");
+      const pending=line.slice(8).split(",").map(async range=>{
+        try {
+          const response=await openStream(stream,signal,range);
+          response.body?.on?.("error",()=>{});
+          return response;
+        } catch { return null; }
       });
-      await pipeline(first.body, limit, fs.createWriteStream(file, { flags: "wx", mode: 0o600 }), { signal });
-      if (!received || (sizeOf(first) && received !== sizeOf(first))) throw new Error("unavailable");
-      return format;
-    }
-    const total = Number(first.headers.get("content-range")?.split("/")[1]);
-    if (!format || !Number.isSafeInteger(total) || total <= 0 || total > maxAudioBytes) throw new Error("unavailable");
-    await fs.promises.writeFile(file, await readPlaybackRange(first, 0, Math.min(span, total) - 1, total, format), { flag: "wx", mode: 0o600 });
-    for (let start = span; start < total; start += span * 3) {
-      const pending = [];
-      for (let offset = start; offset < Math.min(start + span * 3, total); offset += span) {
-        const end = Math.min(offset + span, total) - 1;
-        pending.push(open(offset, end).then(response => readPlaybackRange(response, offset, end, total, format)));
+      for (const item of pending) {
+        const response=await item;
+        if (!response) throw new Error("unavailable");
+        await sendResponse(child.stdin,response,original);
       }
-      await fs.promises.appendFile(file, Buffer.concat(await Promise.all(pending)));
     }
+    if (!(await done) || !format) throw new Error(reason.trim() || "unavailable");
     return format;
+  } catch(error) {
+    abort.abort();
+    await done;
+    throw reason.trim()==="unavailable" ? new Error("unavailable") : error;
   } finally {
+    lines.close();
     abort.abort();
   }
 }
@@ -185,17 +182,8 @@ async function savePlaybackDownload(dialog, options, stream, openStream) {
       const converted = await convert(input, directory, title);
       if (converted.status !== "encoder_missing") return converted;
     }
-    const safe = title.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim().replace(/[. ]+$/, "") || "Youtify";
-    for (let i = 0; i < 1000; i++) {
-      const file = path.join(directory, "_" + safe + (i ? " (" + i + ")" : "") + "." + format);
-      try {
-        await fs.promises.copyFile(input, file, fs.constants.COPYFILE_EXCL);
-        return { status: "saved", format, file };
-      } catch (error) {
-        if (error.code !== "EEXIST") throw error;
-      }
-    }
-    return { status: "failed" };
+    const saved = await convert(input,directory,title,format);
+    return saved.status === "saved" ? { ...saved, format, file:path.join(directory,saved.file) } : saved;
   } finally {
     await fs.promises.rm(staging, { recursive: true, force: true }).catch(() => {});
   }
