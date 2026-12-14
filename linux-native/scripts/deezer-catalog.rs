@@ -146,7 +146,28 @@ fn recommendation_bundle(name: &str, with_genres: bool) -> Option<Value> {
     Some(json!({ "name": name, "tracks": tracks, "artists": artists }))
 }
 
+fn genre_discovery(input: &Value) -> Value {
+    let Some(genre) = input["discoveryGenre"].as_u64().filter(|id| (1..=999999).contains(id)) else {
+        return json!({"tracks":[]});
+    };
+    let listing = request(&format!("genre/{genre}/artists?limit=50")).unwrap_or_default();
+    let mut ids: Vec<_> = listing["data"].as_array().into_iter().flatten()
+        .filter_map(id).filter(|key| !key.is_empty() && key.bytes().all(|b| b.is_ascii_digit())).collect();
+    if ids.is_empty() { return json!({"tracks":[]}); }
+    let start = input["offset"].as_u64().unwrap_or(0) as usize % ids.len();
+    ids.rotate_left(start);
+    let tracks = std::thread::scope(|scope| {
+        let jobs: Vec<_> = ids.into_iter().take(4).map(|artist| scope.spawn(move || {
+            let result = request(&format!("artist/{artist}/top?limit=6")).ok()?;
+            Some(mapped(&result["data"], "top"))
+        })).collect();
+        jobs.into_iter().filter_map(|job| job.join().ok().flatten()).flatten().collect::<Vec<_>>()
+    });
+    json!({"tracks":tracks})
+}
+
 fn recommendations(input: &Value) -> Value {
+    if input.get("discoveryGenre").is_some() { return genre_discovery(input); }
     let with_genres = input["mixArtists"].is_array();
     let names: Vec<String> = if let Some(genre) = input.as_str() {
         let Some((id, seeds)) = genre_seeds(genre) else { return json!({ "artists": [], "tracks": [] }); };

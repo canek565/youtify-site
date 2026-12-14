@@ -237,3 +237,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","performer-credits.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","source-metadata.cjs"),recordingsFile,path.join(renderer,"native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-catalog.cjs"),backendFile]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","genre-discovery.cjs"),bundle]);
