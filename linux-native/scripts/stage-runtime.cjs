@@ -245,3 +245,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-discord.cjs"),backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-settings.cjs"),backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","youtube-edition.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","mix-variety.cjs"),bundle]);
