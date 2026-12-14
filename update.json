@@ -1,849 +1,855 @@
 {
-  "version": "1.4.1",
+  "version": "1.4.2",
   "target": "windows-native",
   "url": "https://youtify-site.vercel.app/downloads/v0.1.5/Youtify-Update-from-0.1.4.exe",
   "patches": [
     {
+      "from": "1.4.1",
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.4.1.exe",
+      "sha256": "d2776ddcba4732affd8e8ebf6259d8baedc1ec1b79f44c0116192559cf8761cd",
+      "size": 2378409
+    },
+    {
       "from": "1.4.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.4.0.exe",
-      "sha256": "49e9954837fd3d5b2b630e1bf228c54ab02bd1229996c3a9479b41bfd2a9376b",
-      "size": 2385069
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.4.0.exe",
+      "sha256": "a44c1358e91195822a1c697a6e220c1bd6b7a038988d8ad76bc6e8fc403a4509",
+      "size": 2441629
     },
     {
       "from": "1.3.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.9.exe",
-      "sha256": "7439328c43c7892f691fa80c726238a86f4a5306efcb31444ecaf9cdf3db0e24",
-      "size": 3083560
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.9.exe",
+      "sha256": "e030276f1cda640e03c3e4305672cb9de934927f096f3f9272d28eed3b3b2e27",
+      "size": 3085650
     },
     {
       "from": "1.3.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.8.exe",
-      "sha256": "c4c9573c051d875f14108100f073b5adc4c7742bf7fcb2b3c5616a4df121309c",
-      "size": 3083527
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.8.exe",
+      "sha256": "1026b3209e65ee548f020aadefdcc7aa98b9284e8e7998310150bbc8ff909f9b",
+      "size": 3085617
     },
     {
       "from": "1.3.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.7.exe",
-      "sha256": "42ed2fb5d855b53031e2640d97fb594fcbfc530bd437f8380edce76418957a69",
-      "size": 3361780
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.7.exe",
+      "sha256": "aed03af35a9edb61144166e00858656da09be90d2cff5b3ee854520470c46846",
+      "size": 3363945
     },
     {
       "from": "1.3.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.6.exe",
-      "sha256": "f6198fdc6384a59ef4db25cfd1a64c121614541fdfec1366a9ecf39ef3f75b4b",
-      "size": 3441268
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.6.exe",
+      "sha256": "42f1d78098470c71bbdfc18091811fbc03ff90af650570e709ec92e978d03ac4",
+      "size": 3443378
     },
     {
       "from": "1.3.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.5.exe",
-      "sha256": "78e859076d745324448d419c3468652ed2292687d11eb0a76dcade2b7131a097",
-      "size": 3442215
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.5.exe",
+      "sha256": "89d12c6b90e0470e0ec62cb2ba76b0aea1453f0a1b1f25613301a5434f9a5a11",
+      "size": 3444283
     },
     {
       "from": "1.3.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.4.exe",
-      "sha256": "1ea8b8a3508df03ffd13c6bcb2358259a86dc392e4313ad0a3dd9122a0474264",
-      "size": 3442215
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.4.exe",
+      "sha256": "c7a4e9161d4f23128fe3e799a1b6043daca1f8171a9b83a8c1bf2de225a29297",
+      "size": 3444283
     },
     {
       "from": "1.3.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.3.exe",
-      "sha256": "8ce2c05ef16311e46a91bedc5a23424ea2229b1325f32d201c7217762b972631",
-      "size": 3444815
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.3.exe",
+      "sha256": "429107ca99d5b69f10173c47eb6deb7738381508ca2c45ba95fd63412a24cad1",
+      "size": 3446869
     },
     {
       "from": "1.3.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.2.exe",
-      "sha256": "934601204c4331449bf78c792f454573a660bae6f174b729f44fef8c2c2ce92a",
-      "size": 3444773
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.2.exe",
+      "sha256": "b9611ac429f0ec0c767773a4fb4f04e3294cbb8637f01f72b27b1fcb9a4c8bfa",
+      "size": 3446848
     },
     {
       "from": "1.3.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.1.exe",
-      "sha256": "bd9e87418535ce1740b9367427e838bdec76d63cc735c161607ed45587973943",
-      "size": 3445258
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.1.exe",
+      "sha256": "f1abe9079799d04781b88ec19bae8a1b3b1b4f7fc1061e640d663f412ca81a66",
+      "size": 3447366
     },
     {
       "from": "1.3.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.3.0.exe",
-      "sha256": "45509b0a82d9e21c99a63607f415d0c9e68a9dc2a4c33310d278ca660bf1e175",
-      "size": 3445266
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.3.0.exe",
+      "sha256": "4d13969278339f50966766e23a4957fe0b1065c8041598599e0ee406c5eec9e3",
+      "size": 3447346
     },
     {
       "from": "1.2.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.9.exe",
-      "sha256": "f382206aae26b6f1a246e2bda3d86dc530f86f06684956213b88b2708aa68aaa",
-      "size": 3445248
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.9.exe",
+      "sha256": "f0349f03f5d307f62277865536a65419e125dbf8b7572cce3d3d9de80c068f7f",
+      "size": 3447328
     },
     {
       "from": "1.2.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.8.exe",
-      "sha256": "89a6008c1891f05ccd8f20c007c22dd60a5d78f2c030430ce1793b5cad8cb3a6",
-      "size": 3445263
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.8.exe",
+      "sha256": "cf43c0861e2d427e4de2777b4840c8034e2311353f0e819182b5caa67f1a4f9b",
+      "size": 3447333
     },
     {
       "from": "1.2.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.7.exe",
-      "sha256": "b05998cb1b0387099f0fbb80272adbc7d8cda5d86a7ca0f027c7f62adf526d3f",
-      "size": 3445248
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.7.exe",
+      "sha256": "f54a740bfdb1b5a947dce498fd0d99905d0bea2d07c1e088dcbd0116b7cc5dc2",
+      "size": 3447328
     },
     {
       "from": "1.2.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.6.exe",
-      "sha256": "1e51b56446374faed7a80e65e4b317a3e9832de3fe23a17cfeb578f206ab67a8",
-      "size": 3445248
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.6.exe",
+      "sha256": "67318f6592af7ceb416fd03af6a77ab2e0989caff981ed63b83c11698a29ee69",
+      "size": 3447328
     },
     {
       "from": "1.2.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.5.exe",
-      "sha256": "82a63457ffd63643828aae9a738da75a847a65a892e0c3e7f4f221456129bbdf",
-      "size": 3445251
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.5.exe",
+      "sha256": "eb2ff19e34a7d65a0cce848f53ad770ba6c48c9d87189bafc8c10a93df4fee68",
+      "size": 3447331
     },
     {
       "from": "1.2.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.4.exe",
-      "sha256": "018d593d3b13b331517ed2f4eb132431bb9c4865da8092a4ca0dc300e9f00e7f",
-      "size": 3464575
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.4.exe",
+      "sha256": "3164b5122eb514a2dde83c37b17c4ed445829991ad47859a5b601b88f2df5264",
+      "size": 3466693
     },
     {
       "from": "1.2.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.3.exe",
-      "sha256": "54ead03ffabaffb586e961d2423a09f60f4e077f30cb80f3111829179098b2cd",
-      "size": 3464576
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.3.exe",
+      "sha256": "a669f251da291b13e73ec2862f1b4ced2a9c2e7e3e2e63426d24e2d1059ea045",
+      "size": 3466681
     },
     {
       "from": "1.2.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.2.exe",
-      "sha256": "1ab4607c5ad66802569121aa8635b8994c71f8ad434f4568ebef493be354115e",
-      "size": 3464571
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.2.exe",
+      "sha256": "a7e8f633fdf2b31a6b10527c613e7847b7f546474ec32a71ff0087aa5cfe94b7",
+      "size": 3466689
     },
     {
       "from": "1.2.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.1.exe",
-      "sha256": "a8a4629672670ff6efcab0956e4876418417011b65213175c655175eb84cc89c",
-      "size": 3464569
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.1.exe",
+      "sha256": "3c08c8eaf4a5edaedda898ad16a1502cfe5070a50d6b935a9435d913a5d4ae8d",
+      "size": 3466680
     },
     {
       "from": "1.2.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.2.0.exe",
-      "sha256": "72b94f10b7585965fea02e236c3ab26230ead8d4f81f60f1cb08ceede032b1cc",
-      "size": 3464560
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.2.0.exe",
+      "sha256": "017de0170ec3918ef9542597887193828881823f7b65be4d49658ccac16b3024",
+      "size": 3466689
     },
     {
       "from": "1.1.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.9.exe",
-      "sha256": "5cfc4fbe89a11baba3c97032b4aa2ec28c526d53f3c60400eabd20378eb4dfd8",
-      "size": 3467676
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.9.exe",
+      "sha256": "af6594c892f2053cee0185678b644eb829fd6d9871480dc771604c47c996bbe1",
+      "size": 3469762
     },
     {
       "from": "1.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.8.exe",
-      "sha256": "157a74547dd925dfe50f89f5e008e2fd58f3f77e34c33fe38efb95489cc109d9",
-      "size": 3467676
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.8.exe",
+      "sha256": "c1e7274ce6da7b8240569cf8796b5a78a958cc4338ffef49e73e33955e0dc17a",
+      "size": 3469762
     },
     {
       "from": "1.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.7.exe",
-      "sha256": "7a578454e6cdaf57598fdadecc33779406ea4243a09229894bca39cff2e02315",
-      "size": 3467628
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.7.exe",
+      "sha256": "6b9e5ca53d952c42545ed3db5e50cf8ac34e6f810940903c4428fc561296eb31",
+      "size": 3469756
     },
     {
       "from": "1.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.6.exe",
-      "sha256": "f6c18159bec75c9671538879124d2913f86b4113360a552a83a4505378e332f2",
-      "size": 3467628
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.6.exe",
+      "sha256": "2c9c34f825e291861c400f5d87275b0d7c171da4aab6d937e0a0c7a9dffaea01",
+      "size": 3469756
     },
     {
       "from": "1.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.5.exe",
-      "sha256": "ae3643154e2ded0323e00f4e0826d3669959f28fb1a518469459868ab13d379c",
-      "size": 3467676
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.5.exe",
+      "sha256": "2518d9470562aa06bba4db4a0f8bd91651b0998b9a2180ef6ef8b4fd832e21d0",
+      "size": 3469788
     },
     {
       "from": "1.1.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.4.exe",
-      "sha256": "78cf78635e8c70cbaf42fab3f6ee5a28ba368d312c73e4d4c8b1521855b04462",
-      "size": 3467676
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.4.exe",
+      "sha256": "62e8ed4a46b14fba3ef38e5a0ba23ef19c63a28b574622816439a4a99a4d5cb6",
+      "size": 3469788
     },
     {
       "from": "1.1.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.3.exe",
-      "sha256": "404e9d72fee25f84254b7b2ab078cd2524c99df49c5bde7526e846512fd874aa",
-      "size": 3467661
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.3.exe",
+      "sha256": "986c9cdfe74e36227b20cf47310dceb600f689a5abef902a3c512a5e5e7404af",
+      "size": 3469773
     },
     {
       "from": "1.1.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.2.exe",
-      "sha256": "d1ddb3fce14d553ce031006fd48ecec0fae8df778c0d3e4976bf16093f0c9059",
-      "size": 3467650
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.2.exe",
+      "sha256": "bc516e84ae9c671e9d7025bff764f08b46859d60656d3f817b8534c32bc4c32c",
+      "size": 3469762
     },
     {
       "from": "1.1.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.1.exe",
-      "sha256": "8b4b8fb8db1faea6a96c91a66b0f6ca0fbe58afdc507e1c265f339085b3942d6",
-      "size": 3467672
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.1.exe",
+      "sha256": "cc437f107eb4832ff2ac55b874cab9d4aced8a68bfb05753e5dc0a3803faae9c",
+      "size": 3469768
     },
     {
       "from": "1.1.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.1.0.exe",
-      "sha256": "b12a54ffbe47478b60ad35d146a270e1edfe110905c4026f114f9e6c2448302f",
-      "size": 3467638
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.1.0.exe",
+      "sha256": "954ca728503209080285e9d234628b24227aa8c8361d40eb399164bfdebfcdb0",
+      "size": 3469781
     },
     {
       "from": "1.0.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.9.exe",
-      "sha256": "f1adc060f28609190826951ee44a7896d8ce854dc53a27446e5c63d59df78104",
-      "size": 3467638
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.9.exe",
+      "sha256": "74b800529720070ef68917d88e802960c348f2b12f776b0d70698024c6150761",
+      "size": 3469750
     },
     {
       "from": "1.0.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.8.exe",
-      "sha256": "91e334803fc8a747462f46e8d5abe9dd9194dede8b31b7557693d3670027354c",
-      "size": 3467638
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.8.exe",
+      "sha256": "a6967807768a0ac6d36006e1a0589da0cbfac3b81b6646c35b4ff7fbe35b6eaa",
+      "size": 3469750
     },
     {
       "from": "1.0.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.7.exe",
-      "sha256": "0910f1ff9087b44087821edf838203d9e17db442a3f8789d6efc8d8aa7c4e644",
-      "size": 3467638
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.7.exe",
+      "sha256": "2566d2f56d2c98d2757897d48b40ea5bc4a8a77788324241df00f93a663def63",
+      "size": 3469750
     },
     {
       "from": "1.0.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.6.exe",
-      "sha256": "b0dd43644c435b57cb1fdcffb354f6b75bdc57a8b5fb9c54d94f0e8034320ef2",
-      "size": 3469465
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.6.exe",
+      "sha256": "fe8ae557f632837519692ce08749eab19ecff8b3736c1eb3fc1857241ea3900c",
+      "size": 3471959
     },
     {
       "from": "1.0.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.5.exe",
-      "sha256": "0bfa37a74737111569fb1ba1b94cfc60ed2cbc7643f04cb44655429063bc7261",
-      "size": 3470965
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.5.exe",
+      "sha256": "671a370830d4ffbc962ec27cdc4330f35df09cfe243a2c9bf5559e110a4b8931",
+      "size": 3473469
     },
     {
       "from": "1.0.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.4.exe",
-      "sha256": "64148110ddf66e1788d666956cc833bba6b188ccde915c54511c3f253a90a05e",
-      "size": 3472394
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.4.exe",
+      "sha256": "c9ada7e3e334d322245aeec1ef2abcf814be75eca8bef4d2ae21ad1b8fa70a8d",
+      "size": 3474462
     },
     {
       "from": "1.0.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.3.exe",
-      "sha256": "1b79e9305cbb05a8000db6a56ebbd79e9d6597498800be5c73a721851a5cb7a2",
-      "size": 3472394
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.3.exe",
+      "sha256": "2152963be7dcf1159ed906f08e22dd40c2f068d42c8138f8b7dc0750593955ea",
+      "size": 3474462
     },
     {
       "from": "1.0.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.2.exe",
-      "sha256": "e5c6908b505cfa5e14117414c9c5cee241e289d435754a7c004c0fc9a5a52dee",
-      "size": 3472394
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.2.exe",
+      "sha256": "14cc7e62de74a5d50dd7defb88370afd4d2544285757d8c900489368b9dd4942",
+      "size": 3474463
     },
     {
       "from": "1.0.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.1.exe",
-      "sha256": "7b10a60c0cbecf586ef7adc7085c44d27f99ee93cc25e7d94777d61110d0f1a4",
-      "size": 3472623
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.1.exe",
+      "sha256": "ae4d70b321d2c3dc564b75d9e7ede9a624fabdd1e077bb7843d0e9c19954189d",
+      "size": 3474703
     },
     {
       "from": "1.0.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-1.0.0.exe",
-      "sha256": "5b8b875257a9b89658cd1e16491171efef211e9bfcb6ddbe941bee340d2cde43",
-      "size": 3472649
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-1.0.0.exe",
+      "sha256": "cc016c80db8593781045351b9422685e7d8c35d50f0a1a22b19ad3e25a530f36",
+      "size": 3474716
     },
     {
       "from": "0.10.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.10.0.exe",
-      "sha256": "725272228d910998b05f3d35f287779320adcdd09b2924f2530ae7e3dc17d440",
-      "size": 3472626
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.10.0.exe",
+      "sha256": "b1153acb3662af998dd82e2152220e41cabbb1679c2088bb53900e19290f82cb",
+      "size": 3474678
     },
     {
       "from": "0.9.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.9.exe",
-      "sha256": "7ad62ed46683bbc445f2aaec9fb67833180de3cc936d042f559a105c096020f8",
-      "size": 3472637
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.9.exe",
+      "sha256": "8ef7e60825395d496a35dd7db13780f5bb710fd9cd1ac98ae4ad1532e6d57a93",
+      "size": 3474691
     },
     {
       "from": "0.9.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.8.exe",
-      "sha256": "194bc6a2e98289a3ebadc9d5a7875e2cd150dc9328d28aa1db6b3585a8b22386",
-      "size": 3472638
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.8.exe",
+      "sha256": "55c5f5d99729b643316dbb5b490e76245c763f695a0ff1e4f5bc5c92c8a447ee",
+      "size": 3474705
     },
     {
       "from": "0.9.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.7.exe",
-      "sha256": "dcf4a80b5761e79157d268ac99a50de4444f9f0c74398e6238e71f4ebd3a8718",
-      "size": 3472650
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.7.exe",
+      "sha256": "32c2727e57ba7b04c45d90c62aebd1ff51587d5899c7315ea6bfeb8e5e678829",
+      "size": 3474717
     },
     {
       "from": "0.9.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.6.exe",
-      "sha256": "956d7037c4dda4f72685934faccd1017754421dcae6f3fa213db65e24630da76",
-      "size": 3472650
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.6.exe",
+      "sha256": "19818a4de7f6b9bb54ea09f9fbc74c82feeaacd473572bf58dfa55fcee061300",
+      "size": 3474717
     },
     {
       "from": "0.9.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.5.exe",
-      "sha256": "db8f24173c36c77ff2431ea53c9918d83ba932e8660fccbb82db7f540fa86122",
-      "size": 3472652
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.5.exe",
+      "sha256": "62aac7312cc9de3af741bec309cd007aaeaef2b194597562e8733b580135e90a",
+      "size": 3474719
     },
     {
       "from": "0.9.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.4.exe",
-      "sha256": "432935faf11d6fa88e33c584a6d16d89a102046416c1ab6eeaf1ff01b7114a22",
-      "size": 3472652
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.4.exe",
+      "sha256": "4af4e0f5d06ba367773db4d92f093177b1357b75744b7b7d53f9a54b02312c47",
+      "size": 3474719
     },
     {
       "from": "0.9.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.3.exe",
-      "sha256": "ccf4a75ccc8a75fa5c9c214a084ba1a1c1366610925451933af2a670743c4702",
-      "size": 3472644
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.3.exe",
+      "sha256": "816a94c8818795761d952c0dda773ce6ecef0bbc4154c24e597e0f6e30f83409",
+      "size": 3474714
     },
     {
       "from": "0.9.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.2.exe",
-      "sha256": "26bb5c96a06cd696b782f368898b8502b1d8c96c29786ae18fb0014096d045a0",
-      "size": 3472624
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.2.exe",
+      "sha256": "14c6ffd06772269a32c140e01d0e5a9632fa0a53b9c2643cf4dc983ee1c61f19",
+      "size": 3474714
     },
     {
       "from": "0.9.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.1.exe",
-      "sha256": "113da4bb362e118ea9f0658a32e7fb535fa1fb2aa20d19412ee18b7d93d4ae4e",
-      "size": 3474025
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.1.exe",
+      "sha256": "d579d6986cf11da8ce315f15726eb9cce9f2a82dd9e0e14e74cd4c83d40ad0fa",
+      "size": 3476094
     },
     {
       "from": "0.9.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.9.0.exe",
-      "sha256": "b4d7769852ba6df7c4c0cd9d903398d87344e4b33a84d1b81965375a71144ea0",
-      "size": 3474310
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.9.0.exe",
+      "sha256": "d60dab7a716d7554e6dcfc937bda555344874134c95098ab5456969edbd58e11",
+      "size": 3476384
     },
     {
       "from": "0.8.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.9.exe",
-      "sha256": "ed07757a61f5d6f8626b1fa91de904a37b1d84502f43bf5dbd6f0d5e944d422b",
-      "size": 3474344
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.9.exe",
+      "sha256": "b79ebc2bb5666074c527224be0ca4a9db04fb1db823e0c4ae53ad4e5c1c83cd5",
+      "size": 3476418
     },
     {
       "from": "0.8.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.8.exe",
-      "sha256": "ee7da285699cf8a2c828c4c2737dadcec8d42e1b31cb423850b3b46169f8962f",
-      "size": 3474362
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.8.exe",
+      "sha256": "79b2c45adaa48b4a1798903f14cb63ebbb06de64a9107e634b96310bb84bdb2c",
+      "size": 3476400
     },
     {
       "from": "0.8.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.7.exe",
-      "sha256": "c6ff7710e5084a3b491db150938a2d8dd9f3dc5042315a694013d8b856526c45",
-      "size": 3474351
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.7.exe",
+      "sha256": "e43bab338daa553ab6a6058e191e780f4d0ecfcf20d36f9d7c51ebf0a571ae01",
+      "size": 3476445
     },
     {
       "from": "0.8.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.6.exe",
-      "sha256": "916ecf59837c0d9f499b61a38be119c23eda8df5eee41cd2585cd4434cb9d79a",
-      "size": 3474351
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.6.exe",
+      "sha256": "24c17a426634c8bd71c00d9660d54b13d38ea0035bf16d6ef4e163a008e94a4e",
+      "size": 3476418
     },
     {
       "from": "0.8.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.5.exe",
-      "sha256": "824e49e876e66832011e8538001192036ffd89f89dd126418c841e47c2a22dd8",
-      "size": 3474300
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.5.exe",
+      "sha256": "f35e65e77c0e9dcc3fb52c840a3eaaa3b8af53e1eb7886b43067d9ce3518f3b5",
+      "size": 3476394
     },
     {
       "from": "0.8.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.4.exe",
-      "sha256": "68496a138df8aec2e6227d1810bfbcd3c94c0e5518b43429192e55e2e2595f39",
-      "size": 3474300
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.4.exe",
+      "sha256": "fb1bbebda03675fa31eb572759d0f5188b6988b26443d9ec40dfe398d6e5f5ec",
+      "size": 3476394
     },
     {
       "from": "0.8.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.3.exe",
-      "sha256": "574e7ec6d69e6c508c368400d55e0c0e54f4c9392bd649a5839a6e528a4b8de7",
-      "size": 3474301
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.3.exe",
+      "sha256": "f0c1e529b416f37ed8840b2c155fdbcd8158e2b735a8efe6e23d0b8ee9a51cab",
+      "size": 3476375
     },
     {
       "from": "0.8.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.2.exe",
-      "sha256": "b9aea4adf52de44a6adb0fe3a440df8faf63ec0ec8c3acd1dd7c8e363e17082b",
-      "size": 3474320
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.2.exe",
+      "sha256": "7f1882b9023090346886f06eb21287fc2ae92d25f7975468cb83bd506f1315d9",
+      "size": 3476394
     },
     {
       "from": "0.8.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.1.exe",
-      "sha256": "75951d37b5df2ef666f117a8efde256ca2f6a2cf540ed6efe1c79e082b1896d1",
-      "size": 3474300
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.1.exe",
+      "sha256": "55b77b91295ef66bac72a29c251996d34c94f8c5050c23cd7a9679dca81a8ddb",
+      "size": 3476390
     },
     {
       "from": "0.8.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.8.0.exe",
-      "sha256": "4b1cc0ecb4572aefbb89db3926b788f6385aa100deb9e9935ccd4e16d4c6a50f",
-      "size": 3474310
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.8.0.exe",
+      "sha256": "188d4889a0d8abc8094cc092f614653cd9537938367306093151e8929fe5c5a3",
+      "size": 3476384
     },
     {
       "from": "0.7.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.9.exe",
-      "sha256": "88295ab0c5a9e6107faceb7e7008cc4b42bfc4c44c2d9ea9b7ab4e4f0d6709f2",
-      "size": 3475335
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.9.exe",
+      "sha256": "6fea07cf02019120a66c152b4fad513da0521fde3753b30a50d38a1221de632e",
+      "size": 3477407
     },
     {
       "from": "0.7.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.8.exe",
-      "sha256": "566984072972746406ea6c6dfb80de84d51ce60fbc4cc433b9318c970d2712af",
-      "size": 3485512
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.8.exe",
+      "sha256": "cc902a423c39c119617178f7077d73f9e0aae7b56e4320f7f5e16d6331e02dd1",
+      "size": 3487585
     },
     {
       "from": "0.7.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.7.exe",
-      "sha256": "2e1c9a04692791d4edf7781a3747b576936f921954d67460e6f12bdeb41165da",
-      "size": 3485518
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.7.exe",
+      "sha256": "dff4a73f1da4a262eaf8c3a7870e5a0e7a721549c99179cee1c647aac5afbd08",
+      "size": 3487580
     },
     {
       "from": "0.7.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.6.exe",
-      "sha256": "b95bf7264396004466665ff354b6c23244953a108974a1ef60929da03b61a0d8",
-      "size": 3485474
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.6.exe",
+      "sha256": "2d60739cd4831ce91f14f55abcfa3708425658db6db4371ef1f4c22e16daf941",
+      "size": 3487590
     },
     {
       "from": "0.7.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.5.exe",
-      "sha256": "96af212c30be5f0fd080d61d3926ad029ef371e859a069123e946e9ef1df7c41",
-      "size": 3485474
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.5.exe",
+      "sha256": "928cc8158ced278968ae258b9bdcd28caac634601f2d72180c6d423aa9cbf0d2",
+      "size": 3487590
     },
     {
       "from": "0.7.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.4.exe",
-      "sha256": "61127272eed4a7bb67a3c3dc7e956daa0f1a22bd3a7b3b96009e0d67f3bdf532",
-      "size": 3485474
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.4.exe",
+      "sha256": "4cc338a24cb003210019ba8aa5e352175d662c20a227f49fd3778b31d498f389",
+      "size": 3487590
     },
     {
       "from": "0.7.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.3.exe",
-      "sha256": "956d149bfcef80af570015efb855781fe86e1ce968d557af2faf545976bd9e06",
-      "size": 3485958
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.3.exe",
+      "sha256": "25f8ac02db3a66276b7e94d02a1a7560b0edc3666a419a3d64b96f428a433e6a",
+      "size": 3488030
     },
     {
       "from": "0.7.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.2.exe",
-      "sha256": "5e7621a4c17c935790966f812beaf6361932c95b48a49b6e52638cf8a1925cc8",
-      "size": 3485920
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.2.exe",
+      "sha256": "b1a03c0ecbf309b90612d8ad704cedb09bf83ca74393e945b1889a637c46d800",
+      "size": 3487992
     },
     {
       "from": "0.7.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.1.exe",
-      "sha256": "2d39d29803932d060a6fe18e0bb700361c72106764bb894c4265744cdc15f990",
-      "size": 3485958
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.1.exe",
+      "sha256": "c96e047109c030109c41b3a9a243a1fc1ea574eff90e0bc4535f9d7ef474efb8",
+      "size": 3487992
     },
     {
       "from": "0.7.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.7.0.exe",
-      "sha256": "e994582f14c85a2ab1dc248bb0fe50117cb2e5f9fe36b4704e451db36ef26055",
-      "size": 3485918
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.7.0.exe",
+      "sha256": "9aaefe25424ea0825e9a8bd5ac7b7fbea1ae512afc4b7e86e784b27e51d41880",
+      "size": 3487991
     },
     {
       "from": "0.6.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.9.exe",
-      "sha256": "4d54acce78ebff0ba306f5a4c7cb4e09f0049786c0eb5ad4b6cba328920b9351",
-      "size": 3485945
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.9.exe",
+      "sha256": "9eea93d9072621a8f10495d793fd6110ffc26cb4c070654eef6ca38f79c0c0e9",
+      "size": 3487991
     },
     {
       "from": "0.6.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.8.exe",
-      "sha256": "0d024445d7fc218b5759dd1cde69441cb7d5d923763da19ccd4a0c1d319434e1",
-      "size": 3485945
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.8.exe",
+      "sha256": "015b820dbaa1c323b3ad2cedad3650a1a6eb9e1875205c3cbe3169f2a6fd3eb1",
+      "size": 3487991
     },
     {
       "from": "0.6.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.7.exe",
-      "sha256": "4ddb1e9eb0ec1acbf7034f6c6dd463c84b729fdad991a0d1127df4824bc47945",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.7.exe",
+      "sha256": "7986332983b1fe6cb8d837746ae06df783c28bc22f00620247752673e0849fb1",
+      "size": 3487982
     },
     {
       "from": "0.6.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.6.exe",
-      "sha256": "3f4102f7d5cc707db2c2eaa2c9cda4c9cf1c78d2d8c575f71c6f5d6a247c057b",
-      "size": 3485945
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.6.exe",
+      "sha256": "dc4b9e0b9bfa0d24bf4048e93d087ac300d2e269581b84896420e85240d36696",
+      "size": 3487983
     },
     {
       "from": "0.6.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.5.exe",
-      "sha256": "a4adf3bfad5031ab270be9d43caf60f0a23a8cd5825cd92bc41b45fa94679515",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.5.exe",
+      "sha256": "f101520bd0366c71dc0030cac16628b923749600631360a897785c156603fc3d",
+      "size": 3487982
     },
     {
       "from": "0.6.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.4.exe",
-      "sha256": "b0e73e503f698145b7b335b80e16fe4bf5357901b77fdb85e7508e30f3de6543",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.4.exe",
+      "sha256": "65734047e3db53b37a2d68a562ba113f728603216588d52294167a04c84df4fb",
+      "size": 3487982
     },
     {
       "from": "0.6.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.3.exe",
-      "sha256": "2474cecaa6ec2083100425892bd5c015838039e917c2b741406e5bb00d1fbb8e",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.3.exe",
+      "sha256": "f5c1b040d78e24e55ca2571f030638181740545370b709eaaf98b01571bf03ce",
+      "size": 3487982
     },
     {
       "from": "0.6.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.2.exe",
-      "sha256": "1a332c154f582ba094be7b483731401fc9db598b1e0cd5bd4860af83db40f51c",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.2.exe",
+      "sha256": "0b76430bb5bbe673f6d811e52ab5bbb33b8f7d5b09192f6dd3c9309626057b72",
+      "size": 3487982
     },
     {
       "from": "0.6.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.1.exe",
-      "sha256": "7cc4a52f3f1295ecd66c8a7306c83f8ff0359b12daf3b029634fdb0d6566bdd0",
-      "size": 3485910
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.1.exe",
+      "sha256": "ac0007fe4b729e131da1cdb794a37e5e805834a73f5c4b050e1a0a5c9404868d",
+      "size": 3487982
     },
     {
       "from": "0.6.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.6.0.exe",
-      "sha256": "6805c301541df7c909ee713143f18ebd183cf44d713f3d0201618d238961c94b",
-      "size": 3485924
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.6.0.exe",
+      "sha256": "7adac69b2c222339583674651d4a9f6833e103e4dd15a7f3c73d37effd217a6d",
+      "size": 3487996
     },
     {
       "from": "0.5.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.9.exe",
-      "sha256": "d39bd91ed9ddcfc0766fa3d5a55ac64236b4162483c8d6225d988278553f2f2b",
-      "size": 3486262
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.9.exe",
+      "sha256": "6ca49a7434dde22ef5271b1793f9203c71eedeb9776b6720a7557c2e17eaa83c",
+      "size": 3488333
     },
     {
       "from": "0.5.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.8.exe",
-      "sha256": "7866fdf0070ee7a4255e38b68ee5e96f7e30f0ecf4dcf436a6e20221e6fab73b",
-      "size": 3486261
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.8.exe",
+      "sha256": "2c903bac767ffe7f250ef92b34712b7178654db0ce51d85e72de0424fb964c05",
+      "size": 3488333
     },
     {
       "from": "0.5.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.7.exe",
-      "sha256": "b59fa97c19098e4b948f09a3b37a983e5d9fd89d895b7bd8a773b537ea70bfc1",
-      "size": 3486242
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.7.exe",
+      "sha256": "44b6fcad6cf15f5bf3c987cf1b4b61fa73a453b890493048d0f6401404e02acc",
+      "size": 3488322
     },
     {
       "from": "0.5.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.6.exe",
-      "sha256": "b6c34474dd26c73a419b30de2230a1a86f21090e71c82c4d567e570a849ec357",
-      "size": 3486233
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.6.exe",
+      "sha256": "fc648be5deee9b0816a9d28596d571631543637ad34cc0d8320db9b72a6c2b32",
+      "size": 3488303
     },
     {
       "from": "0.5.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.5.exe",
-      "sha256": "4d095f84a64941022622312b948d74e0ea2544de45359ee7911c7b2a8d1034b2",
-      "size": 3486268
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.5.exe",
+      "sha256": "eecf08169caee597268f51c17341084d1444d410ba19e67da96ab75aa30f22d9",
+      "size": 3488288
     },
     {
       "from": "0.5.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.4.exe",
-      "sha256": "9eb953a54b82d839dd701bd601ee64ccb10268ed110c6855909bce0db3eb9fdf",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.4.exe",
+      "sha256": "7453bc42e24e1996d830b1019b851199238f3c8686ad8cb2d8a58e2644e71927",
+      "size": 3488336
     },
     {
       "from": "0.5.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.3.exe",
-      "sha256": "87fd3d78afd49c805e22138dc02a45a4c5d8403605fa50863c3442016ceff5e1",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.3.exe",
+      "sha256": "e56539ecdfceebe54ec05990f1a2174b71f996a4b4e8979cd1fd94fafb8d76ec",
+      "size": 3488300
     },
     {
       "from": "0.5.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.2.exe",
-      "sha256": "0682d89f423aa2f225876214174cb7167875016da1fa60249b6ba96227eda051",
-      "size": 3486265
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.2.exe",
+      "sha256": "e6d96222961c221de46039c68aff16069bd4226867a3d37d889ad44261104b9c",
+      "size": 3488336
     },
     {
       "from": "0.5.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.1.exe",
-      "sha256": "27b71c8707bce6be1f6be3be699d0eabdb663e61d75d9a7f698657e6d60ff93e",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.1.exe",
+      "sha256": "cff1bf9b695dfe437c59c0a12438ec33cfa332c94839201cf216e63d61a1e1e3",
+      "size": 3488336
     },
     {
       "from": "0.5.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.5.0.exe",
-      "sha256": "bde61f92b7c50d9155f57bc36addbacc61a9e992432660237ec509b8a824ab0b",
-      "size": 3486254
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.5.0.exe",
+      "sha256": "831f7ff113491d0f19d27944b5c59e79829c58ec85979742db57bfb9f7f23054",
+      "size": 3488328
     },
     {
       "from": "0.4.10",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.10.exe",
-      "sha256": "231552d37363592f73bf31d941f586612972870e22a4e507f417f9c0861adb0e",
-      "size": 3486240
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.10.exe",
+      "sha256": "e6efee9a29541774ae99245b3e265aa193d216da62dea702233858d39ec8d4b0",
+      "size": 3488347
     },
     {
       "from": "0.4.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.9.exe",
-      "sha256": "577affc73db601c2d7e9bd8cd862b53e92e42cbaff7bfb79fccf4a8abd676380",
-      "size": 3486250
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.9.exe",
+      "sha256": "92202bb5bb2d8ac86d97d7d12aa718d9d951275a18793ba7c9bb9fb6d7a4125b",
+      "size": 3488312
     },
     {
       "from": "0.4.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.8.exe",
-      "sha256": "1adcc64f0a2608669e0cb1a24a87dc2970e3a233aa77a672ea63234e5d14ef7d",
-      "size": 3486235
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.8.exe",
+      "sha256": "410725f5b1e5c51572ed21e300915b6b1b0730ee185ee77a72704892396082fc",
+      "size": 3488306
     },
     {
       "from": "0.4.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.7.exe",
-      "sha256": "bcb173676c5accfe0b8176b97e5582235c8a3d56a985f3f329aa971b6a05518f",
-      "size": 3486268
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.7.exe",
+      "sha256": "bdb49f4125cbd3fe841e11c7dbf99044a0bc1721ecb67171aac09909ff9f96dd",
+      "size": 3488339
     },
     {
       "from": "0.4.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.6.exe",
-      "sha256": "11b5b03c0854e55373f6b80915d67bb34e71bfa66a70c07473c51c5e4b0ede3a",
-      "size": 3486268
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.6.exe",
+      "sha256": "486f75a935cd71ba821144be194b1983e2b1662035d84a0020c920e46413d3e8",
+      "size": 3488339
     },
     {
       "from": "0.4.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.5.exe",
-      "sha256": "75155aa9fb0f90a0f9b458b4bbc4e44d60202538a4f2eb8b000ee7f067b46fe3",
-      "size": 3486244
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.5.exe",
+      "sha256": "b56a60ea157f356d690ce2101016c5435cdc25dfab303d625407fa59f93b0a53",
+      "size": 3488312
     },
     {
       "from": "0.4.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.4.exe",
-      "sha256": "263d689705b6ca028bbae025fddf357e65a25a85905cce7d62d78e1ee40e267e",
-      "size": 3486268
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.4.exe",
+      "sha256": "7d6c9280c6baeb55808dbd3763f9adc0eac04ace368d0dc82960b6b7969ca72c",
+      "size": 3488307
     },
     {
       "from": "0.4.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.3.exe",
-      "sha256": "9dd9d36edd31fc25c9046d074d35d4fd8da351977f4338c09a731a80faeb0a7d",
-      "size": 3486231
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.3.exe",
+      "sha256": "bed9c58dbacb241597618987d53418c2fcfaacc7e16c95e8ebe59788efc085f5",
+      "size": 3488312
     },
     {
       "from": "0.4.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.2.exe",
-      "sha256": "ca1400d83ab486bcefec902912234be2bddbb34aac3acba2457467af1c488a32",
-      "size": 3486231
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.2.exe",
+      "sha256": "f027b8211068bcfb4f034db7dcf5ba7d7537f7bc8799492d09cfc9e0c4d49f15",
+      "size": 3488355
     },
     {
       "from": "0.4.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.1.exe",
-      "sha256": "dfd683169c1f833a7f527b9198ccd11a06683c246ffb11220df644cacc482a05",
-      "size": 3486243
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.1.exe",
+      "sha256": "3a418174f4aadfb0d3ff5e3fd4ba635f0127ca25c81209eb39bfb6232dfd0549",
+      "size": 3488331
     },
     {
       "from": "0.4.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.4.0.exe",
-      "sha256": "953f19fa71101804718e701a836dd8eadd11164f2cd836962eea4e161a3a132c",
-      "size": 3486253
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.4.0.exe",
+      "sha256": "c1748d4a167f439527162b3e80032a3f41ff3d8b52f3c99af5b900f18d075757",
+      "size": 3488328
     },
     {
       "from": "0.3.20",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.20.exe",
-      "sha256": "5509fae73cb9bd7a655bb0b6794ef5de8a5a411b9dbe934c8197d77e5e9971ca",
-      "size": 3486264
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.20.exe",
+      "sha256": "12ea0bf2e3d785fb1583f6278a9dd6956b92c345ff7c66d8dcd99c26d4504f1c",
+      "size": 3488311
     },
     {
       "from": "0.3.19",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.19.exe",
-      "sha256": "3d486896a21904f221f93da10f7909c84ab9375ef31b39d0f311760727bdf4ad",
-      "size": 3486214
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.19.exe",
+      "sha256": "047cb7f8a4cc58201d22fbecde4fa39d6f1cf5ea58bedbe444b6a835ce6f4dd0",
+      "size": 3488285
     },
     {
       "from": "0.3.18",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.18.exe",
-      "sha256": "31c95484ac942baf55c1e37cc7a200ed20fa1cb7ad0836d2f70f5d22be6b4698",
-      "size": 3486249
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.18.exe",
+      "sha256": "4b4e4acf33e1d17eecac1e5d4a35652dd004215d24f42119db53bf0dd12f4c46",
+      "size": 3488331
     },
     {
       "from": "0.3.17",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.17.exe",
-      "sha256": "62b370c942a748e7462fd19e1a65345f83cf0b1fe749b070707d296248d9cb41",
-      "size": 3486260
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.17.exe",
+      "sha256": "b31c15c67266d6b8ed94b72e254153c130ab0fbfa070d82c5564a52f2b4b2a7e",
+      "size": 3488331
     },
     {
       "from": "0.3.16",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.16.exe",
-      "sha256": "414a78ee47f8b2487cf7232544072bed52bc3dc53438db207fb3e1271881037b",
-      "size": 3486260
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.16.exe",
+      "sha256": "99ba95b1c4c14f92e0c49d3e6f5a7f8c339e2a1d36794687a38ab75c41f2f8d8",
+      "size": 3488331
     },
     {
       "from": "0.3.15",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.15.exe",
-      "sha256": "896ed98273acb1bb151c7aa4efdebf074f61a8ae97784de11cf4666f225eecd3",
-      "size": 3486257
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.15.exe",
+      "sha256": "7f55ec633e91f215d8a67a068733036f870774d784ca9ba6282342afc0881334",
+      "size": 3488317
     },
     {
       "from": "0.3.14",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.14.exe",
-      "sha256": "8bfcc37ad42daa7b385600c5a3c256d8545b926f550889e53d1dabf26f2bbf9f",
-      "size": 3486238
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.14.exe",
+      "sha256": "3f65d60209167f2f7df042af811f674dc07c59b473eea4d08daa24e4009ef962",
+      "size": 3488315
     },
     {
       "from": "0.3.13",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.13.exe",
-      "sha256": "c86add4df3bb25c727725e9901a82993bed39c9abd43afbe903390e3f8886c7a",
-      "size": 3486267
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.13.exe",
+      "sha256": "7d73091c61d78fed55ae1f97b5d9eda00f08743300fafccb83108a1921b2319a",
+      "size": 3488338
     },
     {
       "from": "0.3.12",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.12.exe",
-      "sha256": "220745316e81c00b87b872f9c5fac75269e4f5a22b642a09bbdf6496e3f9341e",
-      "size": 3486214
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.12.exe",
+      "sha256": "24f5c5a1beab3faed4bbf85c8d1eb8e2f602ad0b7afa26c4c8f90f0e9374f719",
+      "size": 3488308
     },
     {
       "from": "0.3.11",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.11.exe",
-      "sha256": "0fc84c51fff6c5eed23bb2e30e00968d4a73d8d221bd53696e495f7da223bc0a",
-      "size": 3486255
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.11.exe",
+      "sha256": "733adb357fd5cec6ff9ceb2372b9e6fa93b06b9c51683cb1c866c6c52a400348",
+      "size": 3488313
     },
     {
       "from": "0.3.10",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.10.exe",
-      "sha256": "f4884fb511418cc953bbf735bf4049e75ce5c631387c48ff5b838744325f9ace",
-      "size": 3486234
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.10.exe",
+      "sha256": "4ecc7e1c2244c63c05cd03ac01c6f506207e260cc8c280667b4dcb20518f9f09",
+      "size": 3488305
     },
     {
       "from": "0.3.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.9.exe",
-      "sha256": "370fe0f4c15001ec123b8e1a2b29af04699ec4c2ea0982a235e3954ccbe0fbfa",
-      "size": 3486262
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.9.exe",
+      "sha256": "ff382ef2534e476750c10b75dab05ba91380426d8b1ad2095313966cc1e283ee",
+      "size": 3488333
     },
     {
       "from": "0.3.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.8.exe",
-      "sha256": "8c3fcb73278685e566d47d1a3580c5f8992ba11007bf57961b13c3e6aea31040",
-      "size": 3486262
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.8.exe",
+      "sha256": "c5ce60fb5bdcd6cb014d9bda7d823ef2d708cfba3b447f18f7f086328e779f3b",
+      "size": 3488333
     },
     {
       "from": "0.3.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.7.exe",
-      "sha256": "1edb7e5d38fe6a0ebfcbd986a3b4b242944ea07c11249a5ba2a4369b5a813707",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.7.exe",
+      "sha256": "a06b02b794b7e0071e2e615e1beacdc5c57d8a43578cbdf7aa7650ebdce00e76",
+      "size": 3488300
     },
     {
       "from": "0.3.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.6.exe",
-      "sha256": "d3c104a837aa79f8e30ddc6c88743ecc03e30814330dbe246f08dcd7db0f24b9",
-      "size": 3486233
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.6.exe",
+      "sha256": "02b05ca30b8fe9b0369eab21adb5c7f5ee2fda71b4fdf8828d494bd28b60340d",
+      "size": 3488304
     },
     {
       "from": "0.3.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.5.exe",
-      "sha256": "05cfd45a9764f19af864750920df1c0f261d42fe83f76c43057235c60feb014c",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.5.exe",
+      "sha256": "b11330c06114d5db214b7a8a4e10bf0baa4609c691057a6adce32c315e6656ac",
+      "size": 3488300
     },
     {
       "from": "0.3.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.4.exe",
-      "sha256": "bd762999504e09d30fed6f192c63a905cd1b5d8c4e6b71b160352781fbab0dd8",
-      "size": 3486229
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.4.exe",
+      "sha256": "a2b4158c0d7788e01f91a930df5905431d7228e5ca20dc9a45ad3a53a116e252",
+      "size": 3488300
     },
     {
       "from": "0.3.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.3.exe",
-      "sha256": "88bec8ef032e4fa35c00d2daf6a72c99e2143359015991cd9bdab7b2e7bd65b8",
-      "size": 3488531
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.3.exe",
+      "sha256": "94974de0cbaa6778e1e870e66847a11b248d3041bde74391a824792250eb402c",
+      "size": 3490562
     },
     {
       "from": "0.3.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.2.exe",
-      "sha256": "14789538140d2cd2224f20cada56b4498b0135dadd3f635b2e31b65c326fa7b1",
-      "size": 3488505
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.2.exe",
+      "sha256": "553b44dd44460408f0bbff4c40a776e242ddc0bfe4c2e98ea0b13d288281b951",
+      "size": 3490572
     },
     {
       "from": "0.3.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.1.exe",
-      "sha256": "76c156cd7af6d8a79cdfbf8e02483587b2ee2720c8e277bd3718a99630345f91",
-      "size": 3488505
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.1.exe",
+      "sha256": "bf8f9b245dbb6b051dab2eb7af916cbf593834e2042319a01303c288c1af857e",
+      "size": 3490572
     },
     {
       "from": "0.3.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.3.0.exe",
-      "sha256": "3c8b68ece9748538f8a8246913fea67f7f67eb3b9c85df738e13df9b8e8065be",
-      "size": 3488516
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.3.0.exe",
+      "sha256": "ae454f1a53a1d012b5ac2ce62c3f38a9dd73b252f1044f9152217e94a79b8184",
+      "size": 3490583
     },
     {
       "from": "0.2.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.9.exe",
-      "sha256": "1b1fd7efd219b3e3d32ecdcb72fa66531f56d2609deb6fbdfa5217a9dfdf29ed",
-      "size": 3488512
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.9.exe",
+      "sha256": "7cbc428b8597e54d6f11146e03d1dd4d361fd24b09f6a5c75a66eaab25020354",
+      "size": 3490579
     },
     {
       "from": "0.2.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.8.exe",
-      "sha256": "5c8d36ecc5b54f9346f50c0a205da16400e7b79f4065a453d5ad74cfe94f20b2",
-      "size": 3488512
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.8.exe",
+      "sha256": "a1102f55574920a4fb5a4128e0c922e9f37accb994391606e55fcfe1bf6eb4a1",
+      "size": 3490579
     },
     {
       "from": "0.2.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.7.exe",
-      "sha256": "1c2d27eb65f9488808435b25171ddf8c8d0c441f3c4490371cba4ac0f4518d5d",
-      "size": 3488497
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.7.exe",
+      "sha256": "c46803c56daab98654c9185ce888bea8824af465936d471e791b1c355e26d8d1",
+      "size": 3490564
     },
     {
       "from": "0.2.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.6.exe",
-      "sha256": "d9c00289d9a2edb74992a610a9e4ac07493fe6e39d8dfc0c7d47003594faf106",
-      "size": 3488495
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.6.exe",
+      "sha256": "720ace2a8b4f5bfe98dea2d687704e9258f28ba349de7418363e496b39c1af46",
+      "size": 3490562
     },
     {
       "from": "0.2.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.5.exe",
-      "sha256": "9bd370bdf8fc8429ddb481138eecf757fb09ce714411d2249491528916a27ca4",
-      "size": 3488497
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.5.exe",
+      "sha256": "3177dfabaa787bbee1f389016fdac14b47506999e5c1c8528a6b3303dca53227",
+      "size": 3490564
     },
     {
       "from": "0.2.4",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.4.exe",
-      "sha256": "9ac8aedd4669512775140229f6c0df298136e66dbd21b958f9390fbaeade8294",
-      "size": 3488497
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.4.exe",
+      "sha256": "8ae6574617e5ecafb9a5e952019a8a11d057eb8dc2c4450879a1fa53f21637fd",
+      "size": 3490564
     },
     {
       "from": "0.2.3",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.3.exe",
-      "sha256": "0ec74e56a5427b146aea0161efa21800e645e1555d53a958f8b3e0890610e399",
-      "size": 3488497
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.3.exe",
+      "sha256": "50dd3d5acfb5ca231364bdaa51c5e19bd697155da564a672ce22b3c1ac36cb84",
+      "size": 3490564
     },
     {
       "from": "0.2.2",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.2.exe",
-      "sha256": "53186e4c20bbfa5a3f81b8ea3b4ad868336abd9fd2b653ad505f07ba231f3a80",
-      "size": 3488495
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.2.exe",
+      "sha256": "4a9a75ebda596bea29e7dfad010ba78e2200e8b3ad1f865605f14f73e3b58007",
+      "size": 3490562
     },
     {
       "from": "0.2.1",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.1.exe",
-      "sha256": "3283ba0b0c5ade24920e83c4cf93b8f8631626ea0eb8bfa9f83425d4c223032a",
-      "size": 3488497
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.1.exe",
+      "sha256": "0eea21cdd487b33ef39d084866aacbd7a3411900a81832932987531fa7da2994",
+      "size": 3490564
     },
     {
       "from": "0.2.0",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.2.0.exe",
-      "sha256": "63ec8bbd9ff7bf0007d4469af4c9e032d12ced48d28aefee14e65f71915201be",
-      "size": 3488515
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.2.0.exe",
+      "sha256": "e8ef8ae60f1b4b131ca6a531d4e567fc488e269459b2068877490ea62baebe06",
+      "size": 3490582
     },
     {
       "from": "0.1.9",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.1.9.exe",
-      "sha256": "8336d2adf75743bd59161572773b6afc87fd966379208fbfd02298a8ab310f70",
-      "size": 3488512
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.1.9.exe",
+      "sha256": "da93fb056314027a8cdd8ef9ffec00afc1a1e6e23462a8aed8f304e62abf1f15",
+      "size": 3490579
     },
     {
       "from": "0.1.8",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.1.8.exe",
-      "sha256": "9b36a006e1912c8ae9a7eb8b319ba672dbe2aa02ba3cedccf5accb22d9ca2b24",
-      "size": 3488512
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.1.8.exe",
+      "sha256": "736f4b018117faccaea6209059576c50ee606618c2fb2540ccfa0e408e57fff7",
+      "size": 3490579
     },
     {
       "from": "0.1.7",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.1.7.exe",
-      "sha256": "15b7ba0b9d1a61a2e40cc004caa1ac4e83e0c662c88f62f33ba2057e7f34e83b",
-      "size": 3488503
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.1.7.exe",
+      "sha256": "5fa45075ecabc6e23d253f6b6963b61c6b1dd499d3820342186dbe6785a82165",
+      "size": 3490564
     },
     {
       "from": "0.1.6",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.1.6.exe",
-      "sha256": "bf599caa0c94692ab90f738270f259252e5971f68133af9982386f76e5a509ca",
-      "size": 3488499
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.1.6.exe",
+      "sha256": "0b613f958ff7d8d9032bf7f0898f2ab7765f601764f8ec519f9ce39674a550e6",
+      "size": 3490562
     },
     {
       "from": "0.1.5",
-      "url": "https://youtify-site.vercel.app/downloads/v1.4.1/Youtify-Update-from-0.1.5.exe",
-      "sha256": "9d86af321f6097b0e69d143dadde3339cae82ca65ae8834507d12a74fc663407",
-      "size": 3488521
+      "url": "https://youtify-site.vercel.app/downloads/v1.4.2/Youtify-Update-from-0.1.5.exe",
+      "sha256": "11596794022d57d06e7ee89cb260171c8dc87ae9c23714a9ee2f262b79078c46",
+      "size": 3490564
     }
   ],
   "linux": {
-    "version": "1.4.1",
-    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-1.4.1.tar.gz",
-    "sha256": "8f721ba8ae0f579b4b5fe43ab815b0cbc6672f9d762becc231cecc64c33e7797",
-    "size": 6810597,
-    "notes": "На Rust перенесены распознавание версий Explicit, Clean и Radio Edit, сортировка записей и сверка исполнителей одного релиза."
+    "version": "1.4.2",
+    "url": "https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-1.4.2.tar.gz",
+    "sha256": "c7a6467ffef0b7a82523974eb442655a5037f7a97443eab25517dc6b557535c7",
+    "size": 6814082,
+    "notes": "На Rust перенесены обработка истории прослушиваний, подсчёт повторов и поиск по медиатеке, избранному и плейлистам."
   },
-  "notes": "На Rust перенесены распознавание версий Explicit, Clean и Radio Edit, сортировка записей и сверка исполнителей одного релиза."
+  "notes": "На Rust перенесены обработка истории прослушиваний, подсчёт повторов и поиск по медиатеке, избранному и плейлистам."
 }
