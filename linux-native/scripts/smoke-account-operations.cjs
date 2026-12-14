@@ -42,3 +42,35 @@ assert.equal(added.account.avatar, null);
 assert.deepEqual(added.account.liked, []);
 assert.ok(added.account.importedAt > 0);
 console.log("Legacy UTF-16 password verification, account lists and synchronized profile merge passed.");
+
+const person = {nick:"Ёжик",salt:"соль",hash:(legacyHash>>>0).toString(16),liked:["track"],createdAt:7};
+const input = {nick:" ёЖиК ",password:"пароль🎵",users:[person],accounts:[]};
+const registered = run("register",input);
+assert.equal(registered.index,0);
+assert.equal(registered.account.nick,person.nick);
+assert.ok(registered.account.importedAt>0);
+assert.equal(run("login",{...input,users:undefined}).needsSite,true);
+assert.ok(run("login",input).account.lastLogin>0);
+const accounts=[registered.account,{nick:"Other"}];
+assert.ok(run("register",{...input,accounts}).error);
+assert.ok(run("login",{...input,accounts,password:"wrong"}).error);
+assert.ok(run("register",{...input,nick:"bad name"}).error);
+assert.ok(run("rename",{accounts,nick:"Ёжик",newNick:"other"}).error);
+const renamed=run("rename",{accounts,users:[person],nick:"Ёжик",newNick:" Новый "});
+assert.equal(renamed.account.nick,"Новый");
+assert.equal(renamed.siteIndex,0);
+assert.deepEqual(renamed.account.liked,person.liked);
+assert.equal(run("avatar",{accounts,nick:"Ёжик",avatar:"art"}).account.avatar,"art");
+assert.equal(run("avatar",{accounts,nick:"Nobody"}),null);
+assert.deepEqual(run("export",{accounts:[registered.account]}),{version:1,users:[{...person,avatar:null,theme:null}]});
+for(const local of [accounts,[]]){
+ const sync=run("sync-profile",{accounts:local,users:[person],data:{nick:"Ёжик",avatar:"changed"}});
+ assert.equal(sync.users[0].hash,person.hash);
+ assert.equal(sync.users[0].createdAt,7);
+ assert.equal(sync.users[0].avatar,"changed");
+ assert.deepEqual(sync.users[0].liked,person.liked);
+ assert.ok(run("login",{...input,users:undefined,accounts:sync.accounts}).account.lastLogin>0);
+}
+assert.ok(run("sync-profile",{accounts,data:{nick:"Ёжик",salt:"partial"}}).error);
+assert.ok(run("sync-profile",{accounts,data:{oldNick:"Ёжик",nick:"Other"}}).error);
+console.log("Profile registration, login, rename, avatar, export, partial sync and collisions passed");
