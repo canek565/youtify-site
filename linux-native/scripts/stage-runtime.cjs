@@ -230,3 +230,5 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","instant-presence.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","guest-version.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","rust-guests.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","recording-pair.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","row-sources.cjs"),bundle]);
