@@ -49,4 +49,22 @@ assert.equal(map(5,"{"),null);
 assert.equal(map(5,JSON.stringify(Array.from({length:1000},(_,i)=>song(i)))).length,1000);
 console.log("Nested catalog tests passed");
 
+}{
+ const row={musicResponsiveListItemRenderer:{...song,flexColumns:[col({text:"Хит (feat. Guest) [Official Audio]"}),song.flexColumns[1]]}};
+ const json=JSON.stringify({nested:[row],extra:"} '\\"});
+ const html="script data: '"+json.replaceAll('"',"\\x22")+"' ; end";
+ assert.equal(map(7,html)[0].title,"Хит (feat. Guest)");
+ assert.deepEqual(map(7,html),map(8,json));
+ assert.equal(map(7,"unrelated"),null);
+ assert.equal(map(7,"data: '{musicResponsiveListItemRenderer"),null);
+ for(const tail of ["Live","4K","HD","Lyrics","Visualizer","Music Video","Audio","Official HD"]){
+   const original="Song (feat. X) ["+tail+"]";
+   const [result]=map(9,{videoRenderer:{...video,title:{simpleText:original}}});
+   assert.equal(result.title,"Song (feat. X)");
+   assert.equal(result.originalTitle,original);
+ }
+ const good={mimeType:"audio/mp4",url:"https://example.org/a",bitrate:128000};
+ const other={...good,mimeType:"audio/webm"};
+ assert.deepEqual(map(10,{streamingData:{formats:[null,good,{...good,url:"http://example.org/a"}],adaptiveFormats:[{...good,mimeType:"video/mp4"},other]}}),[good,other]);
+ console.log("Search and audio pipeline passed");
 }

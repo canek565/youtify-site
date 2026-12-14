@@ -3,7 +3,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 let engine;
 function catalog(kind,items,options={}){
-  const scan=kind===5 || kind===6;
+  const scan=kind>=5 && kind<=10;
   if(!scan && (!Array.isArray(items) || !items.length))return [];
   if(engine===null)return null;
   try {

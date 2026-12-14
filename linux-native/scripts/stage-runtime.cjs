@@ -239,3 +239,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-catalog.cjs"),backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","genre-discovery.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-extract.cjs"),backendFile]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","install-pipeline.cjs"),backendFile]);
