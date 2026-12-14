@@ -5,6 +5,9 @@ pub(crate) mod catalog_http;
 #[path = "youtube-http.rs"]
 pub(crate) mod youtube_http;
 #[cfg(not(test))]
+#[path = "settings.rs"]
+pub(crate) mod settings;
+#[cfg(not(test))]
 #[path = "transcription.rs"]
 pub(crate) mod transcription;
 use std::io::{self, BufRead, Read, Write};
@@ -215,6 +218,8 @@ mod soundcloud_catalog;
 #[cfg(all(windows, not(test)))]
 fn main() {
     match std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("--config-read") => return settings::run(false),
+        Some("--config-write") => return settings::run(true),
         Some("--storage-read") => return local_storage::run(false),
         Some("--storage-write") => return local_storage::run(true),
         Some("--account-operation") => return account_operations::run(),

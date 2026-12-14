@@ -31,3 +31,8 @@ const previewUrl = "https://example.test/preview.mp3";
 assert.equal(run("top", [{ ...track, preview: previewUrl }])[0].previewUrl, previewUrl);
 assert.deepEqual(run("tracks", []), []);
 console.log("Deezer artist, related artist, track and recommendation mapping verified.");
+
+const webRows=run("site-rows",[track,{...track,id:22,preview:"https://example.test/a.mp3"}]);
+assert.equal(webRows[0].title,track.title);
+assert.equal(webRows[1].url,"https://example.test/a.mp3");
+assert.notEqual(webRows[0].c1,webRows[1].c1);

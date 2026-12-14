@@ -83,13 +83,14 @@ fn write_protected(directory: &Path, file: &Path, input: &[u8]) -> io::Result<()
     write_atomic(file, &mut crypt(directory, input, true)?.as_slice())
 }
 
-fn sync_state(directory: &Path, file: &Path) -> Value {
+fn sync_state(directory: &Path, file: &Path) -> io::Result<Value> {
     let mut state = json!({"revision":0,"updatedAt":0,"nick":"","avatar":null,"playlists":[],"liked":[],"recent":[]});
-    if let Some(Value::Object(saved)) = read_protected(directory, file).ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok()) {
-        state.as_object_mut().unwrap().extend(saved);
+    if file.try_exists()? {
+        let saved: Value = serde_json::from_slice(&read_protected(directory,file)?).map_err(io::Error::other)?;
+        let Value::Object(fields) = saved else {return Err(io::ErrorKind::InvalidData.into())};
+        state.as_object_mut().unwrap().extend(fields);
     }
-    state
+    Ok(state)
 }
 
 pub fn command(action: &str) -> io::Result<()> {
@@ -100,18 +101,24 @@ pub fn command(action: &str) -> io::Result<()> {
     if !directory.is_absolute() || !file.is_absolute() { return Err(io::ErrorKind::InvalidInput.into()); }
     match action {
         "--protected-read" => io::stdout().write_all(&read_protected(directory, file)?),
-        "--sync-read" => serde_json::to_writer(io::stdout(), &sync_state(directory, file)).map_err(io::Error::other),
+        "--sync-read" => serde_json::to_writer(io::stdout(), &sync_state(directory, file)?).map_err(io::Error::other),
         "--protected-write" | "--sync-write" => {
             let mut input = Vec::new();
             io::stdin().lock().read_to_end(&mut input)?;
             if action == "--protected-write" { return write_protected(directory, file, &input); }
             let patch: Value = serde_json::from_slice(&input).map_err(io::Error::other)?;
-            let mut state = sync_state(directory, file);
+            let mut state = sync_state(directory, file)?;
             let revision = state["revision"].as_u64().unwrap_or(0).saturating_add(1);
-            if let Value::Object(fields) = patch { state.as_object_mut().unwrap().extend(fields); }
+            let Value::Object(fields) = patch else { return Err(io::ErrorKind::InvalidInput.into()) };
+            for key in ["liked","recent","playlists"] {
+                if fields.get(key).is_some_and(|v| !v.is_array()) {return Err(io::ErrorKind::InvalidInput.into())}
+            }
+            if fields.get("account").is_some_and(|v| !v.is_null() && !v.is_object()) {return Err(io::ErrorKind::InvalidInput.into())}
+            state.as_object_mut().unwrap().extend(fields);
             state["revision"] = revision.into();
             state["updatedAt"] = (SystemTime::now().duration_since(UNIX_EPOCH).map_err(io::Error::other)?.as_millis() as u64).into();
             let output = serde_json::to_vec_pretty(&state).map_err(io::Error::other)?;
+            if output.len() > 16*1024*1024 {return Err(io::ErrorKind::InvalidData.into())}
             write_protected(directory, file, &output)?;
             io::stdout().write_all(&output)
         }

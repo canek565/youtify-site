@@ -201,6 +201,18 @@ fn recommendations(input: &Value) -> Value {
     json!({ "groups": groups, "tracks": tracks, "artists": artists })
 }
 
+fn site_catalog(raw: &Value) -> Value {
+    Value::Array(mapped(raw, "tracks").into_iter().enumerate().map(|(i,t)| {
+        let preview = text(&[&t["previewUrl"]], "");
+        let (c1,c2) = if i % 2 == 0 { ("#ff3b46","#7a1330") } else { ("#1ed760","#0a5b2c") };
+        json!({
+            "id":t["id"], "title":t["title"], "artist":t["artist"], "album":t["album"],
+            "artwork":t["artwork"], "artistArtwork":text(&[&t["artistArtwork"]],""),
+            "preview":preview, "url":preview, "platforms":["deezer"], "genre":"", "c1":c1,"c2":c2
+        })
+    }).collect())
+}
+
 fn dispatch() -> io::Result<()> {
     let mode = env::args().nth(2).ok_or(io::ErrorKind::InvalidInput)?;
     let mut bytes = Vec::new();
@@ -218,6 +230,11 @@ fn dispatch() -> io::Result<()> {
                 (format!("search?q={query}&limit={limit}&index={index}"), "tracks")
             };
             json!(mapped(&request(&path)?["data"], mapping))
+        }
+        "site-rows" => site_catalog(&input),
+        "site-search" => {
+            let query = http::query_value(text(&[&input["query"]], "The Prodigy"));
+            site_catalog(&request(&format!("search?q={query}&limit=100&index=0"))?["data"])
         }
         "recommendations" => recommendations(&input),
         _ => return Err(io::ErrorKind::InvalidInput.into())

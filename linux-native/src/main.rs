@@ -218,6 +218,8 @@ fn main() {
         Some("--export-mp3") => return audio_stream::mp3_export::run(),
         Some("--export-profile") => return audio_stream::profile_export::run(),
         Some("--import-profile") => return audio_stream::profile_export::import(),
+        Some("--config-read") => return audio_stream::settings::run(false),
+        Some("--config-write") => return audio_stream::settings::run(true),
         Some("--storage-read") => return audio_stream::local_storage::run(false),
         Some("--storage-write") => return audio_stream::local_storage::run(true),
         Some("--account-operation") => return account_operations::run(),
