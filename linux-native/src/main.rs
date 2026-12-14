@@ -214,6 +214,7 @@ fn main() {
     match std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str) {
         Some("--audio-stream") => return audio_stream::run(),
         Some("--youtube-http") => return audio_stream::youtube_http::run(),
+        Some("--transcribe") => return audio_stream::transcription::run(),
         Some("--export-mp3") => return audio_stream::mp3_export::run(),
         Some("--export-profile") => return audio_stream::profile_export::run(),
         Some("--import-profile") => return audio_stream::profile_export::import(),

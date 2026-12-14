@@ -4,6 +4,9 @@ pub(crate) mod catalog_http;
 #[cfg(not(test))]
 #[path = "youtube-http.rs"]
 pub(crate) mod youtube_http;
+#[cfg(not(test))]
+#[path = "transcription.rs"]
+pub(crate) mod transcription;
 use std::io::{self, BufRead, Read, Write};
 #[cfg(not(windows))]
 use std::io::BufReader;
@@ -217,6 +220,7 @@ fn main() {
         Some("--account-operation") => return account_operations::run(),
         Some("--deezer-catalog") => return deezer_catalog::run(),
         Some("--youtube-http") => return youtube_http::run(),
+        Some("--transcribe") => return transcription::run(),
         Some("--spotify-catalog") => return spotify_catalog::run(),
         Some("--lyrics-catalog") => return lyrics_catalog::run(),
         Some("--soundcloud-catalog") => return soundcloud_catalog::run(),

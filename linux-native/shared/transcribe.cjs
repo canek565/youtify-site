@@ -3,39 +3,24 @@ const fs=require("node:fs/promises"),path=require("node:path"),os=require("node:
 const run=require("node:util").promisify(require("node:child_process").execFile);
 const {playbackStream,savePlaybackSource}=require("./mp3-download.cjs");
 const jobs=new Map();
+const helper=process.platform==="win32" ? path.join(__dirname,"youtify-audio-stream.exe") :
+  path.resolve(__dirname,"../..","youtify-linux-"+({x64:"x86_64",arm64:"aarch64"}[process.arch]));
+const opts={windowsHide:true,maxBuffer:16*1024*1024};
 function parseSrt(text){
-  const lines=[];
-  for(const block of text.trim().split(/\r?\n\s*\r?\n/)){
-    const m=block.match(/^(?:\d+\s+)?(\d+):(\d\d):(\d\d)[,.](\d{3})\s*-->[^\n]*\n([\s\S]+)/);
-    if(!m)continue;
-    const time=3600*Number(m[1])+60*Number(m[2])+Number(m[3])+Number(m[4])/1000;
-    const words=m[5].replace(/\s+/g," ").trim();
-    if(words && !/^\[[^\]]+\]$/.test(words) && time>=(lines.at(-1)?.time||0)){const e=block.match(/-->\s*(\d+):(\d\d):(\d\d)[,.](\d{3})/);lines.push({time,text:words,end:e?3600*Number(e[1])+60*Number(e[2])+Number(e[3])+Number(e[4])/1000:undefined});}
-  }
-  return lines;
+  const output=require("node:child_process").execFileSync(helper,["--transcribe","parse"],{...opts,input:text,timeout:10000});
+  return JSON.parse(output);
+}
+async function native(args,timeout){
+  const {stdout}=await run(helper,["--transcribe",...args],{...opts,timeout});
+  return JSON.parse(stdout);
 }
 async function recognize(stream,open){
-  const ffmpeg=process.env.YOUTIFY_FFMPEG||"ffmpeg";
-  const model=process.env.YOUTIFY_WHISPER_MODEL;
-  const whisper=process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
-  const opts={windowsHide:true,timeout:20000,maxBuffer:2097152};
-  try{
-    await run(ffmpeg,["-version"],opts);
-    if(model)await fs.access(model);
-    await run(whisper,["--help"],opts);
-  }catch{return {status:"tools"};}
+  const check=await native(["check"],45000);
+  if(check.status!=="ready")return check;
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),"youtify-lyrics-"));
   try{
-    const input=path.join(dir,"source"),out=path.join(dir,"voice"),wav=out+".wav";
-    const ext=await savePlaybackSource(stream,input,open);
-    const format=({webm:"matroska",m4a:"mov",ogg:"ogg",mp3:"mp3",aac:"aac"})[ext];
-    if(!format)return {status:"failed"};
-    await run(ffmpeg,["-nostdin","-v","error","-protocol_whitelist","file","-f",format,"-i",input,"-t","1200","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",wav],{...opts,timeout:90000});
-    const args=model?["-m",model,"-l","auto","-osrt","-of",out,"-f",wav]:
-      [wav,"--model","base","--task","transcribe","--output_format","srt","--output_dir",dir,"--verbose","False","--fp16","False"];
-    await run(whisper,args,{...opts,timeout:1200000});
-    const lines=parseSrt(await fs.readFile(out+".srt","utf8"));
-    return lines.length?{status:"synced",automatic:true,lines}:{status:"failed"};
+    const ext=await savePlaybackSource(stream,path.join(dir,"source"),open);
+    return await native(["recognize",dir,ext],1310000);
   }finally{await fs.rm(dir,{recursive:true,force:true});}
 }
 function transcribe(value,port,open,start){
