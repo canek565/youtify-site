@@ -78,6 +78,14 @@ async function checkDiscord() {
   await invoke("discord:activity", { track:{ title:"Superhero",artist:"Oliver Tree",artwork,durationMs:198000 },playing:true,progressMs:0 });
   assert.equal(activities.at(-1)?.details, "Superhero");
   assert.equal(activities.at(-1)?.assets?.large_image, artwork);
+  for (const [platform,label] of [["soundcloud","SoundCloud"],["deezer","Deezer"]]) {
+    await invoke("discord:activity",{track:{title:"Next",artist:"Artist",platform,durationMs:180000,externalUrl:"https://example.com/song"},playing:true,progressMs:45000});
+    const activity=activities.at(-1);
+    assert.equal(activity.assets.large_text,label);
+    assert.ok(activity.buttons[0].label.includes(label));
+    assert.equal(activity.timestamps.end-activity.timestamps.start,180000);
+    assert.equal(activity.created_at-activity.timestamps.start,45000);
+  }
   await invoke("discord:activity", { track:null,playing:false,progressMs:0 });
   assert.equal(activities.at(-1), undefined);
   await invoke("discord:disconnect");

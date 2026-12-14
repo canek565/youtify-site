@@ -1,0 +1,32 @@
+"use strict";
+const assert=require("node:assert/strict");
+const path=require("node:path");
+const rpc=require(path.resolve(process.argv[2],"out/discord-backend.cjs"));
+for(const [platform,name] of Object.entries({deezer:"Deezer",soundcloud:"SoundCloud",youtube:"YouTube Music",spotify:"Spotify"})){
+ const track={platform,artist:"И".repeat(124)+"🎵",title:"Song 🐢",externalUrl:"https://example.org/track",artwork:"https://example.org/art",durationMs:30000};
+ const activity=rpc.activity(track,true,10000,200000);
+ assert.equal(activity.details,track.title);
+ assert.equal(activity.assets.large_text,name);
+ assert.equal(activity.assets.large_image,track.artwork);
+ assert.equal(activity.buttons[0].url,track.externalUrl);
+ assert.ok(activity.buttons[0].label.includes(name.split(" ")[0]));
+ assert.deepEqual(activity.timestamps,{start:190000,end:220000});
+ assert.equal(activity.state,"by "+"И".repeat(124)+"…");
+ assert.equal(rpc.activity(track,false,1,10000),null);
+ const data=Buffer.from(JSON.stringify(activity));
+ const frame=rpc.pack(1,data);
+ assert.equal(frame.readUInt32LE(4),data.length);
+ assert.equal(rpc.read(frame.subarray(0,frame.length-1)).used,0);
+ const ping=rpc.pack(3,Buffer.from('"ping"'));
+ const messages=Buffer.concat([frame,ping]);
+ const first=rpc.read(messages);
+ assert.deepEqual(first.data,activity);
+ assert.deepEqual(rpc.read(messages.subarray(first.used)),{used:ping.length,op:3,data:"ping"});
+}
+assert.equal(rpc.read(Buffer.from("01000000ffffffff","hex")).oversize,true);
+assert.deepEqual(rpc.read(rpc.pack(1,Buffer.from("{"))),{op:1,used:9});
+const missing=rpc.activity({artwork:"file:///x",externalUrl:"javascript:void(0)"},true,-10,10000);
+assert.equal(missing.assets.large_image,"youtify");
+assert.equal(missing.buttons,undefined);
+assert.deepEqual(missing.timestamps,{start:10000});
+console.log("Rust Discord activity and IPC frames passed");

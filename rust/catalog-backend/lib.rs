@@ -2,6 +2,8 @@ use serde_json::{json,Value as V};
 use std::cell::RefCell;
 mod extract;
 mod pipeline;
+#[cfg(target_arch="wasm32")]
+mod discord;
 
 // Native callers pass the HTTP body directly, without serializing the renderer tree.
 pub fn decode_response(mode: &str, body: &[u8], options: &V) -> Option<V> {
