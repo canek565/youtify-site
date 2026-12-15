@@ -1,7 +1,8 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const src=fs.readFileSync(process.argv[2],"utf8");
 const engine=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(process.argv[3])),{catalog:{same_recording:()=>0}}).exports;
-const scope={TextEncoder,playbackEngine:()=>engine,playlistTrackIdentity:t=>t.title+"|"+t.artist,
+let cleanup;
+const scope={setTimeout(fn,ms){assert.equal(ms,30000);cleanup=fn;return 1},clearTimeout(){cleanup=null},TextEncoder,playbackEngine:()=>engine,playlistTrackIdentity:t=>t.title+"|"+t.artist,
   searchTrackWords:s=>[s||""],canonicalTitle:s=>s,canonicalArtist:s=>s,trackAlbumName:t=>t.album};
 for(const name of ["batchLibrarySearch","nativeTasteHistory","tasteHistory"]){
   const start=src.indexOf("function "+name+"(");
@@ -36,4 +37,9 @@ assert.equal(scope.batchLibrarySearch(state,"Песня0").length,1);
 assert.equal(scope.batchLibrarySearch(state,"unknown").length,0);
 state.liked=tracks.map(t=>({...t,title:"same"}));
 assert.equal(scope.batchLibrarySearch(state,"same").length,32);
+state.liked[1].title="updated";
+assert.equal(scope.batchLibrarySearch(state,"updated")[0].id,"id1");
+cleanup();
+assert.equal(scope.batchLibrarySearch.snapshot,null);
+assert.equal(scope.batchLibrarySearch(state,"updated")[0].id,"id1");
 console.log("100 history comparisons and large library search passed");

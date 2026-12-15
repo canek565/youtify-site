@@ -1,4 +1,4 @@
-import { lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
+import { vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
 
@@ -227,14 +227,38 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     return ()=>audio.removeEventListener("durationchange",measure);
   },[stream]);
   const duration=stream && media?.stream===stream && Number.isFinite(media.duration) && media.duration>0 ? media.duration : track.durationMs/1000;
-  const scale=lyricScale(result.reference,duration);
+  const [anchor,setAnchor]=useState(null);
+  useEffect(()=>{
+    if(!stream||result.status!=="synced"||result.automatic||!window.api.transcribeLyrics)return;
+    let cancelled=false,timer;
+    async function scan(start){
+      try{
+        const data=await window.api.transcribeLyrics({stream,start});
+        if(cancelled)return;
+        if(data?.status==="scanning"){
+          timer=setTimeout(()=>scan("anchor-poll"),1200);
+          return;
+        }
+        if(data?.status!=="words")return;
+        const match=vocalAnchor(withMusicNotes(result.lines,0),data.lines);
+        if(match)setAnchor({...match,stream,result});
+      }catch{}
+    }
+    timer=setTimeout(()=>scan("anchor"),900);
+    return ()=>{cancelled=true;clearTimeout(timer)};
+  },[stream,result]);
+  const vocal=anchor?.stream===stream&&anchor?.result===result?anchor:null;
+  const shift=vocal?vocal.time-vocal.reference:0;
+  const scale=lyricScale(result.reference,duration-shift);
+  const automatic=vocal?vocal.time-vocal.reference*scale:0;
   const timed=React.useMemo(()=>{
     if(result.status!=="synced")return [];
     return withMusicNotes(result.lines,duration,scale);
   },[result,duration,scale]);
   const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
-  const [offset,setOffset]=useState(()=>lyricClock.offset(Number(localStorage.getItem(offsetKey))));
+  const [manual,setOffset]=useState(()=>lyricClock.offset(Number(localStorage.getItem(offsetKey))));
   useEffect(()=>setOffset(lyricClock.offset(Number(localStorage.getItem(offsetKey)))),[offsetKey]);
+  const offset=automatic+manual;
   function adjust(value){
     const next=lyricClock.offset(value);
     setOffset(next);
@@ -322,7 +346,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       JSX.jsxs("div", { className: "lyrics-actions", children: [
         result.status==="synced" && [-1,0,1].map(step=>{
           const labels=({ru:["Раньше","Сбросить","Позже"],uk:["Раніше","Скинути","Пізніше"],fr:["Avancer","Réinitialiser","Retarder"],it:["Anticipa","Ripristina","Ritarda"],pl:["Wcześniej","Resetuj","Później"],de:["Früher","Zurücksetzen","Später"],es:["Antes","Restablecer","Después"]})[language]||["Earlier","Reset","Later"];
-          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?offset+step*0.25:0),children:step<0?"−":step>0?"+":(offset===0?"Auto ":"")+(correction>0?"+":"")+correction.toFixed(2)+" s"},step)
+          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?manual+step*0.25:0),children:step<0?"−":step>0?"+":(manual===0?"Auto ":"")+(correction>0?"+":"")+correction.toFixed(2)+" s"},step)
         }),
         JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
           "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:

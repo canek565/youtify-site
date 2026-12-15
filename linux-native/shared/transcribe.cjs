@@ -26,15 +26,51 @@ async function recognize(stream,open){
 function transcribe(value,port,open,start){
   const stream=playbackStream(value,port);
   if(!stream)return {status:"failed"};
-  const id=stream.searchParams.get("key");
+  const anchor=start==="anchor"||start==="anchor-poll";
+  const id=(anchor?"anchor:":"")+stream.searchParams.get("key");
   if(jobs.has(id))return jobs.get(id);
-  if(!start || [...jobs.values()].some(j=>j.status==="scanning"))return {status:"busy"};
+  if(!start || start==="anchor-poll" || [...jobs.values()].some(j=>j.status==="scanning"))return {status:"busy"};
   const job={status:"scanning"};
   jobs.set(id,job);
-  recognize(stream,open).catch(()=>({status:"failed"})).then(result=>{
+  (anchor?firstWords(stream,open):recognize(stream,open)).catch(()=>({status:"failed"})).then(result=>{
     jobs.set(id,result);
-    setTimeout(()=>jobs.delete(id),result.status==="synced"?1800000:5000).unref();
+    setTimeout(()=>jobs.delete(id),result.status==="synced"||result.status==="words"?1800000:5000).unref();
   });
   return job;
 }
 module.exports={transcribe,parseSrt};
+
+async function firstWords(stream,open){
+  const folder=path.join(os.homedir(),".cache","youtify","voice");
+  const useLocal=!process.env.YOUTIFY_WHISPER_MODEL&&!process.env.YOUTIFY_WHISPER&&
+    (await fs.stat(path.join(folder,"tiny.bin")).catch(()=>null))?.isFile();
+  const model=useLocal?path.join(folder,"tiny.bin"):process.env.YOUTIFY_WHISPER_MODEL;
+  const vad=useLocal?path.join(folder,"vad.bin"):process.env.YOUTIFY_WHISPER_VAD;
+  const bin=name=>path.join(folder,name+(process.platform==="win32"?".exe":""));
+  const cache=process.env.XDG_CACHE_HOME||path.join(os.homedir(),".cache");
+  const local=model||path.join(cache,"whisper","base.pt");
+  if(!(await fs.stat(local).catch(()=>null))?.isFile())return {status:"tools"};
+  if(!useLocal){
+    const check=await native(["check"],45000);
+    if(check.status!=="ready")return check;
+  }
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),"youtify-lyrics-"));
+  const voice=path.join(dir,"voice");
+  try{
+    const file=path.join(dir,"source");
+    const ext=await savePlaybackSource(stream,file,open);
+    const formats=new Map([["webm","matroska"],["m4a","mov"],["ogg","ogg"],["mp3","mp3"],["aac","aac"]]);
+    if(!formats.has(ext))return {status:"failed"};
+    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-f",formats.get(ext),"-i",file,"-t","75","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
+    const cli=useLocal?bin("whisper-cli"):process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
+    const args=model?["-m",local,"-l","auto","-t","2","-osrt","-ml","1","-sow","-of",voice,"-f",voice+".wav"]:
+      [voice+".wav","--model",local,"--task","transcribe","--word_timestamps","True","--output_format","json","--output_dir",dir,"--verbose","False","--fp16","False","--threads","2"];
+    if(model&&vad)args.push("--vad","-vm",vad);
+    await run(cli,args,{...opts,timeout:180000});
+    const out=voice+(model?".srt":".json");
+    if((await fs.stat(out)).size>4194304)return {status:"failed"};
+    const text=await fs.readFile(out,"utf8");
+    const lines=model?parseSrt(text):JSON.parse(text).segments.flatMap(s=>(s.words||[]).filter(w=>w.probability>=0.35).map(w=>({time:w.start,text:w.word})));
+    return {status:"words",lines:lines.slice(0,250)};
+  }finally{await fs.rm(dir,{recursive:true,force:true});}
+}

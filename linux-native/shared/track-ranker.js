@@ -1300,3 +1300,24 @@ export function lyricQueries(title,artist,clean,primary){
   return [{track_name:title,artist_name:artist},{track_name:clean,artist_name:primary},
     {q:clean+" "+primary}].filter((_,i)=>plan&(1<<i));
 }
+
+export function vocalAnchor(lines,heard){
+  if(!ranker?.prepare_word_anchor || !Array.isArray(heard))return null;
+  const tokens=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/['’]/g,"").match(/[\p{L}\p{N}]+/gu)||[];
+  const first=lines.filter(l=>!l.note&&tokens(l.text).length).slice(0,4);
+  const expected=first.flatMap(l=>tokens(l.text)).slice(0,8);
+  if(new Set(expected).size<3)return null;
+  const words=[];
+  for(const row of heard){
+    if(!Number.isFinite(row.time))continue;
+    for(const word of tokens(row.text))words.push([expected.indexOf(word)+1,row.time]);
+    if(words.length>=512)break;
+  }
+  const ptr=ranker.prepare_word_anchor(words.length);
+  if(!ptr)return null;
+  const values=new Float64Array(ranker.memory.buffer,ptr,8+2*words.length);
+  expected.forEach((w,i)=>values[i]=expected.indexOf(w)+1);
+  words.forEach((w,i)=>values.set(w,8+i*2));
+  const time=ranker.first_word_time(expected.length,words.length,first[0].time);
+  return time<0?null:{time,reference:first[0].time};
+}
