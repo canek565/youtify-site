@@ -1,4 +1,4 @@
-import { lyricClock, musicTimeline, timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
+import { lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
 
@@ -67,29 +67,25 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
     const name = record.trackName ?? record.name;
     const exactTitle = equivalent(name, title);
     const exactArtist = equivalent(record.artistName, artist);
-    if (!exactTitle && !equivalent(cleanTitle(name, primary), clean)) continue;
-    if (!exactArtist && !equivalent(mainArtist(record.artistName), primary)) continue;
+    const bits = (exactTitle ? 1 : equivalent(cleanTitle(name,primary),clean) ? 2 : 0) |
+      (exactArtist ? 4 : equivalent(mainArtist(record.artistName),primary) ? 8 : 0);
     const flags = Number(Boolean(record.syncedLyrics?.trim?.())) |
       (Number(Boolean(record.plainLyrics?.trim?.())) << 1) | (Number(record.instrumental === true) << 2);
-    if (!flags) continue;
-    const length = Number(record.duration);
-    matches.push({ record, flags, identity: exactTitle && exactArtist ? 3 : exactArtist ? 2 : 1,
-      album: Boolean(albumKey && normal(record.albumName) === albumKey),
-      distance: duration > 0 && length > 0 ? Math.abs(duration - length) : -1 });
+    matches.push({record,bits,flags,length:Number(record.duration),
+      album:Boolean(albumKey && normal(record.albumName)===albumKey)});
   }
-  const ranked = rankLyricsMatches(matches);
-  let plain;
-  let instrumental = false;
-  for (const { record, mode } of ranked) {
-    if (mode === 1) { instrumental = true; continue; }
-    const lines = parseSyncedLyrics(record.syncedLyrics);
-    // Some releases time an entire verse as one line. Prefer another
-    // duration-compatible transcript before falling back to readable prose.
-    const collapsed = lines.some(line => line.text.length > 180);
-    if (mode === 3 && lines.length && !collapsed) return { status: "synced", lines, reference:Number(record.duration) };
-    const text = record.plainLyrics?.trim?.() || lines.map(line => line.text).filter(Boolean).join("\n");
-    if (text && (!plain || (plain.text.split("\n").some(s => s.length > 180) && !collapsed))) {
-      plain = { status: "plain", text };
+  let plain,previous=0,instrumental=false;
+  for(const {record,mode} of lyricCandidates(matches,duration)){
+    const lines=mode===1?[]:parseSyncedLyrics(record.syncedLyrics);
+    const longest=lines.reduce((max,line)=>Math.max(max,line.text.length),0);
+    const raw=record.plainLyrics?.trim?.();
+    const choice=lyricFormat(mode,longest,lines.length>0,Boolean(raw||lines.some(line=>line.text)),previous);
+    if(choice===3)return {status:"synced",lines,reference:Number(record.duration)};
+    if(choice===1)instrumental=true;
+    if(choice===2){
+      const text=raw||lines.map(line=>line.text).filter(Boolean).join("\n");
+      plain={status:"plain",text};
+      previous=text.split("\n").some(s=>s.length>180)?2:1;
     }
   }
   return plain || { status: instrumental ? "instrumental" : "missing" };
@@ -101,9 +97,7 @@ export async function fetchLyrics(title, artist, album, duration, signal, credit
   const primary = credits[0] || mainArtist(artist);
   const clean = cleanTitle(title, primary);
   const records = [];
-  const searches = [{ track_name: title, artist_name: artist }];
-  if (clean !== title || primary !== artist) searches.push({ track_name: clean, artist_name: primary });
-  searches.push({ q: clean + " " + primary });
+  const searches = lyricQueries(title,artist,clean,primary);
   let result = { status: "missing" };
   let failed = false;
   for (const parameters of searches) {

@@ -1270,3 +1270,33 @@ export const lyricClock={
   seek:(t,o)=>ranker?.lyric_seek?.(t,o) ?? Math.max(0,t+o),
   offset:v=>ranker?.lyric_offset?.(v) ?? Math.max(-30,Math.min(30,v||0))
 };
+export function lyricCandidates(items,duration){
+  const n=items.length;
+  if(!n)return [];
+  const ptr=n<=65536 && ranker?.select_lyric_candidates && ranker.prepare_lyrics_matches(n);
+  if(ptr){
+    const rows=new Float64Array(ranker.memory.buffer,ptr,n*4);
+    items.forEach(({bits,album,length,flags},i)=>rows.set([bits,Number(album),length,flags],4*i));
+    const size=ranker.select_lyric_candidates(n,duration);
+    const out=new Float64Array(ranker.memory.buffer,ptr,n*4);
+    return Array.from({length:size},(_,i)=>({record:items[out[4*i+2]].record,mode:out[4*i]}));
+  }
+  return rankLyricsMatches(items.filter(x=>(x.bits&3)&&(x.bits&12)&&x.flags).map(x=>({
+    ...x,identity:!(x.bits&4)?1:(x.bits&1)?3:2,
+    distance:duration>0&&x.length>0?Math.abs(duration-x.length):-1
+  })));
+}
+
+export function lyricFormat(mode,longest,lines,text,previous){
+  if(ranker?.lyric_format)return ranker.lyric_format(mode,longest,lines,text,previous);
+  if(mode===1)return 1;
+  if(mode===3&&lines&&longest<=180)return 3;
+  return text&&(!previous||(previous===2&&longest<=180))?2:0;
+}
+
+export function lyricQueries(title,artist,clean,primary){
+  const plan=ranker?.lyric_query_plan?.(title!==clean,artist!==primary) ??
+    (title!==clean||artist!==primary?7:5);
+  return [{track_name:title,artist_name:artist},{track_name:clean,artist_name:primary},
+    {q:clean+" "+primary}].filter((_,i)=>plan&(1<<i));
+}
