@@ -58,19 +58,35 @@ async function firstWords(stream,open){
   const voice=path.join(dir,"voice");
   try{
     const file=path.join(dir,"source");
-    const ext=await savePlaybackSource(stream,file,open);
-    const formats=new Map([["webm","matroska"],["m4a","mov"],["ogg","ogg"],["mp3","mp3"],["aac","aac"]]);
-    if(!formats.has(ext))return {status:"failed"};
-    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-f",formats.get(ext),"-i",file,"-t","75","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
+    const response=await fetch(stream,{redirect:"error",headers:{Range:"bytes=0-4194303"},signal:AbortSignal.timeout(20000)});
+    if(!response.ok)throw Error("audio "+response.status);
+    const handle=await fs.open(file,"wx");
+    let left=4194304;
+    try{
+      for await(const chunk of response.body){
+        const data=chunk.subarray(0,left);
+        await handle.writeFile(data);
+        left-=data.length;
+        if(!left)break;
+      }
+    }finally{await handle.close();}
+    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t","75","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
     const cli=useLocal?bin("whisper-cli"):process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
     const args=model?["-m",local,"-l","auto","-t","2","-osrt","-ml","1","-sow","-of",voice,"-f",voice+".wav"]:
       [voice+".wav","--model",local,"--task","transcribe","--word_timestamps","True","--output_format","json","--output_dir",dir,"--verbose","False","--fp16","False","--threads","2"];
-    if(model&&vad)args.push("--vad","-vm",vad);
+    if(model&&vad)args.push("--vad","-vm",vad,"-vt","0.10");
     await run(cli,args,{...opts,timeout:180000});
     const out=voice+(model?".srt":".json");
     if((await fs.stat(out)).size>4194304)return {status:"failed"};
     const text=await fs.readFile(out,"utf8");
-    const lines=model?parseSrt(text):JSON.parse(text).segments.flatMap(s=>(s.words||[]).filter(w=>w.probability>=0.35).map(w=>({time:w.start,text:w.word})));
+    let lines=model?parseSrt(text):JSON.parse(text).segments.flatMap(s=>(s.words||[]).filter(w=>w.probability>=0.35).map(w=>({time:w.start,text:w.word})));
+    if(model&&vad&&lines.length<3){
+      await run(cli,args.slice(0,-5),{...opts,timeout:180000});
+      if((await fs.stat(out)).size>4194304)return {status:"failed"};
+      lines=parseSrt(await fs.readFile(out,"utf8"));
+      // A zero timestamp without voice detection often denotes leading silence.
+      if(lines[0]?.time===0)lines=[];
+    }
     return {status:"words",lines:lines.slice(0,250)};
   }finally{await fs.rm(dir,{recursive:true,force:true});}
 }

@@ -1304,20 +1304,33 @@ export function lyricQueries(title,artist,clean,primary){
 export function vocalAnchor(lines,heard){
   if(!ranker?.prepare_word_anchor || !Array.isArray(heard))return null;
   const tokens=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/['’]/g,"").match(/[\p{L}\p{N}]+/gu)||[];
-  const first=lines.filter(l=>!l.note&&tokens(l.text).length).slice(0,4);
-  const expected=first.flatMap(l=>tokens(l.text)).slice(0,8);
-  if(new Set(expected).size<3)return null;
+  const verses=lines.filter(l=>!l.note&&tokens(l.text).length&&l.time<75).slice(0,10);
   const words=[];
   for(const row of heard){
     if(!Number.isFinite(row.time))continue;
-    for(const word of tokens(row.text))words.push([expected.indexOf(word)+1,row.time]);
+    for(const word of tokens(row.text))words.push([word,row.time]);
     if(words.length>=512)break;
   }
   const ptr=ranker.prepare_word_anchor(words.length);
-  if(!ptr)return null;
+  if(!ptr||!verses.length)return null;
   const values=new Float64Array(ranker.memory.buffer,ptr,8+2*words.length);
-  expected.forEach((w,i)=>values[i]=expected.indexOf(w)+1);
-  words.forEach((w,i)=>values.set(w,8+i*2));
-  const time=ranker.first_word_time(expected.length,words.length,first[0].time);
-  return time<0?null:{time,reference:first[0].time};
+  const shifts=[];
+  for(let k=0;k<verses.length;k++){
+    const expected=verses.slice(k,k+3).flatMap(l=>tokens(l.text)).slice(0,8);
+    if(new Set(expected).size<3)continue;
+    expected.forEach((w,i)=>values[i]=expected.indexOf(w)+1);
+    words.forEach(([word,time],i)=>{
+      values[8+i*2]=expected.indexOf(word)+1;
+      values[9+i*2]=time;
+    });
+    const time=ranker.first_word_time(expected.length,words.length,verses[k].time);
+    if(time>=0)shifts.push({k,shift:time-verses[k].time});
+  }
+  const reference=verses[0].time;
+  const groups=shifts.map(x=>shifts.filter(y=>Math.abs(x.shift-y.shift)<0.85));
+  const best=groups.sort((a,b)=>b.length-a.length)[0];
+  if(!best||best.length===1&&best[0].k!==0)return null;
+  const sorted=best.map(x=>x.shift).sort((a,b)=>a-b);
+  const time=reference+sorted[Math.floor(sorted.length/2)];
+  return time<0?null:{time,reference};
 }
