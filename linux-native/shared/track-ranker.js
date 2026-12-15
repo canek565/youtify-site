@@ -88,6 +88,10 @@ export function pickLyricsRecord(records, albumMatches, distance) {
 }
 
 export function rankLyricsMatches(matches) {
+  if(ranker?.ordered_lyrics && matches.length && matches.length<=65536)return scoreLyrics(matches,true);
+  return scoreLyrics(matches,false).filter(item=>item.mode).sort((a,b)=>b.score-a.score);
+}
+function scoreLyrics(matches,ordered) {
   const count = matches.length;
   const pointer = count && ranker?.prepare_lyrics_matches?.(count);
   if (pointer) {
@@ -95,10 +99,16 @@ export function rankLyricsMatches(matches) {
     matches.forEach(({ identity, album, distance, flags }, index) => {
       rows.set([identity, Number(album), distance, flags], index * 4);
     });
+    if(ordered){
+      const size=ranker.ordered_lyrics(count);
+      const result=new Float64Array(ranker.memory.buffer,pointer,count*4);
+      return Array.from({length:size},(_,i)=>({...matches[result[i*4+2]],mode:result[i*4],score:result[i*4+1]}));
+    }
     if (ranker.rank_lyrics_matches(count) === count) {
       return matches.map((item, index) => ({ ...item, mode: rows[index * 4], score: rows[index * 4 + 1] }));
     }
   }
+  if(ordered)return scoreLyrics(matches,false).filter(item=>item.mode).sort((a,b)=>b.score-a.score);
   return matches.map(item => {
     const { identity, album, distance, flags } = item;
     const close = distance >= 0 && distance <= 7;
@@ -1229,3 +1239,21 @@ export function playbackResultAction(expectedRequest, request, expectedQueue, qu
 }
 
 export const playbackEngine = () => ranker;
+
+export function musicTimeline(lines,duration,isNote){
+  const n=lines.length;
+  const ptr=ranker?.prepare_timeline?.(n);
+  if(!ptr)return null;
+  const values=new Float64Array(ranker.memory.buffer,ptr,7*n+2);
+  for(let i=0;i<n;i++){
+    const line=lines[i];
+    values[3*i]=line.time;
+    values[3*i+1]=line.end||0;
+    values[3*i+2]=isNote(line.text)?-1:line.text.length;
+  }
+  const count=ranker.build_timeline(n,duration);
+  return Array.from({length:count},(_,i)=>{
+    const pos=n*3+i*2;
+    return values[pos]<0?{time:values[pos+1],text:"♪",note:true}:lines[values[pos]];
+  });
+}

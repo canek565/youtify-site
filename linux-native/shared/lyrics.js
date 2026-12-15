@@ -1,4 +1,4 @@
-import { timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
+import { musicTimeline, timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
 
@@ -77,7 +77,7 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
       album: Boolean(albumKey && normal(record.albumName) === albumKey),
       distance: duration > 0 && length > 0 ? Math.abs(duration - length) : -1 });
   }
-  const ranked = rankLyricsMatches(matches).filter(item => item.mode).sort((a, b) => b.score - a.score);
+  const ranked = rankLyricsMatches(matches);
   let plain;
   let instrumental = false;
   for (const { record, mode } of ranked) {
@@ -86,7 +86,7 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
     // Some releases time an entire verse as one line. Prefer another
     // duration-compatible transcript before falling back to readable prose.
     const collapsed = lines.some(line => line.text.length > 180);
-    if (mode === 3 && lines.length && !collapsed) return { status: "synced", lines };
+    if (mode === 3 && lines.length && !collapsed) return { status: "synced", lines, reference:Number(record.duration) };
     const text = record.plainLyrics?.trim?.() || lines.map(line => line.text).filter(Boolean).join("\n");
     if (text && (!plain || (plain.text.split("\n").some(s => s.length > 180) && !collapsed))) {
       plain = { status: "plain", text };
@@ -189,13 +189,16 @@ const recognitionLabels={
 };
 
 export function withMusicNotes(lines, duration) {
+  const isNote=text=>!text.trim() || /^(?:[♪♫♬]+|\[?(?:instrumental|music|solo|проигрыш)\]?)$/i.test(text.trim());
+  const timeline=musicTimeline(lines,duration,isNote);
+  if(timeline)return timeline;
   const out=[];
   const note=time=>{if(!out.at(-1)?.note)out.push({time,text:"♪",note:true});};
   if(lines[0]?.time>=2)note(0);
   for(let i=0;i<lines.length;i++){
     const line=lines[i];
     const next=lines[i+1]?.time ?? duration;
-    if(!line.text.trim() || /^(?:[♪♫♬]+|\[?(?:instrumental|music|solo|проигрыш)\]?)$/i.test(line.text.trim())){
+    if(isNote(line.text)){
       if(next-line.time>=1 || !next)note(line.time);
       continue;
     }
@@ -206,6 +209,11 @@ export function withMusicNotes(lines, duration) {
   return out;
 }
 
+export function lyricScale(reference,duration){
+  // Only compensate small drift between otherwise matching recordings.
+  const delta=Math.abs(duration-reference);
+  return reference>=30 && delta>0.5 && delta<=Math.min(7,reference*0.03) ? duration/reference : 1;
+}
 export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, language, stream }) {
   const labels=recognitionLabels[language]||recognitionLabels.en;
 
@@ -215,9 +223,26 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const viewport = useRef(null);
   const { expanded, close, collapse, toggleExpanded } = display;
   const expandLabel = tr(expanded ? "Свернуть текст" : "Текст на весь экран");
-  const timed=React.useMemo(()=>result.status==="synced"?withMusicNotes(result.lines,track.durationMs/1000):[],[result,track.durationMs]);
+  const [media,setMedia]=useState(null);
+  useEffect(()=>{
+    if(!stream)return;
+    const audio=Array.from(document.querySelectorAll("audio")).find(a=>a.currentSrc===stream||a.src===stream);
+    if(!audio)return;
+    const measure=()=>setMedia({stream,duration:audio.duration});
+    measure();
+    audio.addEventListener("durationchange",measure);
+    return ()=>audio.removeEventListener("durationchange",measure);
+  },[stream]);
+  const duration=stream && media?.stream===stream && Number.isFinite(media.duration) && media.duration>0 ? media.duration : track.durationMs/1000;
+  const scale=lyricScale(result.reference,duration);
+  const timed=React.useMemo(()=>{
+    if(result.status!=="synced")return [];
+    const lines=scale===1?result.lines:result.lines.map(line=>({...line,time:line.time*scale,...(line.end?{end:line.end*scale}:{})}));
+    return withMusicNotes(lines,duration);
+  },[result,duration,scale]);
   const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
   const [offset,setOffset]=useState(()=>Math.max(-30,Math.min(30,Number(localStorage.getItem(offsetKey))||0)));
+  useEffect(()=>setOffset(Math.max(-30,Math.min(30,Number(localStorage.getItem(offsetKey))||0))),[offsetKey]);
   function adjust(value){
     const next=Math.max(-30,Math.min(30,value));
     setOffset(next);
@@ -246,6 +271,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     sync();
     return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,sync));document.removeEventListener("visibilitychange",sync)};
   },[stream,timed,offset]);
+  const correction=offset+(progress-offset)*(1-1/scale);
   const active=result.status==="synced"?(lineIndex??activeLyricLine(timed,progress-offset)):-1;
   const [scan,setScan]=useState(false);
   useEffect(()=>{setScan(false);},[stream,track.id]);
@@ -304,7 +330,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       JSX.jsxs("div", { className: "lyrics-actions", children: [
         result.status==="synced" && [-1,0,1].map(step=>{
           const labels=({ru:["Раньше","Сбросить","Позже"],uk:["Раніше","Скинути","Пізніше"],fr:["Avancer","Réinitialiser","Retarder"],it:["Anticipa","Ripristina","Ritarda"],pl:["Wcześniej","Resetuj","Później"],de:["Früher","Zurücksetzen","Später"],es:["Antes","Restablecer","Después"]})[language]||["Earlier","Reset","Later"];
-          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?offset+step*0.25:0),children:step<0?"−":step>0?"+":(offset>0?"+":"")+offset.toFixed(2)+" s"},step)
+          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?offset+step*0.25:0),children:step<0?"−":step>0?"+":(offset===0?"Auto ":"")+(correction>0?"+":"")+correction.toFixed(2)+" s"},step)
         }),
         JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
           "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:

@@ -6,7 +6,7 @@ s=s.replace(/^const EXTRA_LOCALES = .*;$/m,()=>"const EXTRA_LOCALES = "+JSON.str
 const start=s.indexOf('jsxRuntimeExports.jsx("div", { className: "segmented", children: APP_LANGUAGES');
 const stop=s.indexOf(")) })",start);
 if(start<0||stop<0||stop-start>650)throw Error("Language menu");
-s=s.slice(0,start)+`jsxRuntimeExports.jsx("select",{value:language,"aria-label":tr("Язык"),onChange:e=>setLanguage(e.target.value),style:{background:"#24252b",color:"white",border:"1px solid #777",borderRadius:24,padding:"8px 16px",fontWeight:700,textTransform:"uppercase",cursor:"pointer"},children:APP_LANGUAGES.map(([value,label])=>jsxRuntimeExports.jsx("option",{value,children:label.toUpperCase()},value))})`+s.slice(stop+5);
+s=s.slice(0,start)+`jsxRuntimeExports.jsx("select",{value:language,"aria-label":tr("Язык"),onChange:e=>setLanguage(e.target.value),style:{width:"100%",maxWidth:"100%",boxSizing:"border-box",display:"block",background:"#24252b",color:"white",border:"1px solid #777",borderRadius:24,padding:"8px 16px",fontWeight:700,textTransform:"uppercase",cursor:"pointer"},children:APP_LANGUAGES.map(([value,label])=>jsxRuntimeExports.jsx("option",{value,children:label.toUpperCase()},value))})`+s.slice(stop+5);
 change('jsxRuntimeExports.jsx("section", { className: "settings-section", children: jsxRuntimeExports.jsx(Mp3Button, {}) }),','');
 change('["es","Español"]];','["es","Español"],["fr","Français"],["it","Italiano"]];');
 change('const [byTitle, byArtist] = await Promise.all([search(title),search(title+" "+name)]);',`const direct=/^dz:\\d+$/.test(requestedAlbum.seedTrack.id)?api.getAlbumTracks({id:"from-track",title,seedTrack:{id:requestedAlbum.seedTrack.id}}).catch(()=>[]):Promise.resolve([]);
