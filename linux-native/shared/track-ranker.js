@@ -1240,7 +1240,8 @@ export function playbackResultAction(expectedRequest, request, expectedQueue, qu
 
 export const playbackEngine = () => ranker;
 
-export function musicTimeline(lines,duration,isNote){
+export function musicTimeline(lines,duration,isNote,scale=1){
+  if(scale!==1 && !ranker?.scaled_timeline)return null;
   const n=lines.length;
   const ptr=ranker?.prepare_timeline?.(n);
   if(!ptr)return null;
@@ -1251,9 +1252,21 @@ export function musicTimeline(lines,duration,isNote){
     values[3*i+1]=line.end||0;
     values[3*i+2]=isNote(line.text)?-1:line.text.length;
   }
-  const count=ranker.build_timeline(n,duration);
+  const count=ranker.scaled_timeline?.(n,duration,scale) ?? ranker.build_timeline(n,duration);
   return Array.from({length:count},(_,i)=>{
     const pos=n*3+i*2;
-    return values[pos]<0?{time:values[pos+1],text:"♪",note:true}:lines[values[pos]];
+    if(values[pos]<0)return {time:values[pos+1],text:"♪",note:true};
+    const index=values[pos],line=lines[index];
+    if(scale===1)return line;
+    const scaled={...line,time:values[pos+1]};
+    if(line.end)scaled.end=values[3*index+1];
+    return scaled;
   });
 }
+export const lyricClock={
+  scale:(r,d)=>ranker?.lyric_scale?.(r,d) ?? (r>=30 && Math.abs(d-r)>0.5 && Math.abs(d-r)<=Math.min(7,r*0.03)?d/r:1),
+  correction:(p,o,s)=>ranker?.lyric_correction?.(p,o,s) ?? (o+(p-o)*(1-1/s)),
+  delay:(next,now,rate)=>ranker?.lyric_delay?.(next,now,rate) ?? Math.max(16,Math.min(1500,(next-now)*1000/rate+2)),
+  seek:(t,o)=>ranker?.lyric_seek?.(t,o) ?? Math.max(0,t+o),
+  offset:v=>ranker?.lyric_offset?.(v) ?? Math.max(-30,Math.min(30,v||0))
+};

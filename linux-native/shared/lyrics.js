@@ -1,4 +1,4 @@
-import { musicTimeline, timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
+import { lyricClock, musicTimeline, timedLineIndex, rankLyricsMatches, parseLrcRows } from "./track-ranker.js";
 
 const cache = new Map();
 
@@ -188,10 +188,11 @@ const recognitionLabels={
   pl:["Rozpoznaj lokalnie · Whisper (model pobierany przy pierwszym użyciu)","Rozpoznawanie słów…","Zainstaluj FFmpeg i Whisper, aby rozpoznawać tekst.","Nie rozpoznano słów","Automatyczna transkrypcja","Trwa przetwarzanie innego utworu"]
 };
 
-export function withMusicNotes(lines, duration) {
+export function withMusicNotes(lines, duration, scale=1) {
   const isNote=text=>!text.trim() || /^(?:[♪♫♬]+|\[?(?:instrumental|music|solo|проигрыш)\]?)$/i.test(text.trim());
-  const timeline=musicTimeline(lines,duration,isNote);
+  const timeline=musicTimeline(lines,duration,isNote,scale);
   if(timeline)return timeline;
+  if(scale!==1)lines=lines.map(line=>({...line,time:line.time*scale,...(line.end?{end:line.end*scale}:{})}));
   const out=[];
   const note=time=>{if(!out.at(-1)?.note)out.push({time,text:"♪",note:true});};
   if(lines[0]?.time>=2)note(0);
@@ -210,9 +211,7 @@ export function withMusicNotes(lines, duration) {
 }
 
 export function lyricScale(reference,duration){
-  // Only compensate small drift between otherwise matching recordings.
-  const delta=Math.abs(duration-reference);
-  return reference>=30 && delta>0.5 && delta<=Math.min(7,reference*0.03) ? duration/reference : 1;
+  return lyricClock.scale(reference,duration);
 }
 export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, language, stream }) {
   const labels=recognitionLabels[language]||recognitionLabels.en;
@@ -237,14 +236,13 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const scale=lyricScale(result.reference,duration);
   const timed=React.useMemo(()=>{
     if(result.status!=="synced")return [];
-    const lines=scale===1?result.lines:result.lines.map(line=>({...line,time:line.time*scale,...(line.end?{end:line.end*scale}:{})}));
-    return withMusicNotes(lines,duration);
+    return withMusicNotes(result.lines,duration,scale);
   },[result,duration,scale]);
   const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
-  const [offset,setOffset]=useState(()=>Math.max(-30,Math.min(30,Number(localStorage.getItem(offsetKey))||0)));
-  useEffect(()=>setOffset(Math.max(-30,Math.min(30,Number(localStorage.getItem(offsetKey))||0))),[offsetKey]);
+  const [offset,setOffset]=useState(()=>lyricClock.offset(Number(localStorage.getItem(offsetKey))));
+  useEffect(()=>setOffset(lyricClock.offset(Number(localStorage.getItem(offsetKey)))),[offsetKey]);
   function adjust(value){
-    const next=Math.max(-30,Math.min(30,value));
+    const next=lyricClock.offset(value);
     setOffset(next);
     try{if(next)localStorage.setItem(offsetKey,String(next));else localStorage.removeItem(offsetKey)}catch{}
   }
@@ -263,7 +261,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       setLineIndex(index);
       const next=timed[index+1];
       if(next&&!audio.paused&&audio.playbackRate>0)
-        timer=setTimeout(sync,Math.max(16,Math.min(1500,(next.time-now)*1000/audio.playbackRate+2)));
+        timer=setTimeout(sync,lyricClock.delay(next.time,now,audio.playbackRate));
     }
     const events=["playing","pause","seeking","seeked","ratechange","waiting","timeupdate"];
     events.forEach(e=>audio.addEventListener(e,sync));
@@ -271,7 +269,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     sync();
     return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,sync));document.removeEventListener("visibilitychange",sync)};
   },[stream,timed,offset]);
-  const correction=offset+(progress-offset)*(1-1/scale);
+  const correction=lyricClock.correction(progress,offset,scale);
   const active=result.status==="synced"?(lineIndex??activeLyricLine(timed,progress-offset)):-1;
   const [scan,setScan]=useState(false);
   useEffect(()=>{setScan(false);},[stream,track.id]);
@@ -346,7 +344,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
       result.status === "synced" ? timed.map((line, index) => line.text
         ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line", "aria-current": index === active ? "true" : undefined,
-          onClick: () => seek(Math.max(0,line.time+offset)), children: line.text }, index)
+          onClick: () => seek(lyricClock.seek(line.time,offset)), children: line.text }, index)
         : JSX.jsx("div", { className: "lyrics-gap", "aria-current": index === active ? "true" : undefined }, index))
         : result.status === "plain" ? JSX.jsx("div", { className: "lyrics-plain", children: result.text })
         : JSX.jsxs("div", { className: "lyrics-status", role: "status", children: [
