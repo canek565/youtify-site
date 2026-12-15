@@ -259,3 +259,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","compact-player.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","quick-start.cjs"),bundle,backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","studio-start.cjs"),bundle,backendFile,path.join(runtime,"out","recording.js"),path.join(renderer,"native-bridge.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","studio-index.cjs"),path.join(runtime,"out","recording.js"),path.join(renderer,"native-bridge.js")]);
