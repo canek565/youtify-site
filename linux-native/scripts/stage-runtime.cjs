@@ -260,3 +260,6 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","quick-start.cjs"),bundle,backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","studio-start.cjs"),bundle,backendFile,path.join(runtime,"out","recording.js"),path.join(renderer,"native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","studio-index.cjs"),path.join(runtime,"out","recording.js"),path.join(renderer,"native-bridge.js")]);
+
+const playerCss=path.join(renderer,"assets","index-BNFnkNWZ.css");
+fs.writeFileSync(playerCss,fs.readFileSync(playerCss,"utf8").replace(".player-artist-button:hover {","button.player-artist-button:hover, button.player-artist-button:focus-visible { text-decoration:underline; color:var(--green)!important;"));
