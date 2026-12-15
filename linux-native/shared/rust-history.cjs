@@ -1,33 +1,79 @@
 const fs=require("node:fs");
 function batchLibrarySearch(state,key){
   const engine=playbackEngine();
-  if(!engine?.library_matches)return null;
-  const tracks=[...state.userData.recentTracks,...state.liked,...state.playlists.flatMap(list=>list.tracks)];
-  if(!tracks.length)return [];
-  const fields=[key];
-  const words=s=>searchTrackWords(s).join("");
-  for(const t of tracks){
-    fields.push(String(t.id).replaceAll("\0",""),words(canonicalTitle(t.title)),
-      words(canonicalArtist(t.artist)),words(trackAlbumName(t)));
+  if(!engine?.search_library_index)return null;
+  const groups=[state.userData.recentTracks,state.liked];
+  for(const playlist of state.playlists)groups.push(playlist.tracks);
+  let count=0;
+  for(const group of groups)count+=group.length;
+  const previous=batchLibrarySearch.snapshot;
+  function release(){
+    clearTimeout(batchLibrarySearch.timer);
+    batchLibrarySearch.snapshot=null;
+    engine.clear_library_index();
   }
-  const bytes=new TextEncoder().encode(fields.join("\0"));
-  if(bytes.length>16777216)return null;
+  if(!count||count>65536){release();return count?null:[];}
+  const encoder=new TextEncoder();
+  function unchanged(){
+    if(!previous||previous.engine!==engine||previous.profile!==state.activeProfileId||previous.fields.length!==count*5)return false;
+    let i=0;
+    const f=previous.fields;
+    for(const group of groups)for(let j=0;j<group.length;j++){
+      const t=group[j];
+      if(f[i++]!==t.id||f[i++]!==t.title||f[i++]!==t.artist||f[i++]!==t.album||f[i++]!==t.youtubeRecording?.album)return false;
+    }
+    return true;
+  }
+  if(!unchanged()){
+    release();
+    const fields=new Array(count*5);
+    const words=s=>searchTrackWords(s).join("");
+    let chunk="",i=0;
+    function flush(){
+      if(!chunk)return true;
+      const bytes=encoder.encode(chunk);
+      chunk="";
+      const ptr=engine.append_library_bytes(bytes.length);
+      if(!ptr)return false;
+      new Uint8Array(engine.memory.buffer,ptr,bytes.length).set(bytes);
+      return true;
+    }
+    for(const group of groups)for(const t of group){
+      fields[i++]=t.id;fields[i++]=t.title;fields[i++]=t.artist;fields[i++]=t.album;fields[i++]=t.youtubeRecording?.album;
+      chunk+=String(t.id).replaceAll("\0","")+"\0"+words(canonicalTitle(t.title))+"\0"+
+        words(canonicalArtist(t.artist))+"\0"+words(trackAlbumName(t))+"\0";
+      if(chunk.length>=16384&&!flush()){release();return null;}
+    }
+    if(!flush()||!engine.finish_library_index(count)){release();return null;}
+    batchLibrarySearch.snapshot={engine,profile:state.activeProfileId,fields};
+  }
+  clearTimeout(batchLibrarySearch.timer);
+  batchLibrarySearch.timer=setTimeout(release,30000);
+  const bytes=encoder.encode(key);
   const output=engine.prepare_library_items(32);
   const input=engine.prepare_library_search_text(bytes.length);
   if(!input||!output)return null;
   new Uint8Array(engine.memory.buffer,input,bytes.length).set(bytes);
-  const count=engine.library_matches(bytes.length,32);
-  if(count<0)return null;
-  const indices=new Uint32Array(engine.memory.buffer,output,count*2);
-  return Array.from({length:count},(_,i)=>tracks[indices[i*2]]);
+  const size=engine.search_library_index(bytes.length,32);
+  if(size<0)return null;
+  const indices=new Uint32Array(engine.memory.buffer,output,size*2);
+  const result=[];
+  let group=0,base=0;
+  for(let i=0;i<size;i++){
+    const row=indices[2*i];
+    while(row>=base+groups[group].length)base+=groups[group++].length;
+    result.push(groups[group][row-base]);
+  }
+  return result;
 }
 function nativeTasteHistory(state,played,key){
   const engine=playbackEngine();
   if(!engine?.merge_taste_history)return null;
   const valid=t=>t?.artist && t.title;
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(key)||"[]")}catch{return null}
+  let saved,raw;
+  try{raw=localStorage.getItem(key)||"[]";saved=JSON.parse(raw)}catch{return null}
   if(!Array.isArray(saved))return null;
+  const savedCount=saved.length;
   saved=saved.filter(valid);
   const recent=(state.userData.recentTracks||[]).filter(valid);
   const tracks=saved.concat(recent);
@@ -55,12 +101,15 @@ function nativeTasteHistory(state,played,key){
     return {id:t.id,title:t.title,artist:t.artist,album:t.album,platform:t.platform,
       durationMs:t.durationMs,youtubeId:t.youtubeId,mixGenre:t.mixGenre,plays};
   };
-  const storage=Array.from({length:size},(_,i)=>compact(rows[2*i],rows[2*i+1]));
+  const changed=!engine.search_library_index || savedCount!==saved.length || rows[n*4+1];
+  if(changed){
+    const storage=Array.from({length:size},(_,i)=>compact(rows[2*i],rows[2*i+1]));
+    try{const json=JSON.stringify(storage);if(json!==raw)localStorage.setItem(key,json)}catch{}
+  }
   const history=Array.from({length:rows[n*4]},(_,i)=>{
     const j=(n+i)*2,index=rows[j],plays=rows[j+1];
     return i<recent.length?{...tracks[index],plays}:compact(index,plays);
   });
-  try{localStorage.setItem(key,JSON.stringify(storage))}catch{}
   return history;
 }
 const file=process.argv[2];
