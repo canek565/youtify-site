@@ -252,3 +252,5 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","rust-edition.cjs"),bundle,recordingsFile,path.join(renderer,"native-bridge.js")]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","rust-history.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","rust-artist-search.cjs"),bundle]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","resource-use.cjs"),bundle,path.join(runtime,"out","audio-worker.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","player-caption.cjs"),bundle]);

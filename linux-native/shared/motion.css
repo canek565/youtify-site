@@ -74,3 +74,15 @@
 @keyframes youtify-menu-in { from { opacity: 0; scale: .98; translate: 0 -4px; } to { opacity: 1; scale: 1; translate: 0 0; } }
 @keyframes youtify-result-in { from { opacity: .55; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 @keyframes youtify-lyric-focus { from { opacity: .67; } to { opacity: 1; } }
+
+@media (min-width: 1024px) {
+  footer.player { grid-template-columns: minmax(0,1fr) clamp(280px,40vw,760px) minmax(0,1fr); }
+}
+.player .player-track-info { flex: 1; }
+.player .caption-window { display:block; min-width:0; overflow:hidden; text-overflow:clip; }
+.player .caption-content { display:flex; align-items:center; gap:5px; width:max-content; white-space:nowrap; }
+.player .caption-content .player-artist-button { max-width:none!important; flex:none; overflow:visible!important; }
+.player .player-left > button, .player .player-cover { flex-shrink:0; }
+@media (prefers-reduced-motion:reduce) {
+  .player .caption-window { overflow-x:auto; scrollbar-width:none; }
+}
