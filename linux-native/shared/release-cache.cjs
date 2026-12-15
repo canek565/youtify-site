@@ -13,22 +13,19 @@ async function albumFromTrack(release,request=fetch){
   const key=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");
   const track=await read("track/"+id);
   const albumId=track.album?.id;
-  if(!Number.isSafeInteger(albumId)||key(track.album.title)!==key(release.title))return [];
+  if(String(track.id)!==id||!Number.isSafeInteger(albumId)||key(track.album.title)!==key(release.title))return [];
   const album=await read("album/"+albumId);
   if(album.id!==albumId||key(album.title)!==key(release.title))return [];
   const rows=[...(album.tracks?.data||[])];
-  while(rows.length<album.nb_tracks && rows.length<2000){
-    const page=await read("album/"+albumId+"/tracks?limit=100&index="+rows.length);
+  while(true){
+    const next=processRows(3,{count:Number(album.nb_tracks)||0,size:rows.length});
+    if(next===null)break;
+    if(next<0)return [];
+    const page=await read("album/"+albumId+"/tracks?limit=100&index="+next);
     if(!page.data?.length)return [];
     rows.push(...page.data);
   }
-  if(!rows.some(t=>String(t.id)===id)||rows.length<2||rows.some(t=>!t.id||!t.artist?.name||!t.title))return [];
-  const result=rows.map(t=>({id:"dz:"+t.id,platform:"deezer",title:t.title,artist:t.artist.name,
-    artistNames:[t.artist.name],album:album.title,durationMs:t.duration*1000,artwork:album.cover_medium||album.cover,
-    externalUrl:t.link,previewUrl:t.preview,compilation:{id:"dz-album:"+albumId,artist:album.artist?.name,title:album.title}}));
-  const credits=t=>[...new Set([t.artist?.name,...(t.contributors||[]).map(c=>c.name)].filter(Boolean))];
-  result.find(t=>t.id==="dz:"+id).artistNames=credits(track);
-  return result;
+  return processRows(0,{album,track,rows});
 }
 function cachedRelease(release,load){
   const key=JSON.stringify([release.id,release.title,release.seedTrack?.id]);
@@ -64,7 +61,7 @@ module.exports.credits=async function(release){
           if(!res.ok)continue;
           const t=await res.json();
           if("dz:"+t.id!==item.id||!t.contributors)continue;
-          out[i]={...item,creditsChecked:true,artistNames:[...new Set([item.artist,...t.contributors.map(c=>c.name).filter(Boolean)])]};
+          out[i]={...item,creditsChecked:true,artistNames:processRows(1,{name:item.artist,track:t})};
         }catch{}
       }
     }
@@ -76,3 +73,17 @@ module.exports.credits=async function(release){
   try{return await work}finally{enrichment.delete(key)}
 };
 
+
+let engine;
+function processRows(op,input){
+  if(!engine)engine=new WebAssembly.Instance(new WebAssembly.Module(
+    require("node:fs").readFileSync(require("node:path").join(__dirname,"catalog-backend.wasm")))).exports;
+  const bytes=Buffer.from(JSON.stringify(input));
+  const ptr=engine.reserve(bytes.length);
+  if(!ptr)throw Error("Catalog too large");
+  new Uint8Array(engine.memory.buffer,ptr,bytes.length).set(bytes);
+  const len=engine.release_data(op);
+  if(!len)throw Error("Invalid catalog response");
+  return JSON.parse(Buffer.from(engine.memory.buffer,engine.output(),len).toString("utf8"));
+}
+module.exports.processRows=processRows;
