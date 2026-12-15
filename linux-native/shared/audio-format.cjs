@@ -46,76 +46,77 @@ function selectAudioFormats(formats, preferred) {
 
 const extractorHedgeDelay = engine?.playback_hedge_delay?.(1) ?? 95;
 
-function waitForAudioBytes(stream, signal, timeout = engine?.audio_probe_timeout?.() ?? 1500) {
-  if (stream.readableLength > 0) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const cleanup = () => {
+function waitForAudioBytes(stream, signal, timeout = engine.audio_probe_timeout()) {
+  return new Promise((resolve,reject)=>{
+    let timer,done=false;
+    function finish(error){
+      if(done)return;
+      done=true;
       clearTimeout(timer);
-      stream.off("readable", readable);
-      stream.off("end", closed);
-      stream.off("close", closed);
-      stream.off("error", fail);
-      signal?.removeEventListener("abort", aborted);
-    };
-    const fail = error => {
-      cleanup();
-      stream.destroy();
-      reject(error);
-    };
-    const closed = () => fail(new Error("Audio stream ended before sending data"));
-    const aborted = () => fail(signal.reason);
-    const readable = () => {
-      if (!stream.readableLength) return;
-      cleanup();
-      resolve();
-    };
-    const timer = setTimeout(() => fail(new Error("Audio stream sent no data")), timeout);
-    stream.on("readable", readable);
-    stream.once("end", closed);
-    stream.once("close", closed);
-    stream.once("error", fail);
-    signal?.addEventListener("abort", aborted, { once: true });
-    if (signal?.aborted) aborted();
-    else if (stream.destroyed || stream.readableEnded) closed();
-    else readable();
+      stream.off("readable",check);
+      stream.off("end",closed);
+      stream.off("close",closed);
+      stream.off("error",finish);
+      signal?.removeEventListener("abort",check);
+      if(error){stream.destroy(); reject(error);}
+      else resolve();
+    }
+    function probe(end,expired){
+      switch(engine.probe_audio(!!signal?.aborted,stream.readableLength,end,expired)){
+        case 1:return finish();
+        case 2:return finish(signal.reason || new Error("Aborted"));
+        case 3:return finish(new Error("Audio stream ended before sending data"));
+        case 4:return finish(new Error("Audio stream sent no data"));
+      }
+    }
+    function check(){probe(stream.destroyed||stream.readableEnded,false)}
+    function closed(){probe(true,false)}
+    timer=setTimeout(()=>probe(false,true),timeout);
+    stream.on("readable",check);
+    stream.once("end",closed);
+    stream.once("close",closed);
+    stream.once("error",finish);
+    signal?.addEventListener("abort",check,{once:true});
+    check();
   });
 }
 
-async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay = engine?.playback_hedge_delay?.(0) ?? 40) {
-  const [primary, alternate] = formats;
+async function firstResponsiveFormat(formats, open, discard, signal, alternateDelay=engine.playback_hedge_delay(0)){
   signal?.throwIfAborted();
-  if (!primary) throw new Error("No matching audio format");
-  if (!alternate) return open(primary, signal);
-
-  const controllers = [new AbortController(), new AbortController()];
-  let winner;
-  function attempt(format, index) {
-    const attemptSignal = signal ? AbortSignal.any([signal, controllers[index].signal]) : controllers[index].signal;
-    attemptSignal.throwIfAborted();
-    return open(format, attemptSignal).then(url => {
-      if (winner || attemptSignal.aborted) {
-        discard(url);
-        throw new Error("Another audio format was selected");
+  if(!formats[0])throw new Error("No matching audio format");
+  if(!formats[1])return open(formats[0],signal);
+  return new Promise((resolve,reject)=>{
+    let state=engine.format_start(true);
+    const controllers=[],errors=[];
+    const timer=setTimeout(()=>step(0,0),alternateDelay);
+    function stop(){
+      clearTimeout(timer);
+      signal?.removeEventListener("abort",abort);
+    }
+    function abort(){step(0,3)}
+    function step(lane,event,value){
+      const result=engine.format_event(state,lane,event);
+      state=result&255;
+      if(event===2)errors[lane]=value;
+      switch(result>>>8){
+        case 1:clearTimeout(timer); start(1); break;
+        case 2:stop(); controllers[1-lane]?.abort(); resolve(value); break;
+        case 3:discard(value); break;
+        case 4:stop(); reject(new AggregateError(errors,"No responsive audio format")); break;
+        case 5:stop(); controllers.forEach(c=>c.abort()); reject(signal.reason); break;
       }
-      winner = url;
-      controllers[1 - index].abort();
-      return url;
-    });
-  }
-  let timer;
-  try {
-    const first = attempt(primary, 0);
-    const second = Promise.race([
-      first.then(() => false, () => true),
-      new Promise(resolve => { timer = setTimeout(() => resolve(true), alternateDelay); })
-    ]).then(needed => {
-      if (!needed) throw new Error("Alternate audio unnecessary");
-      return attempt(alternate, 1);
-    });
-    return await Promise.any([first, second]);
-  } finally {
-    clearTimeout(timer);
-  }
+    }
+    async function start(lane){
+      const c=controllers[lane]=new AbortController();
+      let url;
+      try{url=await open(formats[lane],signal ? AbortSignal.any([signal,c.signal]) : c.signal);}
+      catch(error){step(lane,2,error);return;}
+      step(lane,1,url);
+    }
+    signal?.addEventListener("abort",abort,{once:true});
+    start(0);
+  });
 }
 
 module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay, waitForAudioBytes };
+

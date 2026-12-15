@@ -1,0 +1,21 @@
+const assert=require("node:assert/strict");
+const {PassThrough}=require("node:stream");
+const {firstResponsiveFormat:race,waitForAudioBytes:probe}=require(require("node:path").resolve(process.argv[2],"audio-format.cjs"));
+(async()=>{
+ const formats=[1,2], dropped=[];
+ const drop=v=>dropped.push(v);
+ let late;
+ const slow=()=>new Promise(r=>late=r);
+ assert.equal(await race(formats,i=>i===1?slow():2,drop,null,2),2);
+ late(1);await new Promise(setImmediate);assert.deepEqual(dropped,[1]);
+ await assert.rejects(race(formats,()=>{throw Error("unavailable")},drop),AggregateError);
+ const c=new AbortController();
+ const r=race(formats,slow,drop,c.signal,100);
+ c.abort();await assert.rejects(r,{name:"AbortError"});late(3);
+ await new Promise(setImmediate);assert.deepEqual(dropped,[1,3]);
+ const empty=new PassThrough();await assert.rejects(probe(empty,null,10),/no data/);
+ assert.ok(empty.destroyed);
+ const bytes=new PassThrough();bytes.write("ready");await probe(bytes);
+ assert.equal(bytes.read().toString(),"ready");bytes.destroy();
+ console.log("Transport passed");
+})();

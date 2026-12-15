@@ -256,3 +256,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","player-caption.cjs"),bundle]);
 fs.copyFileSync(path.join(root,"shared","audio-requests.cjs"),path.join(runtime,"out","audio-requests.cjs"));
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","playback-cost.cjs"),bundle,path.join(runtime,"out","audio-worker.js")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","compact-player.cjs"),bundle]);

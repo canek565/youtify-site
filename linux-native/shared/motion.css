@@ -86,3 +86,6 @@
 @media (prefers-reduced-motion:reduce) {
   .player .caption-window { overflow-x:auto; scrollbar-width:none; }
 }
+.player .player-left { gap:8px; }
+.player .player-track-info { flex:0 1 auto; width:max-content; max-width:clamp(180px,17vw,300px); min-width:0; }
+.player .player-left > button + button { margin-left:-4px; }
