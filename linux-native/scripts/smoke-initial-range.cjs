@@ -34,3 +34,24 @@ function response(statusCode, headers) {
   full.destroy();
   console.log("Prepared audio serves a bounded initial read without another upstream request");
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+const engine = require(path.join(path.dirname(path.resolve(process.argv[2])), "track-engine.cjs"));
+function encode(text) {
+  const bytes = Buffer.from(text);
+  const ptr = engine.media_buffer(bytes.length);
+  new Uint8Array(engine.memory.buffer,ptr,bytes.length).set(bytes);
+}
+for(const bad of ["bytes=-","bytes=9-2","bytes=0-9007199254740992","bytes=0-2,4-6"]) {
+  encode(bad);
+  assert.equal(engine.media_delay(1),0);
+}
+for(const value of ["cookie:abc","Origin:x\r\nCookie:x"]) {
+  encode(value);
+  assert.equal(engine.media_header_allowed(),0);
+}
+encode("User-Agent:player");
+assert.equal(engine.media_header_allowed(),1);
+for(const content of ["bytes 0-5/10","bytes 1-5/10","bytes 0-4/*"]) {
+  encode(["bytes=0-3",content,"5"].join("\0"));
+  assert.equal(engine.media_reuse(206),0);
+}

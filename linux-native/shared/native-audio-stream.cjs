@@ -10,15 +10,29 @@ const helper = process.platform === "win32" ? path.join(__dirname, "youtify-audi
   linuxArchitecture && path.join(__dirname, "..", "..", "youtify-linux-" + linuxArchitecture);
 const MAX_HEADERS = 32 * 1024;
 
+function mediaInput(text) {
+  const bytes=Buffer.byteLength(text);
+  if(bytes>MAX_HEADERS)return false;
+  const pointer=engine.media_buffer(bytes);
+  if(!pointer)return false;
+  Buffer.from(engine.memory.buffer,pointer,bytes).write(text);
+  return true;
+}
+function mediaDelay(range){
+  return mediaInput(range || "") ? engine.media_delay(process.platform==="win32") : 0;
+}
 function openNativeAudio(target, range, signal) {
   if (!helper) return Promise.reject(new Error("Native audio stream unavailable"));
   signal?.throwIfAborted();
   const url = new URL(target.url);
   if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid media URL");
-  const fields = Object.entries(target.headers || {}).filter(([key, value]) =>
-    /^(user-agent|referer|origin|accept)$/i.test(key) && typeof value === "string" && !/[\x00-\x1f\x7f]/.test(value));
-  if (range && /^bytes=\d*-\d*$/.test(range)) fields.push(["Range", range]);
-  else if (range) throw new Error("Unsupported audio byte range");
+  const fields = Object.entries(target.headers || {}).filter(([key,value]) =>
+    typeof value==="string" && !key.includes(":") &&
+    mediaInput(key+":"+value) && engine.media_header_allowed());
+  if(range){
+    if(!mediaDelay(range))throw new Error("Unsupported audio byte range");
+    fields.push(["Range",range]);
+  }
   const request = [url.href, ...fields.map(([name, value]) => name + ": " + value), "", ""].join("\n");
   if (Buffer.byteLength(request) > MAX_HEADERS) throw new Error("Audio request headers too long");
   return new Promise((resolve, reject) => {
@@ -61,7 +75,7 @@ function openNativeAudio(target, range, signal) {
     function readHeaders() {
       let chunk;
       while ((chunk = body.read()) !== null) {
-        pending = Buffer.concat([pending, chunk]);
+        pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
         const split = pending.indexOf("\n\n");
         if (split < 0) {
           if (pending.length > MAX_HEADERS) fail(new Error("Native audio headers too long"));
@@ -98,28 +112,17 @@ function openNativeAudio(target, range, signal) {
 
 function preparedAudioAction(response, range) {
   if (!response || response.destroyed || response.readableEnded) return 0;
-  const span = response.headers["content-range"]?.match(/^bytes 0-(\d+)\/(\d+)$/);
-  const length = /^\d+$/.test(response.headers["content-length"] || "") ? Number(response.headers["content-length"]) : -1;
-  const total = span ? Number(span[2]) : response.statusCode === 200 ? length : -1;
-  const end = span ? Number(span[1]) : total - 1;
-  const bounded = /^bytes=0-(\d+)$/.exec(range || "");
-  const kind = !range ? 0 : range === "bytes=0-" ? 1 : bounded ? 2 : 3;
-  const requested = bounded ? Number(bounded[1]) : -1;
-  if (kind === 2 && (!Number.isSafeInteger(total) || !Number.isSafeInteger(end) || !Number.isSafeInteger(requested))) return 0;
-  const action = engine?.prepared_audio_action?.(response.statusCode, kind, end, total, requested);
-  if (action !== undefined) return action;
-  if (kind === 2 && requested >= 0 && requested <= end && end < total) {
-    return response.statusCode === 206 && requested === end ? 1 : 3;
-  }
-  const full = response.statusCode === 200 || Boolean(span && end + 1 === total);
-  const reuse = kind === 0 ? full : kind === 1 || kind === 2 && Boolean(span) && end === requested;
-  return !reuse ? 0 : kind === 0 && response.statusCode === 206 ? 2 : 1;
+  const headers=response.headers;
+  const fields=[range||"",headers["content-range"]||"",headers["content-length"]||""];
+  if(fields.some(field=>typeof field!=="string" || field.includes("\0")))return 0;
+  return mediaInput(fields.join("\0")) ? engine.media_reuse(response.statusCode) : 0;
 }
 
 function preparedAudioPrefix(response, range, head = false) {
-  const last = Number(range.slice("bytes=0-".length));
-  const total = response.headers["content-range"]?.split("/")[1] ?? response.headers["content-length"];
-  const length = last + 1;
+  const length=mediaInput(range) && engine.media_prefix_size();
+  if(!length)throw new Error("Invalid audio prefix");
+  const last=length-1;
+  const total=response.headers["content-range"]?.split("/")[1] ?? response.headers["content-length"];
   async function* prefix() {
     let remaining = length;
     for await (const chunk of response) {
@@ -140,9 +143,7 @@ function preparedAudioPrefix(response, range, head = false) {
 }
 
 function audioTransportHedge(range) {
-  const initial = !range || range.startsWith("bytes=0-");
-  const windows = process.platform === "win32";
-  return engine?.audio_transport_hedge?.(windows, initial) ?? (windows ? initial ? 55 : 140 : initial ? 70 : 150);
+  return mediaDelay(range) || 150;
 }
-
 module.exports = { openNativeAudio, preparedAudioAction, preparedAudioPrefix, audioTransportHedge };
+
