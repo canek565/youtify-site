@@ -264,3 +264,4 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 const playerCss=path.join(renderer,"assets","index-BNFnkNWZ.css");
 fs.writeFileSync(playerCss,fs.readFileSync(playerCss,"utf8").replace(".player-artist-button:hover {","button.player-artist-button:hover, button.player-artist-button:focus-visible { text-decoration:underline; color:var(--green)!important;"));
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","player150.cjs"),bundle,backendFile]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","navigation150.cjs"),bundle]);
