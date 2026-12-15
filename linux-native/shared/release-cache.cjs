@@ -45,7 +45,7 @@ function cachedRelease(release,load){
 module.exports={albumFromTrack,cachedRelease};
 
 const enrichment=new Map();
-exports.credits=async function(release){
+module.exports.credits=async function(release){
   const rows=await cachedRelease({...release,id:"from-track"},()=>albumFromTrack(release));
   if(!rows.length || !/^Various Artists$/i.test(rows[0].compilation.artist))return rows;
   const key=rows[0].compilation.id;
