@@ -4,7 +4,7 @@ const cache = new Map();
 
 export function parseSyncedLyrics(lrc) {
   if (typeof lrc !== "string") return [];
-  const offset = Number(lrc.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1] ?? 0) / 1000;
+  const offset = -Number(lrc.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1] ?? 0) / 1000;
   const parsed = parseLrcRows(lrc, offset);
   if (parsed) return parsed.some(line => line.text) ? parsed : [];
   const lines = [];
@@ -216,7 +216,37 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const { expanded, close, collapse, toggleExpanded } = display;
   const expandLabel = tr(expanded ? "Свернуть текст" : "Текст на весь экран");
   const timed=React.useMemo(()=>result.status==="synced"?withMusicNotes(result.lines,track.durationMs/1000):[],[result,track.durationMs]);
-  const active = result.status === "synced" ? activeLyricLine(timed, progress) : -1;
+  const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
+  const [offset,setOffset]=useState(()=>Math.max(-30,Math.min(30,Number(localStorage.getItem(offsetKey))||0)));
+  function adjust(value){
+    const next=Math.max(-30,Math.min(30,value));
+    setOffset(next);
+    try{if(next)localStorage.setItem(offsetKey,String(next));else localStorage.removeItem(offsetKey)}catch{}
+  }
+  const [lineIndex,setLineIndex]=useState(null);
+  useEffect(()=>{
+    if(!stream||!timed.length){setLineIndex(null);return}
+    const audio=Array.from(document.querySelectorAll("audio")).find(a=>a.currentSrc===stream||a.src===stream)
+      ||Array.from(document.querySelectorAll("audio")).find(a=>!a.paused);
+    if(!audio){setLineIndex(null);return}
+    let timer;
+    function sync(){
+      clearTimeout(timer);
+      if(document.hidden||!audio.currentSrc){setLineIndex(null);return}
+      const now=audio.currentTime-offset;
+      const index=activeLyricLine(timed,now);
+      setLineIndex(index);
+      const next=timed[index+1];
+      if(next&&!audio.paused&&audio.playbackRate>0)
+        timer=setTimeout(sync,Math.max(16,Math.min(1500,(next.time-now)*1000/audio.playbackRate+2)));
+    }
+    const events=["playing","pause","seeking","seeked","ratechange","waiting","timeupdate"];
+    events.forEach(e=>audio.addEventListener(e,sync));
+    document.addEventListener("visibilitychange",sync);
+    sync();
+    return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,sync));document.removeEventListener("visibilitychange",sync)};
+  },[stream,timed,offset]);
+  const active=result.status==="synced"?(lineIndex??activeLyricLine(timed,progress-offset)):-1;
   const [scan,setScan]=useState(false);
   useEffect(()=>{setScan(false);},[stream,track.id]);
   useEffect(()=>{
@@ -272,6 +302,10 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     JSX.jsxs("header", { className: "lyrics-header", children: [
       JSX.jsxs("div", { children: [JSX.jsx("strong", { children: title }), JSX.jsx("small", { children: result.automatic ? artist+" · "+labels[4] : artist })] }),
       JSX.jsxs("div", { className: "lyrics-actions", children: [
+        result.status==="synced" && [-1,0,1].map(step=>{
+          const labels=({ru:["Раньше","Сбросить","Позже"],uk:["Раніше","Скинути","Пізніше"],fr:["Avancer","Réinitialiser","Retarder"],it:["Anticipa","Ripristina","Ritarda"],pl:["Wcześniej","Resetuj","Później"],de:["Früher","Zurücksetzen","Später"],es:["Antes","Restablecer","Después"]})[language]||["Earlier","Reset","Later"];
+          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?offset+step*0.25:0),children:step<0?"−":step>0?"+":(offset>0?"+":"")+offset.toFixed(2)+" s"},step)
+        }),
         JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
           "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:
           JSX.jsx("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.8,
@@ -286,7 +320,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
       result.status === "synced" ? timed.map((line, index) => line.text
         ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line", "aria-current": index === active ? "true" : undefined,
-          onClick: () => seek(line.time), children: line.text }, index)
+          onClick: () => seek(Math.max(0,line.time+offset)), children: line.text }, index)
         : JSX.jsx("div", { className: "lyrics-gap", "aria-current": index === active ? "true" : undefined }, index))
         : result.status === "plain" ? JSX.jsx("div", { className: "lyrics-plain", children: result.text })
         : JSX.jsxs("div", { className: "lyrics-status", role: "status", children: [
