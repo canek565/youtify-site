@@ -2,7 +2,7 @@
 const cache=new Map();
 async function albumFromTrack(release,request=fetch){
   const id=/^dz:(\d{1,16})$/.exec(release.seedTrack?.id)?.[1];
-  if(!id)return [];
+  const route=processRows(7,{seed:id});if(!route)return [];
   const read=async route=>{
     const r=await request("https://api.deezer.com/"+route,{signal:AbortSignal.timeout(3500)});
     if(!r.ok)throw Error("Catalog unavailable");
@@ -11,11 +11,13 @@ async function albumFromTrack(release,request=fetch){
     return data;
   };
   const key=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");
-  const track=await read("track/"+id);
-  const albumId=track.album?.id;
-  if(String(track.id)!==id||!Number.isSafeInteger(albumId)||key(track.album.title)!==key(release.title))return [];
-  const album=await read("album/"+albumId);
-  if(album.id!==albumId||key(album.title)!==key(release.title))return [];
+  const track=await read(route);
+  const query={seed:id,title:key(release.title),track:{id:track.id,album:{id:track.album?.id}},trackTitle:key(track.album?.title)};
+  const albumRoute=processRows(7,query);
+  if(!albumRoute)return [];
+  const album=await read(albumRoute);
+  const albumId=processRows(7,{...query,album:{id:album.id},albumTitle:key(album.title)});
+  if(!albumId)return [];
   const rows=[...(album.tracks?.data||[])];
   while(true){
     const next=processRows(3,{count:Number(album.nb_tracks)||0,size:rows.length});
@@ -44,19 +46,20 @@ module.exports={albumFromTrack,cachedRelease};
 const enrichment=new Map();
 module.exports.credits=async function(release){
   const rows=await cachedRelease({...release,id:"from-track"},()=>albumFromTrack(release));
-  if(!rows.length || !/^Various Artists$/i.test(rows[0].compilation.artist))return rows;
-  const key=rows[0].compilation.id;
+  const plan=processRows(8,rows);
+  if(!plan?.jobs.length)return rows;
+  const {key,jobs}=plan;
   if(enrichment.has(key))return enrichment.get(key);
-  if(enrichment.size>=2||rows.length>36)return rows;
+  if(enrichment.size>=2)return rows;
   const work=(async()=>{
     const out=rows.slice();
     let next=0;
     async function worker(){
-      while(next<out.length){
-        const i=next++,item=out[i];
-        if(item.artistNames.length>1||item.creditsChecked)continue;
+      while(next<jobs.length){
+        const {index:i,route}=jobs[next++],item=out[i];
+        
         try{
-          const res=await fetch("https://api.deezer.com/track/"+item.id.slice(3),{signal:AbortSignal.timeout(2400)});
+          const res=await fetch("https://api.deezer.com/"+route,{signal:AbortSignal.timeout(2400)});
           if(res.status===429)return;
           if(!res.ok)continue;
           const t=await res.json();

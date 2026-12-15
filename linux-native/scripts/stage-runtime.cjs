@@ -266,3 +266,4 @@ fs.writeFileSync(playerCss,fs.readFileSync(playerCss,"utf8").replace(".player-ar
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","player150.cjs"),bundle,backendFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","navigation150.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","release151.cjs"),path.join(runtime,"out")]);
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","profile152.cjs"),path.join(runtime,"out","soundcloud-catalog.cjs")]);
