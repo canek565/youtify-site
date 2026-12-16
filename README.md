@@ -1,4 +1,22 @@
-# Youtify — сайт
+# Youtify
+
+Музыкальный плеер для Windows и Linux. Ищите музыку, собирайте плейлисты, слушайте персональные миксы и следите за текстом песни во время воспроизведения.
+
+## Скачать Youtify 1.5.7
+
+| Система | Загрузка | Установка |
+| --- | --- | --- |
+| Windows x64 | [Youtify-Setup.exe](https://github.com/canek565/youtify-site/releases/download/v1.5.7/Youtify-Setup.exe) | Запустите установщик. |
+| Linux x86_64 и ARM64 | [Youtify-Linux-1.5.7.tar.gz](https://github.com/canek565/youtify-site/releases/download/v1.5.7/Youtify-Linux-1.5.7.tar.gz) | Распакуйте архив в отдельную папку и выполните `bash install-linux.sh` в ней без sudo. |
+
+Если Youtify уже установлен, откройте **Настройки → Проверить обновления**.
+
+[Все выпуски и контрольные суммы](https://github.com/canek565/youtify-site/releases) · [Сайт Youtify](https://youtify-site.vercel.app/)
+
+
+---
+
+## О сайте
 
 Сайт для приложения **Youtify** (смесь YouTube Music и Spotify). Стиль и палитра повторяют десктопное приложение: тёмная тема, красный акцент, шрифт Manrope.
 
