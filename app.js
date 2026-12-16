@@ -39,11 +39,11 @@ const STRINGS = {
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     title1: "All your music.",
     title2: "One app.",
-    desc: "Search Spotify, YouTube Music and Deezer from one music player. Build playlists, find studio recordings and revisit your favorite tracks.",
+    desc: "A music player for Windows and Linux. Build playlists, explore personalized mixes and follow along with synced lyrics.",
     hint: "64-bit Windows 10 or 11 · 55 MB · no account required",
     features: "What you can do",
     f1: "Search across services",
-    f1d: "Find tracks from YouTube Music and Deezer in one search. You can also enable Spotify search in Settings.",
+    f1d: "Search Spotify, YouTube Music, Deezer and SoundCloud in one place.",
     f2: "Keep your library on your device",
     f2d: "Your local profile keeps your playlists, liked tracks and listening history together.",
     f3: "Play your playlists in order",
@@ -67,7 +67,7 @@ const STRINGS = {
     heroPlaylist: "Night drive",
     heroLibrary: "Your library",
     pageTitle: "Youtify — music without borders",
-    pageDesc: "Download Youtify for Windows and Linux. Search Spotify, YouTube Music and Deezer, organize playlists and listen to studio recordings.",
+    pageDesc: "Youtify — A music player for Windows and Linux. Build playlists, explore personalized mixes and follow along with synced lyrics.",
     languageButton: "Change language"
   },
   uk: {
@@ -96,11 +96,11 @@ const STRINGS = {
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     title1: "Уся музика.",
     title2: "Один застосунок.",
-    desc: "Шукай музику в Spotify, YouTube Music і Deezer з одного програвача. Створюй плейлисти, знаходь студійні записи й повертайся до улюблених треків.",
+    desc: "Музичний програвач для Windows і Linux. Створюй плейлисти, відкривай персональні мікси та читай текст у такт музиці.",
     hint: "64-бітна Windows 10 або 11 · 55 МБ · без реєстрації",
     features: "Можливості застосунку",
     f1: "Пошук у кількох сервісах",
-    f1d: "Знаходь треки з YouTube Music і Deezer в одному пошуку. Пошук у Spotify можна ввімкнути в налаштуваннях.",
+    f1d: "Шукай треки у Spotify, YouTube Music, Deezer і SoundCloud одним запитом.",
     f2: "Медіатека на твоєму пристрої",
     f2d: "Плейлисти, улюблені треки й історія прослуховування зберігаються в локальному профілі.",
     f3: "Треки у твоєму порядку",
@@ -124,7 +124,7 @@ const STRINGS = {
     heroPlaylist: "Нічна поїздка",
     heroLibrary: "Твоя медіатека",
     pageTitle: "Youtify — музика без меж",
-    pageDesc: "Завантаж Youtify для Windows і Linux. Шукай музику в Spotify, YouTube Music і Deezer, впорядковуй плейлисти й слухай студійні записи.",
+    pageDesc: "Youtify — Музичний програвач для Windows і Linux. Створюй плейлисти, відкривай персональні мікси та читай текст у такт музиці.",
     languageButton: "Змінити мову"
   },
   ru: {
@@ -153,11 +153,11 @@ const STRINGS = {
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     title1: "Вся музыка.",
     title2: "Одно приложение.",
-    desc: "Ищи музыку в Spotify, YouTube Music и Deezer из одного плеера. Собирай плейлисты, находи студийные записи и возвращайся к любимым трекам.",
+    desc: "Музыкальный плеер для Windows и Linux. Создавай плейлисты, открывай персональные миксы и следи за текстом в такт музыке.",
     hint: "64-битная Windows 10 или 11 · 55 МБ · без регистрации",
     features: "Возможности приложения",
     f1: "Поиск по нескольким сервисам",
-    f1d: "Находи треки из YouTube Music и Deezer в одном поиске. Поиск в Spotify можно включить в настройках.",
+    f1d: "Ищи треки в Spotify, YouTube Music, Deezer и SoundCloud одним запросом.",
     f2: "Медиатека на твоём устройстве",
     f2d: "Плейлисты, любимые треки и история прослушивания хранятся в локальном профиле.",
     f3: "Слушай плейлисты по порядку",
@@ -181,7 +181,7 @@ const STRINGS = {
     heroPlaylist: "Ночная поездка",
     heroLibrary: "Твоя медиатека",
     pageTitle: "Youtify — музыка без границ",
-    pageDesc: "Скачай Youtify для Windows и Linux. Ищи музыку в Spotify, YouTube Music и Deezer, настраивай порядок треков в плейлистах и слушай студийные записи.",
+    pageDesc: "Youtify — Музыкальный плеер для Windows и Linux. Создавай плейлисты, открывай персональные миксы и следи за текстом в такт музыке.",
     languageButton: "Сменить язык"
   }
 };
@@ -213,11 +213,11 @@ Object.assign(STRINGS, {
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     "title1": "Cała Twoja muzyka.",
     "title2": "Jedna aplikacja.",
-    "desc": "Wyszukaj Spotify, YouTube Music i Deezer z jednego odtwarzacza muzycznego. Twórz playlisty, znajduj nagrania studyjne i wracaj do swoich ulubionych utworów.",
+    "desc": "Odtwarzacz muzyki na Windows i Linux. Twórz playlisty, odkrywaj miksy dla siebie i śledź tekst w rytm muzyki.",
     "hint": "64-bitowy Windows 10 lub 11 · konto nie jest wymagane",
     "features": "Co możesz zrobić",
     "f1": "Szukaj w usługach",
-    "f1d": "Znajdź utwory z YouTube Music i Deezer w jednym wyszukiwaniu. Możesz także włączyć wyszukiwanie Spotify w Ustawieniach.",
+    "f1d": "Wyszukuj utwory jednocześnie w Spotify, YouTube Music, Deezer i SoundCloud.",
     "f2": "Trzymaj swoją bibliotekę na swoim urządzeniu",
     "f2d": "Twój profil lokalny przechowuje razem Twoje playlisty, polubione utwory i historię słuchania.",
     "f3": "Odtwarzaj swoje playlisty w odpowiedniej kolejności",
@@ -241,7 +241,7 @@ Object.assign(STRINGS, {
     "heroPlaylist": "Nocna przejażdżka",
     "heroLibrary": "Twoja biblioteka",
     "pageTitle": "Youtify — muzyka bez granic",
-    "pageDesc": "Pobierz Youtify na Windows i Linux. Przeszukuj Spotify, YouTube Music i Deezer, organizuj playlisty i słuchaj nagrań studyjnych.",
+    "pageDesc": "Youtify — Odtwarzacz muzyki na Windows i Linux. Twórz playlisty, odkrywaj miksy dla siebie i śledź tekst w rytm muzyki.",
     "languageButton": "Zmień język"
   },
   "de": {
@@ -270,11 +270,11 @@ Object.assign(STRINGS, {
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     "title1": "All deine Musik.",
     "title2": "Eine App.",
-    "desc": "Durchsuchen Sie Spotify, YouTube Music und Deezer von einem Musikplayer aus. Erstellen Sie Wiedergabelisten, finden Sie Studioaufnahmen und hören Sie sich Ihre Lieblingstitel noch einmal an.",
+    "desc": "Musikplayer für Windows und Linux. Erstelle Playlists, entdecke persönliche Mixe und lies Songtexte synchron zur Musik mit.",
     "hint": "Windows 10 oder 11 (64 Bit) · kein Konto erforderlich",
     "features": "Was Sie tun können",
     "f1": "Suchen Sie dienstübergreifend",
-    "f1d": "Finden Sie Titel von YouTube Music und Deezer in einer Suche. Sie können die Spotify-Suche auch in den Einstellungen aktivieren.",
+    "f1d": "Durchsuche Spotify, YouTube Music, Deezer und SoundCloud mit einer einzigen Anfrage.",
     "f2": "Behalten Sie Ihre Bibliothek auf Ihrem Gerät",
     "f2d": "Ihr lokales Profil speichert Ihre Playlists, Lieblingstitel und Ihren Hörverlauf.",
     "f3": "Spielen Sie Ihre Playlists der Reihe nach ab",
@@ -298,7 +298,7 @@ Object.assign(STRINGS, {
     "heroPlaylist": "Nachtfahrt",
     "heroLibrary": "Ihre Bibliothek",
     "pageTitle": "Youtify – Musik ohne Grenzen",
-    "pageDesc": "Laden Sie Youtify für Windows und Linux herunter. Durchsuchen Sie Spotify, YouTube Music und Deezer, organisieren Sie Wiedergabelisten und hören Sie sich Studioaufnahmen an.",
+    "pageDesc": "Youtify — Musikplayer für Windows und Linux. Erstelle Playlists, entdecke persönliche Mixe und lies Songtexte synchron zur Musik mit.",
     "languageButton": "Sprache ändern"
   },
   "es": {
@@ -327,11 +327,11 @@ Object.assign(STRINGS, {
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER",
     "title1": "Toda tu música.",
     "title2": "Una aplicación.",
-    "desc": "Busque Spotify, YouTube Music y Deezer desde un solo reproductor de música. Crea listas de reproducción, encuentra grabaciones de estudio y vuelve a visitar tus pistas favoritas.",
+    "desc": "Reproductor de música para Windows y Linux. Crea listas, descubre mezclas personalizadas y sigue la letra al ritmo de la música.",
     "hint": "Windows 10 u 11 de 64 bits · no se requiere cuenta",
     "features": "que puedes hacer",
     "f1": "Buscar entre servicios",
-    "f1d": "Encuentra pistas de YouTube Music y Deezer en una sola búsqueda. También puedes habilitar la búsqueda de Spotify en Configuración.",
+    "f1d": "Busca canciones en Spotify, YouTube Music, Deezer y SoundCloud a la vez.",
     "f2": "Mantenga su biblioteca en su dispositivo",
     "f2d": "Su perfil local mantiene juntos sus listas de reproducción, las pistas que le gustan y el historial de escucha.",
     "f3": "Reproduce tus listas de reproducción en orden",
@@ -355,11 +355,11 @@ Object.assign(STRINGS, {
     "heroPlaylist": "viaje nocturno",
     "heroLibrary": "Tu biblioteca",
     "pageTitle": "Youtify: música sin fronteras",
-    "pageDesc": "Descarga Youtify para Windows y Linux. Busque en Spotify, YouTube Music y Deezer, organice listas de reproducción y escuche grabaciones de estudio.",
+    "pageDesc": "Youtify — Reproductor de música para Windows y Linux. Crea listas, descubre mezclas personalizadas y sigue la letra al ritmo de la música.",
     "languageButton": "Cambiar idioma"
   }
 });
-Object.assign(STRINGS,{"fr":{"chooseDistro":"Choisir une distribution","chooseHint":"Sélectionnez votre distribution Linux pour afficher les étapes.","closeDialog":"Fermer","distroIntro":"Installez les dépendances et vérifiez que node --version indique au moins 22.","deckGuide":"Utilisez le mode Bureau et Konsole. Installez Node.js 22+, GTK 3, WebKitGTK 4.1 et GStreamer avec AAC et Opus sur le système hôte. Youtify s’installe sans sudo.","atomicGuide":"Installez les dépendances sur le système hôte selon les instructions de votre distribution, puis lancez le programme d’installation sur cet hôte.","otherDistros":"Autres distributions et compatibilité","otherGuide":"L’archive prend en charge x86-64 et ARM64 avec glibc. Installez Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer avec AAC et Opus, Python 3, curl et xdg-utils.","troubleshoot":"Si Youtify ne figure pas dans le menu, exécutez la première commande dans le dossier extrait. Si libwebkit2gtk-4.1 ou libjavascriptcoregtk manque, installez WebKitGTK 4.1.","checkTools":"Vérifier les outils requis","launchCommand":"Démarrer depuis le terminal","downloads":"Télécharger Youtify","linuxRequirements":"Bureau x86-64 ou ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installer sous Linux","linuxExtract":"Téléchargez et décompressez l’archive. Ouvrez un terminal dans le dossier extrait et exécutez la commande suivante.","linuxLaunch":"Le programme affiche le chemin du lanceur. Retrouvez Youtify dans le menu des applications. Sur Omarchy, appuyez sur Super + Espace et tapez Youtify.","linuxUpdate":"Utilisez Paramètres → Mises à jour. Depuis Linux 0.6.3 ou une version antérieure, exportez votre profil en JSON puis importez-le après l’installation.","copyCommand":"Copier la commande","copied":"Commande copiée.","selected":"Commande sélectionnée. Appuyez sur Ctrl+C pour copier.","install":"Télécharger pour Windows (.exe)","installLinux":"Télécharger pour Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER","title1":"Toute votre musique.","title2":"Une seule appli.","desc":"Recherchez sur Spotify, YouTube Music et Deezer. Créez des playlists et retrouvez vos enregistrements studio préférés.","hint":"Windows 10 ou 11 64 bits · sans compte","features":"Fonctionnalités","f1":"Recherche multiservice","f1d":"Recherchez sur YouTube Music et Deezer en même temps. Activez Spotify dans les paramètres.","f2":"Votre bibliothèque locale","f2d":"Votre profil conserve vos playlists, vos favoris et votre historique sur cet appareil.","f3":"Lecture dans l’ordre","f3d":"Réorganisez les titres par glisser-déposer. Youtify prépare le titre suivant et propose des recommandations à la fin.","f4":"Partage sur Discord","f4d":"Affichez le titre, la pochette et la progression dans votre statut Discord.","f5":"Personnalisation","f5d":"Ajustez la taille, les couleurs et le filtre des versions live.","f6":"Notifications de mise à jour","f6d":"Téléchargez et installez les nouvelles versions depuis les paramètres.","win":"Windows","linux":"Linux","yourPlaylists":"VOS PLAYLISTS","heroMain":"Accueil","heroSearch":"Recherche","heroMix":"Pour vous","heroPlaylists":"Playlists","heroTitle":"Toute votre musique.\nUne seule appli.","heroCta":"Lancer la recherche","heroLiked":"Titres favoris","heroPlaylist":"Virée nocturne","heroLibrary":"Votre bibliothèque","pageTitle":"Youtify — musique sans frontières","pageDesc":"Téléchargez Youtify pour Windows et Linux. Explorez Spotify, YouTube Music et Deezer, créez des playlists et écoutez des versions studio.","languageButton":"Changer de langue"},"it":{"chooseDistro":"Scegli la distribuzione","chooseHint":"Seleziona la distribuzione Linux per vedere le istruzioni.","closeDialog":"Chiudi","distroIntro":"Installa le dipendenze e verifica che node --version indichi almeno 22.","deckGuide":"Usa la modalità desktop e Konsole. Installa Node.js 22+, GTK 3, WebKitGTK 4.1 e GStreamer con AAC e Opus sul sistema host. Youtify si installa senza sudo.","atomicGuide":"Installa le dipendenze sul sistema host seguendo le indicazioni della distribuzione, quindi avvia il programma di installazione sullo stesso sistema.","otherDistros":"Altre distribuzioni e compatibilità","otherGuide":"L’archivio supporta x86-64 e ARM64 con glibc. Installa Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC e Opus, Python 3, curl e xdg-utils.","troubleshoot":"Se Youtify non appare nel menu, esegui il primo comando nella cartella estratta. Se manca libwebkit2gtk-4.1 o libjavascriptcoregtk, installa WebKitGTK 4.1.","checkTools":"Verifica gli strumenti richiesti","launchCommand":"Avvia da terminale","downloads":"Scarica Youtify","linuxRequirements":"Desktop x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installa su Linux","linuxExtract":"Scarica ed estrai l’archivio. Apri un terminale nella cartella estratta ed esegui il comando seguente.","linuxLaunch":"L’installazione mostra il percorso di avvio. Cerca Youtify nel menu delle applicazioni. Su Omarchy premi Super + Spazio e digita Youtify.","linuxUpdate":"Usa Impostazioni → Aggiornamenti. Da Linux 0.6.3 o versioni precedenti, esporta il profilo in JSON e importalo dopo l’installazione.","copyCommand":"Copia comando","copied":"Comando copiato.","selected":"Comando selezionato. Premi Ctrl+C per copiarlo.","install":"Scarica per Windows (.exe)","installLinux":"Scarica per Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER","title1":"Tutta la tua musica.","title2":"Una sola app.","desc":"Cerca su Spotify, YouTube Music e Deezer. Crea playlist e ritrova i tuoi brani preferiti in versione studio.","hint":"Windows 10 o 11 a 64 bit · senza account","features":"Funzionalità","f1":"Ricerca su più servizi","f1d":"Cerca su YouTube Music e Deezer insieme. Attiva Spotify nelle impostazioni.","f2":"Libreria sul dispositivo","f2d":"Il profilo locale conserva playlist, preferiti e cronologia.","f3":"Riproduzione in ordine","f3d":"Trascina i brani per riordinarli. Youtify prepara il prossimo brano e propone suggerimenti alla fine.","f4":"Condivisione su Discord","f4d":"Mostra titolo, copertina e avanzamento nello stato Discord.","f5":"Personalizzazione","f5d":"Regola le dimensioni, i colori e il filtro delle versioni dal vivo.","f6":"Notifiche di aggiornamento","f6d":"Scarica e installa le nuove versioni dalle impostazioni.","win":"Windows","linux":"Linux","yourPlaylists":"LE TUE PLAYLIST","heroMain":"Home","heroSearch":"Cerca","heroMix":"Per te","heroPlaylists":"Playlist","heroTitle":"Tutta la tua musica.\nUna sola app.","heroCta":"Inizia la ricerca","heroLiked":"Brani preferiti","heroPlaylist":"Viaggio notturno","heroLibrary":"La tua libreria","pageTitle":"Youtify — musica senza confini","pageDesc":"Scarica Youtify per Windows e Linux. Esplora Spotify, YouTube Music e Deezer, crea playlist e ascolta versioni in studio.","languageButton":"Cambia lingua"}});
+Object.assign(STRINGS,{"fr":{"chooseDistro":"Choisir une distribution","chooseHint":"Sélectionnez votre distribution Linux pour afficher les étapes.","closeDialog":"Fermer","distroIntro":"Installez les dépendances et vérifiez que node --version indique au moins 22.","deckGuide":"Utilisez le mode Bureau et Konsole. Installez Node.js 22+, GTK 3, WebKitGTK 4.1 et GStreamer avec AAC et Opus sur le système hôte. Youtify s’installe sans sudo.","atomicGuide":"Installez les dépendances sur le système hôte selon les instructions de votre distribution, puis lancez le programme d’installation sur cet hôte.","otherDistros":"Autres distributions et compatibilité","otherGuide":"L’archive prend en charge x86-64 et ARM64 avec glibc. Installez Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer avec AAC et Opus, Python 3, curl et xdg-utils.","troubleshoot":"Si Youtify ne figure pas dans le menu, exécutez la première commande dans le dossier extrait. Si libwebkit2gtk-4.1 ou libjavascriptcoregtk manque, installez WebKitGTK 4.1.","checkTools":"Vérifier les outils requis","launchCommand":"Démarrer depuis le terminal","downloads":"Télécharger Youtify","linuxRequirements":"Bureau x86-64 ou ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installer sous Linux","linuxExtract":"Téléchargez et décompressez l’archive. Ouvrez un terminal dans le dossier extrait et exécutez la commande suivante.","linuxLaunch":"Le programme affiche le chemin du lanceur. Retrouvez Youtify dans le menu des applications. Sur Omarchy, appuyez sur Super + Espace et tapez Youtify.","linuxUpdate":"Utilisez Paramètres → Mises à jour. Depuis Linux 0.6.3 ou une version antérieure, exportez votre profil en JSON puis importez-le après l’installation.","copyCommand":"Copier la commande","copied":"Commande copiée.","selected":"Commande sélectionnée. Appuyez sur Ctrl+C pour copier.","install":"Télécharger pour Windows (.exe)","installLinux":"Télécharger pour Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER","title1":"Toute votre musique.","title2":"Une seule appli.","desc":"Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","hint":"Windows 10 ou 11 64 bits · sans compte","features":"Fonctionnalités","f1":"Recherche multiservice","f1d":"Recherchez des titres sur Spotify, YouTube Music, Deezer et SoundCloud en une seule fois.","f2":"Votre bibliothèque locale","f2d":"Votre profil conserve vos playlists, vos favoris et votre historique sur cet appareil.","f3":"Lecture dans l’ordre","f3d":"Réorganisez les titres par glisser-déposer. Youtify prépare le titre suivant et propose des recommandations à la fin.","f4":"Partage sur Discord","f4d":"Affichez le titre, la pochette et la progression dans votre statut Discord.","f5":"Personnalisation","f5d":"Ajustez la taille, les couleurs et le filtre des versions live.","f6":"Notifications de mise à jour","f6d":"Téléchargez et installez les nouvelles versions depuis les paramètres.","win":"Windows","linux":"Linux","yourPlaylists":"VOS PLAYLISTS","heroMain":"Accueil","heroSearch":"Recherche","heroMix":"Pour vous","heroPlaylists":"Playlists","heroTitle":"Toute votre musique.\nUne seule appli.","heroCta":"Lancer la recherche","heroLiked":"Titres favoris","heroPlaylist":"Virée nocturne","heroLibrary":"Votre bibliothèque","pageTitle":"Youtify — musique sans frontières","pageDesc":"Youtify — Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","languageButton":"Changer de langue"},"it":{"chooseDistro":"Scegli la distribuzione","chooseHint":"Seleziona la distribuzione Linux per vedere le istruzioni.","closeDialog":"Chiudi","distroIntro":"Installa le dipendenze e verifica che node --version indichi almeno 22.","deckGuide":"Usa la modalità desktop e Konsole. Installa Node.js 22+, GTK 3, WebKitGTK 4.1 e GStreamer con AAC e Opus sul sistema host. Youtify si installa senza sudo.","atomicGuide":"Installa le dipendenze sul sistema host seguendo le indicazioni della distribuzione, quindi avvia il programma di installazione sullo stesso sistema.","otherDistros":"Altre distribuzioni e compatibilità","otherGuide":"L’archivio supporta x86-64 e ARM64 con glibc. Installa Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC e Opus, Python 3, curl e xdg-utils.","troubleshoot":"Se Youtify non appare nel menu, esegui il primo comando nella cartella estratta. Se manca libwebkit2gtk-4.1 o libjavascriptcoregtk, installa WebKitGTK 4.1.","checkTools":"Verifica gli strumenti richiesti","launchCommand":"Avvia da terminale","downloads":"Scarica Youtify","linuxRequirements":"Desktop x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installa su Linux","linuxExtract":"Scarica ed estrai l’archivio. Apri un terminale nella cartella estratta ed esegui il comando seguente.","linuxLaunch":"L’installazione mostra il percorso di avvio. Cerca Youtify nel menu delle applicazioni. Su Omarchy premi Super + Spazio e digita Youtify.","linuxUpdate":"Usa Impostazioni → Aggiornamenti. Da Linux 0.6.3 o versioni precedenti, esporta il profilo in JSON e importalo dopo l’installazione.","copyCommand":"Copia comando","copied":"Comando copiato.","selected":"Comando selezionato. Premi Ctrl+C per copiarlo.","install":"Scarica per Windows (.exe)","installLinux":"Scarica per Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER","title1":"Tutta la tua musica.","title2":"Una sola app.","desc":"Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","hint":"Windows 10 o 11 a 64 bit · senza account","features":"Funzionalità","f1":"Ricerca su più servizi","f1d":"Cerca brani su Spotify, YouTube Music, Deezer e SoundCloud in un’unica ricerca.","f2":"Libreria sul dispositivo","f2d":"Il profilo locale conserva playlist, preferiti e cronologia.","f3":"Riproduzione in ordine","f3d":"Trascina i brani per riordinarli. Youtify prepara il prossimo brano e propone suggerimenti alla fine.","f4":"Condivisione su Discord","f4d":"Mostra titolo, copertina e avanzamento nello stato Discord.","f5":"Personalizzazione","f5d":"Regola le dimensioni, i colori e il filtro delle versioni dal vivo.","f6":"Notifiche di aggiornamento","f6d":"Scarica e installa le nuove versioni dalle impostazioni.","win":"Windows","linux":"Linux","yourPlaylists":"LE TUE PLAYLIST","heroMain":"Home","heroSearch":"Cerca","heroMix":"Per te","heroPlaylists":"Playlist","heroTitle":"Tutta la tua musica.\nUna sola app.","heroCta":"Inizia la ricerca","heroLiked":"Brani preferiti","heroPlaylist":"Viaggio notturno","heroLibrary":"La tua libreria","pageTitle":"Youtify — musica senza confini","pageDesc":"Youtify — Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","languageButton":"Cambia lingua"}});
 function t(key) {
   return (STRINGS[lang] || STRINGS.en)[key] || STRINGS.en[key] || key;
 }
