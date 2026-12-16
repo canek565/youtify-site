@@ -120,3 +120,39 @@ async function firstResponsiveFormat(formats, open, discard, signal, alternateDe
 
 module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDelay, waitForAudioBytes };
 
+
+// Both paths must validate the recording and receive audio before winning.
+module.exports.raceDirectAudio = async function (attempt, signal, discard, delay = 250) {
+  signal.throwIfAborted();
+  const controls = [new AbortController(), new AbortController()];
+  let timer, release, winner = -1;
+  const gate = new Promise(resolve => {
+    release = resolve;
+    timer = setTimeout(resolve, delay);
+  });
+  signal.addEventListener("abort", release, {once:true});
+  try {
+    return await Promise.any(controls.map(async (control, index) => {
+      const active = AbortSignal.any([signal, control.signal]);
+      if (index) await gate;
+      if (winner !== -1) throw Error("Already playing");
+      active.throwIfAborted();
+      try {
+        const url = await attempt(index === 0, active);
+        if (!url) throw Error("Missing audio");
+        if (winner !== -1 || active.aborted) {
+          discard(url);
+          throw Error("Obsolete audio");
+        }
+        winner = index;
+        return url;
+      } finally {
+        if (!index) release();
+      }
+    }));
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", release);
+    controls.forEach((control,i) => { if (i !== winner) control.abort(); });
+  }
+};

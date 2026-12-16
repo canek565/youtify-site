@@ -61,4 +61,14 @@ edit('if (!response.ok) throw new Error("Direct audio response unavailable");','
 edit('playerAudioFormats(await response.json(), id, verify)','playerAudioFormats(directData || await response.json(), id, verify)');
 edit('const requestPlayer = key => requestJson(', 'const requestPlayer = async key => (await youtubeRequest("player",{id,key},signal)) || requestJson(');
 edit('const audio = await openLegacyAudioResponse(target, range, signal);','const audio = await openNodeAudioResponse(target, range, signal);',2);
-fs.writeFileSync(file,code);
+function apply(code){
+const begin='async function resolveDirectPlayerStream(id, verify, signal) {';
+if(!code.includes(begin)||!code.includes('const directData = await youtubeRequest('))throw Error('missing direct');
+return code.replace(begin,begin+`
+  return require("../audio-format.cjs").raceDirectAudio(
+    (native, active) => attemptDirectAudio(id, verify, active, native),
+    signal, url => forgetStream(new URL(url).searchParams.get("key")));
+}
+async function attemptDirectAudio(id, verify, signal, native) {`).replace('const directData = await youtubeRequest(', 'const directData = native && await youtubeRequest(').replace('const response = directData ? null : await fetch(', 'if (native && !directData) throw Error("Native player unavailable");\n  const response = directData ? null : await fetch(');
+}
+fs.writeFileSync(file,apply(code));
