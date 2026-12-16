@@ -11,11 +11,11 @@ let compareCatalogRecording;
 export const loadTrackRanker = () => initialization ??= fetch(new URL("./track-selection.wasm", import.meta.url))
   .then(response => {
     if (!response.ok) throw new Error("Track ranker unavailable");
-    return response.arrayBuffer();
+    const imports = {catalog:{same_recording:(first,second)=>Number(Boolean(compareCatalogRecording?.(first,second)))}};
+    if(WebAssembly.instantiateStreaming && response.headers?.get("content-type")?.toLowerCase()==="application/wasm")
+      return WebAssembly.instantiateStreaming(response,imports);
+    return response.arrayBuffer().then(bytes=>WebAssembly.instantiate(bytes,imports));
   })
-  .then(bytes => WebAssembly.instantiate(bytes, {
-    catalog: { same_recording: (first, second) => Number(Boolean(compareCatalogRecording?.(first, second))) }
-  }))
   .then(({ instance }) => {
     ranker = instance.exports;
     globalThis[Symbol.for("youtify.track-engine")] = ranker;
@@ -1309,7 +1309,7 @@ export function vocalAnchor(lines,heard){
   for(const row of heard){
     if(!Number.isFinite(row.time))continue;
     for(const word of tokens(row.text))words.push([word,row.time]);
-    if(words.length>=512)break;
+    if(words.length>=512){words.length=512;break;}
   }
   const ptr=ranker.prepare_word_anchor(words.length);
   if(!ptr||!verses.length)return null;
@@ -1326,13 +1326,15 @@ export function vocalAnchor(lines,heard){
     const time=ranker.first_word_time(expected.length,words.length,verses[k].time);
     if(time>=0)shifts.push({k,shift:time-verses[k].time});
   }
+  if(shifts.length<2||!ranker.fit_vocal_clock)return null;
+  const buf=ranker.prepare_word_anchor(shifts.length);
+  const pairs=new Float64Array(ranker.memory.buffer,buf,2*shifts.length);
+  shifts.forEach(({k,shift},i)=>pairs.set([verses[k].time,shift],2*i));
+  if(!ranker.fit_vocal_clock(shifts.length))return null;
+  const [offset,scale]=new Float64Array(ranker.memory.buffer,buf,2);
   const reference=verses[0].time;
-  const groups=shifts.map(x=>shifts.filter(y=>Math.abs(x.shift-y.shift)<0.85));
-  const best=groups.sort((a,b)=>b.length-a.length)[0];
-  if(!best||best.length===1&&best[0].k!==0)return null;
-  const sorted=best.map(x=>x.shift).sort((a,b)=>a-b);
-  const time=reference+sorted[Math.floor(sorted.length/2)];
-  return time<0?null:{time,reference};
+  const onsets=new Map(shifts.map(({k,shift})=>[verses[k].time,verses[k].time+shift]));
+  return {time:reference*scale+offset,reference,scale,offset,onsets};
 }
 export function cachedLyrics(key, result){
   if(!ranker?.lyric_cache_input)return;

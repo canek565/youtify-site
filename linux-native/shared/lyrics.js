@@ -231,31 +231,44 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const [anchor,setAnchor]=useState(null);
   useEffect(()=>{
     if(!stream||result.status!=="synced"||result.automatic||!window.api.transcribeLyrics)return;
-    let cancelled=false,timer;
+    let cancelled=false,timer,busy=0;
     async function scan(start){
       try{
         const data=await window.api.transcribeLyrics({stream,start});
         if(cancelled)return;
+        if(data?.status==="busy"&&busy++<45){
+          timer=setTimeout(()=>scan("anchor"),1200);
+          return;
+        }
         if(data?.status==="scanning"){
-          timer=setTimeout(()=>scan("anchor-poll"),1200);
+          timer=setTimeout(()=>scan("anchor-poll"),750);
           return;
         }
         if(data?.status!=="words")return;
         const match=vocalAnchor(withMusicNotes(result.lines,0),data.lines);
-        if(match)setAnchor({...match,stream,result});
+        if(match){
+          const aligned=result.lines.map((line,i,rows)=>{
+            const t=match.onsets.get(line.time);
+            if(t==null||line.note||!line.text)return line;
+            const target=(t-match.offset)/match.scale;
+            const prev=rows[i-1]?.time??-Infinity,next=rows[i+1]?.time??Infinity;
+            if(target<0 || Math.abs(target-line.time)>0.35 || target<=prev+0.36 || target>=next-0.36)return line;
+            return {...line,time:target};
+          });
+          setAnchor({...match,aligned,stream,result});
+        }
       }catch{}
     }
-    timer=setTimeout(()=>scan("anchor"),900);
+    timer=setTimeout(()=>scan("anchor"),450);
     return ()=>{cancelled=true;clearTimeout(timer)};
   },[stream,result]);
   const vocal=anchor?.stream===stream&&anchor?.result===result?anchor:null;
-  const shift=vocal?vocal.time-vocal.reference:0;
-  const scale=lyricScale(result.reference,duration-shift);
-  const automatic=vocal?vocal.time-vocal.reference*scale:0;
+  const scale=vocal?.scale??1;
+  const automatic=vocal?.offset??0;
   const timed=React.useMemo(()=>{
     if(result.status!=="synced")return [];
-    return withMusicNotes(result.lines,duration,scale);
-  },[result,duration,scale]);
+    return withMusicNotes(vocal?.aligned??result.lines,duration,scale);
+  },[result,duration,scale,vocal]);
   const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
   const [manual,setOffset]=useState(()=>lyricClock.offset(Number(localStorage.getItem(offsetKey))));
   useEffect(()=>setOffset(lyricClock.offset(Number(localStorage.getItem(offsetKey)))),[offsetKey]);
@@ -292,7 +305,8 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     sync();
     return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,sync));document.removeEventListener("visibilitychange",sync)};
   },[stream,timed,offset]);
-  const correction=lyricClock.correction(progress,offset,scale);
+  const rawCorrection=lyricClock.correction(progress,offset,scale);
+  const correction=Math.abs(rawCorrection)<0.005?0:rawCorrection;
   const active=result.status==="synced"?(lineIndex??activeLyricLine(timed,progress-offset)):-1;
   const [scan,setScan]=useState(false);
   useEffect(()=>{setScan(false);},[stream,track.id]);
