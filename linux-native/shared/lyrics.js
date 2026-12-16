@@ -1,6 +1,6 @@
-import { vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
+import { cachedLyrics, trimLyrics, vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
 
-const cache = new Map();
+if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.hidden)trimLyrics()});
 
 export function parseSyncedLyrics(lrc) {
   if (typeof lrc !== "string") return [];
@@ -93,7 +93,7 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
 
 export async function fetchLyrics(title, artist, album, duration, signal, credits = []) {
   const key = JSON.stringify([title, artist, album, duration, credits]);
-  if (cache.has(key)) return cache.get(key);
+  const hit=cachedLyrics(key); if(hit)return hit;
   const primary = credits[0] || mainArtist(artist);
   const clean = cleanTitle(title, primary);
   const records = [];
@@ -118,8 +118,8 @@ export async function fetchLyrics(title, artist, album, duration, signal, credit
   }
   if (result.status === "missing" && failed) throw new Error("Lyrics service unavailable");
   if (result.status !== "missing") {
-    if (cache.size >= 40) cache.delete(cache.keys().next().value);
-    cache.set(key, result);
+
+    cachedLyrics(key,result);
   }
   return result;
 }
@@ -214,6 +214,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const [result, setResult] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const viewport = useRef(null);
+  useEffect(()=>()=>trimLyrics(),[]);
   const { expanded, close, collapse, toggleExpanded } = display;
   const expandLabel = tr(expanded ? "Свернуть текст" : "Текст на весь экран");
   const [media,setMedia]=useState(null);

@@ -1,10 +1,16 @@
 const fs=require("node:fs"),file=process.argv[2];
 let s=fs.readFileSync(file,"utf8");
 function thumbnail(original,width){
- if(typeof original!=="string" || !/^https:\/\/[\w-]+\.dzcdn\.net\/images\/(cover|artist)\//i.test(original))
-   return {src:original};
+ if(typeof original!=="string")return {src:original};
  const size=playbackEngine()?.cover_resolution?.(width,window.devicePixelRatio||1) || 250;
- const src=original.replace(/\/1000x1000-/,"/"+size+"x"+size+"-");
+ let src=original;
+ if(/^https:\/\/[\w-]+\.dzcdn\.net\/images\/(cover|artist)\//i.test(original)){
+   src=original.replace(/\/(\d+)x\1-/, (part,n)=>Number(n)>size?"/"+size+"x"+size+"-":part);
+ }else if(/^https:\/\/[\w-]+\.googleusercontent\.com\//i.test(original)){
+   src=original.replace(/=w(\d+)-h(\d+)(?=-|$)/,(part,w,h)=>w===h&&Number(w)>size?"=w"+size+"-h"+size:part);
+ }else if(size<=120&&/^https:\/\/i\d*\.sndcdn\.com\/artworks-/.test(original)){
+   src=original.replace(/-(?:t500x500|t300x300|original)\.jpg$/,"-large.jpg");
+ }
  if(src===original)return {src};
  return {src,onError:event=>{
     const img=event.currentTarget;

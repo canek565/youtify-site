@@ -1334,3 +1334,29 @@ export function vocalAnchor(lines,heard){
   const time=reference+sorted[Math.floor(sorted.length/2)];
   return time<0?null:{time,reference};
 }
+export function cachedLyrics(key, result){
+  if(!ranker?.lyric_cache_input)return;
+  const encoder=new TextEncoder();
+  const k=encoder.encode(key);
+  const data=result?encoder.encode(JSON.stringify(result)):null;
+  const size=k.length+(data?.length||0);
+  const ptr=ranker.lyric_cache_input(size);
+  if(!ptr)return;
+  const buf=new Uint8Array(ranker.memory.buffer,ptr,size);
+  buf.set(k);
+  if(data){
+    buf.set(data,k.length);
+    ranker.lyric_cache_put(k.length);
+    return;
+  }
+  const n=ranker.lyric_cache_get();
+  if(n){
+    const out=ranker.lyric_cache_input(n);
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(ranker.memory.buffer,out,n)));
+  }
+}
+
+export function trimLyrics(){
+  preparedLyricLines=undefined;
+  ranker?.lyric_cache_trim?.();
+}
