@@ -77,10 +77,10 @@ module.exports.credits=async function(release){
 };
 
 
-let engine;
+const catalogEngine=require("./catalog-backend.cjs");
 function processRows(op,input){
-  if(!engine)engine=new WebAssembly.Instance(new WebAssembly.Module(
-    require("node:fs").readFileSync(require("node:path").join(__dirname,"catalog-backend.wasm")))).exports;
+  const engine=catalogEngine.engine();
+  try{
   const bytes=Buffer.from(JSON.stringify(input));
   const ptr=engine.reserve(bytes.length);
   if(!ptr)throw Error("Catalog too large");
@@ -88,5 +88,6 @@ function processRows(op,input){
   const len=engine.release_data(op);
   if(!len)throw Error("Invalid catalog response");
   return JSON.parse(Buffer.from(engine.memory.buffer,engine.output(),len).toString("utf8"));
+  }finally{catalogEngine.release()}
 }
 module.exports.processRows=processRows;

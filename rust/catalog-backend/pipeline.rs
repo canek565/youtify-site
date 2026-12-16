@@ -1,4 +1,4 @@
-use super::{extract, list, map, s, V};
+use super::{extract, list, s, V};
 
 fn label(value: &str) -> bool {
     let lower = value.trim_start().to_ascii_lowercase();
@@ -47,7 +47,7 @@ fn decode_hex(html: &str) -> String {
     out
 }
 
-fn embedded(html: &[u8]) -> Option<Vec<V>> {
+fn embedded(html: &[u8]) -> Option<V> {
     let decoded = decode_hex(std::str::from_utf8(html).ok()?);
     let pos = decoded.find("musicResponsiveListItemRenderer")?;
     let prefix = decoded[..pos].rfind("data: ")?;
@@ -55,7 +55,7 @@ fn embedded(html: &[u8]) -> Option<Vec<V>> {
     // Consume exactly one JSON document, ignoring the enclosing script.
     let mut docs = serde_json::Deserializer::from_str(body).into_iter::<serde_core::de::IgnoredAny>();
     docs.next()?.ok()?;
-    extract::collect(&body.as_bytes()[..docs.byte_offset()], false).ok()
+    super::map_response(1,&body.as_bytes()[..docs.byte_offset()],&V::Null,false)
 }
 
 fn formats(bytes: &[u8]) -> Option<V> {
@@ -71,7 +71,7 @@ fn formats(bytes: &[u8]) -> Option<V> {
 pub fn process(kind: u32, bytes: &[u8]) -> Option<V> {
     if kind == 10 { return formats(bytes); }
     let video = matches!(kind,6|9);
-    let rows = if kind == 7 { embedded(bytes)? } else { extract::collect(bytes, video).ok()? };
-    if kind <= 6 { return Some(V::Array(rows)); }
-    Some(map(if video {2} else {1}, &rows, &V::Null))
+    if kind == 7 {return embedded(bytes);}
+    if kind <= 6 {return Some(V::Array(extract::collect(bytes,video).ok()?));}
+    super::map_response(if video {2} else {1},bytes,&V::Null,false)
 }

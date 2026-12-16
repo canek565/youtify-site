@@ -20,3 +20,7 @@ after(line.trim(),`const mapped=require("../catalog-backend.cjs")(3,items);
 after("const term = key(phrase);",`const mapped=require("../catalog-backend.cjs")(4,items,{phrase:term});
   if(mapped)return mapped;`);
 fs.writeFileSync(file,t);
+
+const cached=fs.readFileSync(file,"utf8");
+if(!cached.includes('const youtubeSearchCache = new Map();'))throw Error("Missing search cache");
+fs.writeFileSync(file,cached.replace('const youtubeSearchCache = new Map();','const youtubeSearchCache = require("../catalog-backend.cjs").search;').replace(/^ +if \(youtubeSearchCache.size.*$/m,''));

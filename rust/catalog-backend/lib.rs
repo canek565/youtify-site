@@ -11,18 +11,9 @@ pub fn decode_response(mode: &str, body: &[u8], options: &V) -> Option<V> {
         "page" => pipeline::process(7,body),
         "songs" => pipeline::process(8,body),
         "videos" => pipeline::process(9,body),
-        "artists" | "albums" | "release" => {
-            let mut rows = extract::collect(body,false).ok()?;
-            let kind = match mode {
-                "artists" => 3,
-                "albums" => 4,
-                _ => {
-                    rows.retain(|item| !s(&item["playlistItemData"]["playlistSetVideoId"]).is_empty());
-                    1
-                }
-            };
-            Some(map(kind,&rows,options))
-        }
+        "artists" => map_response(3,body,options,false),
+        "albums" => map_response(4,body,options,false),
+        "release" => map_response(1,body,options,true),
         _ => None
     }
 }
@@ -225,11 +216,26 @@ fn album(item:&V,term:&str)->Option<(u8,V)>{
     Some((rank,row))
 }
 fn map(kind:u32,rows:&[V],data:&V)->V{
+    map_items(kind, rows.iter(), data)
+}
+fn map_response(kind:u32,bytes:&[u8],data:&V,release:bool)->Option<V>{
+    let raw=extract::raw(bytes,kind==2).ok()?;
+    let mut failed=false;
+    let items=raw.into_iter().filter_map(|r|match serde_json::from_str::<V>(r.get()){
+        Ok(item) if release && s(&item["playlistItemData"]["playlistSetVideoId"]).is_empty()=>None,
+        Ok(item)=>Some(item),
+        Err(_)=>{failed=true;None}
+    });
+    let result=map_items(kind,items,data);
+    (!failed).then_some(result)
+}
+fn map_items<T:std::borrow::Borrow<V>>(kind:u32,rows:impl IntoIterator<Item=T>,data:&V)->V{
     let mut seen=HashSet::new();
     let mut output=Vec::new();
     let mut best=0;
     let term=key(s(&data["phrase"]));
-    for row in rows{
+    for item in rows{
+        let row=item.borrow();
         let result=match kind{
             1=>music(row,&data["release"]),
             2=>video(row),
@@ -249,4 +255,42 @@ fn map(kind:u32,rows:&[V],data:&V)->V{
     }
     if kind==4{output.truncate(8)}
     V::Array(output)
+}
+#[cfg(target_arch="wasm32")]
+mod releases;
+#[cfg(target_arch="wasm32")]
+mod profile;
+// One bounded, byte-accounted LRU. The caller supplies epoch milliseconds and
+// copies the returned bytes synchronously before another call reuses BUF.
+#[cfg(target_arch="wasm32")]
+mod search_cache {
+    use super::BUF;
+    use std::{cell::RefCell,collections::VecDeque};
+    const BUDGET:usize=384*1024;
+    struct Entry {key:Box<[u8]>, data:Box<[u8]>, deadline:f64}
+    thread_local! {static CACHE:RefCell<VecDeque<Entry>>=const {RefCell::new(VecDeque::new())};}
+    #[unsafe(no_mangle)]
+    pub extern "C" fn search_entry(key_len:usize,now:f64,deadline:f64)->usize {
+        BUF.with_borrow_mut(|buf|CACHE.with_borrow_mut(|cache|{
+            if key_len==0 || key_len>buf.len() || !now.is_finite(){return 0;}
+            cache.retain(|e|e.deadline>now);
+            let (key,data)=buf.split_at(key_len);
+            let existing=cache.iter().position(|e|&*e.key==key).and_then(|i|cache.remove(i));
+            if data.is_empty(){
+                let Some(hit)=existing else{return 0};
+                buf.clear();
+                buf.extend_from_slice(&hit.data);
+                cache.push_back(hit);
+                return buf.len()
+            }
+            if deadline<=now || buf.len()>BUDGET/2{return 0}
+            let mut size=buf.len()+cache.iter().map(|e|e.key.len()+e.data.len()).sum::<usize>();
+            while size>BUDGET || cache.len()>=32 {
+                let Some(e)=cache.pop_front() else {break};
+                size-=e.key.len()+e.data.len();
+            }
+            cache.push_back(Entry{key:key.into(),data:data.into(),deadline});
+            0
+        }))
+    }
 }

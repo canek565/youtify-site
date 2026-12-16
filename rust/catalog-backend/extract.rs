@@ -1,21 +1,21 @@
 use serde_core::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::Value;
+use serde_json::{Value, value::RawValue};
 use std::fmt;
 
 // Walk in wire order. A Value for the whole response would sort object keys.
-struct Scan<'a> {
+struct Scan<'a,'de> {
     video: bool,
-    rows: &'a mut Vec<Value>,
+    rows: &'a mut Vec<&'de RawValue>,
 }
 
-impl<'de> DeserializeSeed<'de> for &mut Scan<'_> {
+impl<'de> DeserializeSeed<'de> for &mut Scan<'_,'de> {
     type Value = ();
     fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<(), D::Error> {
         d.deserialize_any(self)
     }
 }
 
-impl<'de> Visitor<'de> for &mut Scan<'_> {
+impl<'de> Visitor<'de> for &mut Scan<'_,'de> {
     type Value = ();
     fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.write_str("catalog response")
@@ -37,20 +37,25 @@ impl<'de> Visitor<'de> for &mut Scan<'_> {
         while let Some(key) = map.next_key::<String>()? {
             match (self.video, key.as_str()) {
                 (true, "compactVideoRenderer") | (false, "musicResponsiveListItemRenderer") =>
-                    first = map.next_value::<Option<Value>>()?,
-                (true, "videoRenderer") => second = map.next_value::<Option<Value>>()?,
+                    first = map.next_value::<Option<&'de RawValue>>()?,
+                (true, "videoRenderer") => second = map.next_value::<Option<&'de RawValue>>()?,
                 _ => map.next_value_seed(&mut *self)?,
             }
         }
         // Parent renderers precede their children, compact before regular.
         for item in [second, first].into_iter().flatten() {
-            if item.is_object() { self.rows.insert(start, item); }
+            if item.get().starts_with('{') { self.rows.insert(start, item); }
         }
         Ok(())
     }
 }
 
+// Borrow the original JSON slices. Parse one renderer at a time, dropping
+// its menus, thumbnails and navigation data before decoding the next.
 pub fn collect(bytes: &[u8], video: bool) -> serde_json::Result<Vec<Value>> {
+    raw(bytes,video)?.into_iter().map(|r| serde_json::from_str(r.get())).collect()
+}
+pub fn raw(bytes: &[u8], video: bool) -> serde_json::Result<Vec<&RawValue>> {
     let mut rows = Vec::new();
     let mut decoder = serde_json::Deserializer::from_slice(bytes);
     Scan { video, rows: &mut rows }.deserialize(&mut decoder)?;
