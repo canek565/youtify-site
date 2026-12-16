@@ -1360,3 +1360,16 @@ export function trimLyrics(){
   preparedLyricLines=undefined;
   ranker?.lyric_cache_trim?.();
 }
+
+export function lyricWakeup(lines,now,rate,running,previous,pending){
+  if(preparedLyricLines!==lines)timedLineIndex(lines,now);
+  if(ranker?.lyric_wakeup && preparedLyricLines===lines)
+    return ranker.lyric_wakeup(lines.length,now,rate,running,previous,pending);
+  const index=timedLineIndex(lines,now);
+  if(pending&&running&&index===previous)return -1;
+  const next=lines[index+1];
+  return (index+1)*2048+(next&&running&&rate>0?Math.ceil(lyricClock.delay(next.time,now,rate)):0);
+}
+export function lyricScroll(top,height,row,scroll){
+  return ranker?.lyric_scroll?.(top,height,row,scroll)??Math.max(0,scroll+top-(height-row)*0.35);
+}

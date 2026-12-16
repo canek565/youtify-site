@@ -23,9 +23,37 @@ const percent='const percent = duration > 0 ? Math.min(progress / duration * 100
 edit(percent,'');
 const player='function Player({ audioRef, onTogglePlay, onArtistClick }) {';
 edit(player,`function PlaybackClock({duration,seek}){
-  const progress = useStore(state=>state.progress);
-  ${percent}
-  return ${markup};
+  const root=reactExports.useRef(null);
+  reactExports.useLayoutEffect(()=>{
+    const box=root.current, label=box.firstElementChild, slider=box.querySelector("input");
+    let last=-1;
+    function update(){
+      const now=useStore.getState().progress;
+      if(now===last)return;
+      const engine=playbackEngine();
+      const mask=engine?.clock_changes?.(last,now,document.hidden)??(document.hidden?0:3);
+      if(!mask)return;
+      if(mask&1)label.textContent=formatTime(now);
+      if(mask&2){
+        slider.value=String(Math.min(now,duration||0));
+        const pct=engine?.clock_percent?.(now,duration)??(duration>0?Math.min(100,now/duration*100):0);
+        slider.style.setProperty("--fill",pct+"%");
+      }
+      last=now;
+    }
+    const unsubscribe=useStore.subscribe(update);
+    document.addEventListener("visibilitychange",update);
+    update();
+    return ()=>{unsubscribe();document.removeEventListener("visibilitychange",update);};
+  },[duration]);
+  return jsxRuntimeExports.jsxs("div",{ref:root,className:"progress-row",children:[
+    jsxRuntimeExports.jsx("span",{}),
+    jsxRuntimeExports.jsx("div",{className:"range-wrap",children:jsxRuntimeExports.jsx("input",{
+      className:"range progress-range",type:"range",min:0,max:duration||0,step:0.1,
+      onChange:event=>seek(Number(event.target.value))
+    })}),
+    jsxRuntimeExports.jsx("span",{children:formatTime(duration)})
+  ]});
 }
 ${player}`);
 edit('if (audio && !useStore.getState().soundCloudRecording) updatePlaybackPosition(audio.currentTime);',`const state=useStore.getState();

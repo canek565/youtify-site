@@ -1,4 +1,4 @@
-import { cachedLyrics, trimLyrics, vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
+import { lyricWakeup, lyricScroll, cachedLyrics, trimLyrics, vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
 
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.hidden)trimLyrics()});
 
@@ -271,16 +271,20 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     const audio=Array.from(document.querySelectorAll("audio")).find(a=>a.currentSrc===stream||a.src===stream)
       ||Array.from(document.querySelectorAll("audio")).find(a=>!a.paused);
     if(!audio){setLineIndex(null);return}
-    let timer;
-    function sync(){
-      clearTimeout(timer);
-      if(document.hidden||!audio.currentSrc){setLineIndex(null);return}
-      const now=audio.currentTime-offset;
-      const index=activeLyricLine(timed,now);
-      setLineIndex(index);
-      const next=timed[index+1];
-      if(next&&!audio.paused&&audio.playbackRate>0)
-        timer=setTimeout(sync,lyricClock.delay(next.time,now,audio.playbackRate));
+    let timer,last=-2;
+    function sync(event){
+      if(document.hidden||!audio.currentSrc){
+        clearTimeout(timer);timer=undefined;last=-2;setLineIndex(null);return;
+      }
+      const running=!audio.paused&&!audio.seeking&&audio.readyState>=2&&event?.type!=="waiting";
+      const plan=lyricWakeup(timed,audio.currentTime-offset,audio.playbackRate,running,last,
+        timer!==undefined&&event?.type==="timeupdate");
+      if(plan<0)return;
+      clearTimeout(timer);timer=undefined;
+      const index=Math.floor(plan/2048)-1;
+      if(index!==last){last=index;setLineIndex(index);}
+      const delay=plan%2048;
+      if(delay)timer=setTimeout(sync,delay);
     }
     const events=["playing","pause","seeking","seeked","ratechange","waiting","timeupdate"];
     events.forEach(e=>audio.addEventListener(e,sync));
@@ -319,18 +323,30 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       .finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [title, artist, album, durationMs, credits, attempt, stream]);
-  useEffect(() => {
-    const container = viewport.current;
-    if (!container) return;
-    const row = container.querySelector('[aria-current="true"]');
+  const jump=useRef(null);
+  React.useLayoutEffect(()=>{jump.current=time=>seek(lyricClock.seek(time,offset));},[seek,offset]);
+  const lineElements=React.useMemo(()=>timed.map((line, index) => line.text
+        ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line",
+          onClick: () => jump.current(line.time), children: line.text }, index)
+        : JSX.jsx("div", { className: "lyrics-gap" }, index)),[timed]);
+  const highlighted=useRef(null);
+  React.useLayoutEffect(()=>{
+    const container=viewport.current;
+    if(!container)return;
+    const row=active>=0?container.children[active]:null;
+    if(highlighted.current!==row){
+      highlighted.current?.removeAttribute("aria-current");
+      row?.setAttribute("aria-current","true");
+      highlighted.current=row;
+    }
     if (!row) {
       if (active === -1) container.scrollTop = 0;
       return;
     }
-    const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
-    container.scrollTo({ top: top - (container.clientHeight - row.offsetHeight) * 0.35,
+    const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    container.scrollTo({ top: lyricScroll(top,container.clientHeight,row.offsetHeight,container.scrollTop),
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [active, result, expanded]);
+  }, [active, result, expanded, timed]);
   useEffect(() => {
     const keyboard = event => {
       if (event.key === "Escape" && !event.defaultPrevented && !document.fullscreenElement) {
@@ -361,10 +377,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       ] })
     ] }),
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
-      result.status === "synced" ? timed.map((line, index) => line.text
-        ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line", "aria-current": index === active ? "true" : undefined,
-          onClick: () => seek(lyricClock.seek(line.time,offset)), children: line.text }, index)
-        : JSX.jsx("div", { className: "lyrics-gap", "aria-current": index === active ? "true" : undefined }, index))
+      result.status === "synced" ? lineElements
         : result.status === "plain" ? JSX.jsx("div", { className: "lyrics-plain", children: result.text })
         : JSX.jsxs("div", { className: "lyrics-status", role: "status", children: [
           scan ? labels[1] : result.status==="tools"?labels[2]:result.status==="failed"?labels[3]:result.status==="busy"?labels[5]:result.status==="instrumental"?"♪ "+tr(messages.instrumental):tr(messages[result.status]),
