@@ -11,7 +11,26 @@ edit("idle=setTimeout",`const now=Date.now();
           lastUse=now;
           idle=setTimeout`);
 edit("},idleMs);","},ttl);");
-fs.writeFileSync(worker,s);
+function upgradeWorker(s){
+  if(!s.includes('return { extract };')||!s.includes('setTimeout(abort, 2500)'))throw Error('worker layout');
+  return s.replace('return { extract };',`// Only import the extractor here. No recording ID or network request until extract().
+  function standby() {
+    if (child) return;
+    boot();
+    const worker = child;
+    idle = setTimeout(() => {
+      if (child !== worker || pending) return;
+      child = undefined;
+      ready = false;
+      worker.kill();
+    }, 60000);
+    idle.unref();
+  }
+  return { extract, standby };`).replace('const ttl=policy.extractor_retention','const ttl=idleMs !== 5000 && value ? 60000 : policy.extractor_retention')
+  .replace('setTimeout(abort, 2500)','setTimeout(abort, 4200)')
+  .replace('// Start on demand.', 'if (fs.existsSync(modulePath)) slots[0].standby();');
+}
+fs.writeFileSync(worker,upgradeWorker(s));
 s=fs.readFileSync(bundle,"utf8");
 const start=s.indexOf('jsxRuntimeExports.jsxs("div", { className: "progress-row"');
 const end=s.indexOf('\n    ] }),',start);

@@ -71,4 +71,10 @@ return code.replace(begin,begin+`
 }
 async function attemptDirectAudio(id, verify, signal, native) {`).replace('const directData = await youtubeRequest(', 'const directData = native && await youtubeRequest(').replace('const response = directData ? null : await fetch(', 'if (native && !directData) throw Error("Native player unavailable");\n  const response = directData ? null : await fetch(');
 }
+edit("    target.prepared = { response, timer };", `    target.prepared = { response, timer };
+    // The provider may reset the socket before the player claims this response.
+    // Leave the registered URL usable for a fresh request in that case.
+    response.once("error", () => {
+      if (target.prepared?.response === response) detachPreparedAudio(target)?.destroy();
+    });`);
 fs.writeFileSync(file,apply(code));
