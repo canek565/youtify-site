@@ -28,12 +28,15 @@ replace(`    const timer = window.setTimeout(() => {
     const checkStartup = () => {
       const audio = audioRef.current;
       if (useStore.getState().currentSource !== currentSource || audio?.currentTime !== 0 || audio.readyState >= 3) return;
-      if (!extended && !audio.error && audio.networkState === 2) {
+      // Only retry early on the first empty, unstarted stream.
+      const retry = currentSource.refreshedStartup || currentSource.excluded?.length;
+      const receiving = audio.readyState > 0 || audio.buffered.length > 0;
+      if (!extended && !audio.error && audio.networkState === 2 && (receiving || retry)) {
         extended = true;
         timer = window.setTimeout(checkStartup, 1700);
         return;
       }
       recoverPlayback(audio);
     };
-    let timer = window.setTimeout(checkStartup, 1600);`);
+    let timer = window.setTimeout(checkStartup, currentSource?.refreshedStartup || currentSource?.excluded?.length ? 1600 : 650);`);
 fs.writeFileSync(file, code);
