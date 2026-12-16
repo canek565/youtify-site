@@ -61,3 +61,5 @@ edit('if (audio && !useStore.getState().soundCloudRecording) updatePlaybackPosit
     if (playbackEngine()?.audio_tick?.(state.progress,audio.currentTime,document.hidden,audio.paused || audio.seeking) ?? true)
       updatePlaybackPosition(audio.currentTime);`);
 fs.writeFileSync(bundle,s);
+
+require("node:child_process").execFileSync(process.execPath,[require("node:path").join(__dirname,"grid-window.cjs"),bundle]);
