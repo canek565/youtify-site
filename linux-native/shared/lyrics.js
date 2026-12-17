@@ -1,4 +1,4 @@
-import { lyricWakeup, lyricScroll, cachedLyrics, trimLyrics, vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
+import { playbackEngine, lyricWakeup, lyricScroll, cachedLyrics, trimLyrics, vocalAnchor, lyricClock, musicTimeline, timedLineIndex, lyricCandidates, lyricFormat, lyricQueries, parseLrcRows } from "./track-ranker.js";
 
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.hidden)trimLyrics()});
 
@@ -28,13 +28,30 @@ function normal(value) {
   return String(value ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 }
 
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+function lyricField(value, artist) {
+  const engine = playbackEngine();
+  if (!engine?.lyric_field) return null;
+  const bytes = encoder.encode(String(value ?? ""));
+  if (!bytes.length) return "";
+  const ptr = engine.lyric_input(bytes.length);
+  if (!ptr) return null;
+  new Uint8Array(engine.memory.buffer, ptr, bytes.length).set(bytes);
+  const size = engine.lyric_field(artist);
+  return decoder.decode(new Uint8Array(engine.memory.buffer, ptr, size));
+}
 function mainArtist(value) {
+  const parsed = lyricField(value, true);
+  if (parsed !== null) return parsed;
   return String(value ?? "").split(/\s+(?:feat\.?|ft\.?|featuring|with)\s+|\s*[;,]\s*|\s+(?:&|×|x)\s+/iu)[0].trim();
 }
 
 function cleanTitle(value, artist) {
   const words = String(value ?? "").trim().split(/\s+[-–—]\s+/);
   if (words.length > 1 && normal(words[0]) === normal(artist)) words.shift();
+  const parsed = lyricField(words.join(" - "), false);
+  if (parsed !== null) return parsed;
   const label = /^(?:official(?:\s+(?:music|hd|4k|uhd|1080p))*\s+(?:audio|video|visualizer)(?:\s+(?:hd|4k|uhd|1080p))?|lyrics?|lyric video|visualizer|audio|music video|remaster(?:ed)?(?:\s+\d{4})?|\d{4}\s+remaster(?:ed)?|(?:album|single|radio)\s+(?:edit|version|mix)|feat\.?\s+.+|ft\.?\s+.+|featuring\s+.+)$/iu;
   let title = words.join(" - ");
   let previous;
@@ -67,10 +84,14 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
     const name = record.trackName ?? record.name;
     const exactTitle = equivalent(name, title);
     const exactArtist = equivalent(record.artistName, artist);
-    const bits = (exactTitle ? 1 : equivalent(cleanTitle(name,primary),clean) ? 2 : 0) |
-      (exactArtist ? 4 : equivalent(mainArtist(record.artistName),primary) ? 8 : 0);
-    const flags = Number(Boolean(record.syncedLyrics?.trim?.())) |
-      (Number(Boolean(record.plainLyrics?.trim?.())) << 1) | (Number(record.instrumental === true) << 2);
+    const cleaned = !exactTitle && equivalent(cleanTitle(name,primary),clean);
+    const lead = !exactArtist && equivalent(mainArtist(record.artistName),primary);
+    const synced = Boolean(record.syncedLyrics?.trim?.());
+    const plainText = Boolean(record.plainLyrics?.trim?.());
+    const instrumentalOnly = record.instrumental === true;
+    const identity = playbackEngine()?.lyric_identity?.(exactTitle,cleaned,exactArtist,lead,synced,plainText,instrumentalOnly);
+    const bits = identity == null ? (exactTitle ? 1 : cleaned ? 2 : 0) | (exactArtist ? 4 : lead ? 8 : 0) : identity & 15;
+    const flags = identity == null ? Number(synced) | Number(plainText)<<1 | Number(instrumentalOnly)<<2 : identity >> 4;
     matches.push({record,bits,flags,length:Number(record.duration),
       album:Boolean(albumKey && normal(record.albumName)===albumKey)});
   }
