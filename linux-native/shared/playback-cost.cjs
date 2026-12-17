@@ -23,11 +23,11 @@ function upgradeWorker(s){
       child = undefined;
       ready = false;
       worker.kill();
-    }, 60000);
+    }, policy.startup_budget(3));
     idle.unref();
   }
-  return { extract, standby };`).replace('const ttl=policy.extractor_retention','const ttl=idleMs !== 5000 && value ? 60000 : policy.extractor_retention')
-  .replace('setTimeout(abort, 2500)','setTimeout(abort, 4200)')
+  return { extract, standby };`).replace('const ttl=policy.extractor_retention','const ttl=policy.worker_idle')
+  .replace('setTimeout(abort, 2500)','setTimeout(abort, policy.startup_budget(2))')
   .replace('// Start on demand.', 'if (fs.existsSync(modulePath)) slots[0].standby();');
 }
 fs.writeFileSync(worker,upgradeWorker(s));

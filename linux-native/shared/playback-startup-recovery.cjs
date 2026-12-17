@@ -24,19 +24,19 @@ replace(`    const timer = window.setTimeout(() => {
       if (useStore.getState().currentSource === currentSource && audio?.currentTime === 0 && audio.readyState < 3) {
         recoverPlayback(audio);
       }
-    }, 1600);`, `    let extended = false;
+    }, 1600);`, `    const monitor = playbackEngine()?.startup_monitor;
+    const retry = Boolean(currentSource.refreshedStartup || currentSource.excluded?.length);
+    let phase = 1;
     const checkStartup = () => {
       const audio = audioRef.current;
-      if (useStore.getState().currentSource !== currentSource || audio?.currentTime !== 0 || audio.readyState >= 3) return;
-      // Only retry early on the first empty, unstarted stream.
-      const retry = currentSource.refreshedStartup || currentSource.excluded?.length;
-      const receiving = audio.readyState > 0 || audio.buffered.length > 0;
-      if (!extended && !audio.error && audio.networkState === 2 && (receiving || retry)) {
-        extended = true;
-        timer = window.setTimeout(checkStartup, 1700);
-        return;
-      }
-      recoverPlayback(audio);
+      if (!audio || useStore.getState().currentSource !== currentSource) return;
+      const delay = monitor ? monitor(phase, retry, true, audio.currentTime, audio.readyState,
+        audio.buffered.length > 0, audio.networkState === 2, Boolean(audio.error))
+        : (audio.currentTime === 0 && audio.readyState < 3 ? -1 : 0);
+      if (delay > 0) {
+        phase = 2;
+        timer = window.setTimeout(checkStartup, delay);
+      } else if (delay < 0) recoverPlayback(audio);
     };
-    let timer = window.setTimeout(checkStartup, currentSource?.refreshedStartup || currentSource?.excluded?.length ? 1600 : 650);`);
+    let timer = window.setTimeout(checkStartup, monitor ? monitor(0, retry, true, 0, 0, false, false, false) : 1600);`);
 fs.writeFileSync(file, code);

@@ -122,10 +122,16 @@ module.exports = { selectAudioFormats, firstResponsiveFormat, extractorHedgeDela
 
 
 // Both paths must validate the recording and receive audio before winning.
-module.exports.raceDirectAudio = async function (attempt, signal, discard, delay = 250) {
+module.exports.raceDirectAudio = async function (attempt, signal, discard, delay = engine.startup_budget(0)) {
   signal.throwIfAborted();
   const controls = [new AbortController(), new AbortController()];
-  let timer, release, winner = -1;
+  let timer, release, state = 0;
+  const step = (index, event) => {
+    const next = engine.direct_transition(state, index, signal.aborted ? 3 : event);
+    const changed = next !== state;
+    state = next;
+    return changed;
+  };
   const gate = new Promise(resolve => {
     release = resolve;
     timer = setTimeout(resolve, delay);
@@ -135,24 +141,24 @@ module.exports.raceDirectAudio = async function (attempt, signal, discard, delay
     return await Promise.any(controls.map(async (control, index) => {
       const active = AbortSignal.any([signal, control.signal]);
       if (index) await gate;
-      if (winner !== -1) throw Error("Already playing");
+      if (!step(index, 0)) throw Error("Already playing");
       active.throwIfAborted();
       try {
         const url = await attempt(index === 0, active);
         if (!url) throw Error("Missing audio");
-        if (winner !== -1 || active.aborted) {
+        if (active.aborted || !step(index, 1)) {
           discard(url);
           throw Error("Obsolete audio");
         }
-        winner = index;
         return url;
       } finally {
+        step(index, 2);
         if (!index) release();
       }
     }));
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", release);
-    controls.forEach((control,i) => { if (i !== winner) control.abort(); });
+    controls.forEach((control,i) => { if (i !== engine.direct_winner(state)) control.abort(); });
   }
 };

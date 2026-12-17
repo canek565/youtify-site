@@ -17,7 +17,7 @@ const end=s.indexOf(" : null;",start);
 if(start<0||end<start||end-start>300)throw Error("worker");
 s=s.slice(0,start)+`  let workerTimer;
   const fast = ${linux?"concert":"liveFallback"} ? null : Promise.race([
-    new Promise(resolve=>{workerTimer=setTimeout(resolve,65)}),
+    new Promise(resolve=>{workerTimer=setTimeout(resolve,require("../track-engine.cjs").startup_budget(1))}),
     Promise.any([direct,player]).then(()=>{throw Error("Direct audio ready")},()=>{})
   ]).then(()=>{
     sourceSignal.throwIfAborted();
