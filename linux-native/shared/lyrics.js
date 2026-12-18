@@ -251,11 +251,13 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     return ()=>audio.removeEventListener("durationchange",measure);
   },[stream]);
   const duration=stream && media?.stream===stream && Number.isFinite(media.duration) && media.duration>0 ? media.duration : track.durationMs/1000;
+  const groups=React.useMemo(()=>result.status==="synced"?lyricSections(result.lines,duration):[],[result,duration]);
+  const segmented=groups.length>1;
   const [anchor,setAnchor]=useState(null);
   useEffect(()=>{
     if(!stream||result.status!=="synced"||result.automatic||result.lines.every(l=>l.words||!l.text||l.note)||!window.api.transcribeLyrics)return;
     let cancelled=false,timer,busy=0;
-    let full=false,firstMatch=null;
+    let full=false,firstMatch=null,sections={};
     async function scan(start){
       try{
         const data=await window.api.transcribeLyrics({stream,start:full?start.replace("anchor","words"):start});
@@ -269,12 +271,17 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
           return;
         }
         if(data?.status!=="words")return;
+        if(segmented){
+          sections={...sections,...sectionMatches(groups,data.lines)};
+          setAnchor({stream,result,sections,heard:data.lines});
+        }else{
         // Embedded timestamps already use the audio clock.
         const match=result.lines.some(l=>l.words)?null:
           (firstMatch??vocalAnchor(withMusicNotes(result.lines,0),data.lines));
         if(!full)firstMatch=match;
         const aligned=alignWords(result.lines,data.lines,match);
         if(match||aligned.some(l=>l.words))setAnchor({...match,aligned,stream,result});
+        }
         if(!full && result.lines.some(l=>l.time>=70)){
           full=true;
           timer=setTimeout(()=>scan("anchor"),500);
@@ -283,22 +290,40 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     }
     timer=setTimeout(()=>scan("anchor"),450);
     return ()=>{cancelled=true;clearTimeout(timer)};
-  },[stream,result]);
+  },[stream,result,groups]);
   const vocal=anchor?.stream===stream&&anchor?.result===result?anchor:null;
   const scale=vocal?.scale??1;
   const automatic=vocal?.offset??0;
+  const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
+  const localKey=offsetKey+":sections";
+  function loadTiming(){
+    let edits={};
+    try{
+      const saved=JSON.parse(localStorage.getItem(localKey)||"{}");
+      for(const [k,v] of Object.entries(saved))if(Number.isFinite(v)&&Math.abs(v)<=15)edits[k]=v;
+    }catch{}
+    return {key:offsetKey,legacy:lyricClock.offset(Number(localStorage.getItem(offsetKey))),edits};
+  }
+  const [stored,setStored]=useState(loadTiming);
+  const settings=React.useMemo(()=>stored.key===offsetKey?stored:loadTiming(),[stored,offsetKey]);
+  const offset=segmented?0:automatic+settings.legacy;
   const timed=React.useMemo(()=>{
     if(result.status!=="synced")return [];
+    if(segmented)return sectionTimeline(groups,vocal?.sections??{},vocal?.heard,settings.legacy,settings.edits);
     return withMusicNotes(vocal?.aligned??result.lines,duration,scale);
-  },[result,duration,scale,vocal]);
-  const offsetKey=JSON.stringify(["lyrics-adjustment",localStorage.getItem("youtify-active-profile"),track.id,track.durationMs]);
-  const [manual,setOffset]=useState(()=>lyricClock.offset(Number(localStorage.getItem(offsetKey))));
-  useEffect(()=>setOffset(lyricClock.offset(Number(localStorage.getItem(offsetKey)))),[offsetKey]);
-  const offset=automatic+manual;
+  },[result,duration,scale,vocal,groups,settings,segmented]);
   function adjust(value){
-    const next=lyricClock.offset(value);
-    setOffset(next);
-    try{if(next)localStorage.setItem(offsetKey,String(next));else localStorage.removeItem(offsetKey)}catch{}
+    if(segmented&&section){
+      const edits={...settings.edits};
+      if(value==null)delete edits[section.section];
+      else edits[section.section]=Math.max(-15,Math.min(15,value));
+      setStored({...settings,edits});
+      try{localStorage.setItem(localKey,JSON.stringify(edits))}catch{}
+      return;
+    }
+    const legacy=lyricClock.offset(value);
+    setStored({...settings,legacy});
+    try{if(legacy)localStorage.setItem(offsetKey,String(legacy));else localStorage.removeItem(offsetKey)}catch{}
   }
   const [lineIndex,setLineIndex]=useState(null);
   useEffect(()=>{
@@ -328,8 +353,11 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,sync));document.removeEventListener("visibilitychange",sync)};
   },[stream,timed,offset]);
   const rawCorrection=lyricClock.correction(progress,offset,scale);
-  const correction=Math.abs(rawCorrection)<0.005?0:rawCorrection;
+
   const active=result.status==="synced"?(lineIndex??activeLyricLine(timed,progress-offset)):-1;
+  const section=segmented?(timed[active]??timed[0]):null;
+  const manual=section?section.delta:settings.legacy;
+  const correction=section?section.delta:Math.abs(rawCorrection)<0.005?0:rawCorrection;
   const [scan,setScan]=useState(false);
   useEffect(()=>{setScan(false);},[stream,track.id]);
   useEffect(()=>{
@@ -407,7 +435,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       JSX.jsxs("div", { className: "lyrics-actions", children: [
         result.status==="synced" && [-1,0,1].map(step=>{
           const labels=({ru:["Раньше","Сбросить","Позже"],uk:["Раніше","Скинути","Пізніше"],fr:["Avancer","Réinitialiser","Retarder"],it:["Anticipa","Ripristina","Ritarda"],pl:["Wcześniej","Resetuj","Później"],de:["Früher","Zurücksetzen","Später"],es:["Antes","Restablecer","Después"]})[language]||["Earlier","Reset","Later"];
-          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?manual+step*0.25:0),children:step<0?"−":step>0?"+":(manual===0?"Auto ":"")+(correction>0?"+":"")+correction.toFixed(2)+" s"},step)
+          return JSX.jsx("button",{type:"button",title:labels[step+1],"aria-label":labels[step+1],style:{color:"inherit",padding:3,fontSize:13},onClick:()=>adjust(step?manual+step*0.25:segmented?null:0),children:step<0?"−":step>0?"+":((section?!section.manualSection:manual===0)?"Auto ":"")+(correction>0?"+":"")+correction.toFixed(2)+" s"},step)
         }),
         JSX.jsx("button", { type: "button", className: "icon-button lyrics-expand", title: expandLabel,
           "aria-label": expandLabel, "aria-pressed": expanded, onClick: toggleExpanded, children:
@@ -584,4 +612,82 @@ function WordLine({React,JSX,line,stream,offset,scale}){
     return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,update));document.removeEventListener("visibilitychange",update)};
   },[line,stream,offset,scale]);
   return line.words.map((word,i)=>JSX.jsx("span",{style:i===index?{textDecoration:"underline",textUnderlineOffset:"0.14em"}:undefined,children:word.text},i));
+}
+// A leading or closing note is not a boundary between two vocal sections.
+export function lyricSections(lines,duration){
+  const groups=[];
+  let pending=null;
+  for(const line of withMusicNotes(lines,duration)){
+    if(line.note){pending=line;continue}
+    if(!groups.length||pending){
+      groups.push({key:String(line.time),note:pending,rows:[]});
+      pending=null;
+    }
+    groups.at(-1).rows.push(line);
+  }
+  if(pending&&groups.length)groups.at(-1).tail=pending;
+  return groups;
+}
+
+export function sectionMatches(groups,heard){
+  const result={};
+  for(const group of groups){
+    if(group.rows.some(l=>l.words)||group.rows.length<2)continue;
+    const base=Math.max(0,group.rows[0].time-15);
+    const local=heard.filter(w=>w.time>=base&&w.time<=base+75)
+      .map(w=>({...w,time:w.time-base}));
+    if(local.length<3)continue;
+    const match=vocalAnchor(group.rows.map(l=>({...l,time:l.time-base})),local);
+    if(!match)continue;
+    const shifts=Array.from(match.onsets,([time,t])=>t-time)
+      .filter(v=>Number.isFinite(v)&&Math.abs(v)<=12).sort((a,b)=>a-b);
+    const median=shifts[Math.floor(shifts.length/2)];
+    const agree=shifts.filter(x=>Math.abs(x-median)<=0.55);
+    if(agree.length>=2&&agree.length*2>shifts.length)
+      result[group.key]=agree.reduce((a,b)=>a+b,0)/agree.length;
+  }
+  return result;
+}
+
+function moveLine(line,delta){
+  const moved={...line,time:line.time+delta};
+  if(line.end!=null)moved.end=line.end+delta;
+  if(line.words)moved.words=line.words.map(w=>w.time==null?w:{
+    ...w,time:w.time+delta,...(w.end==null?{}:{end:w.end+delta})
+  });
+  return moved;
+}
+
+export function sectionTimeline(groups,matches,heard,legacy,edits){
+  const rows=[];
+  for(let i=0;i<groups.length;i++){
+    const {key,rows:lines,note,tail}=groups[i];
+    const first=lines[0].time,last=lines.at(-1).time;
+    const detected=matches[key];
+    const auto=detected==null?legacy:Math.abs(detected-legacy)<0.12?legacy:detected;
+    const manual=Number.isFinite(edits[key]);
+    const desired=manual?edits[key]:auto;
+    // Reserve the next entrance. A correction must never push the following verse.
+    const next=groups[i+1];
+    const ceiling=next?next.rows[0].time+(edits[next.key]??matches[next.key]??legacy)-last-0.1:Infinity;
+    const floor=(rows.length?rows.at(-1).time+0.1:0)-first;
+    const delta=Math.max(floor,Math.min(ceiling,desired));
+    const shifted=lines.map(line=>moveLine(line,delta));
+    const baseline=manual?lines.map(l=>moveLine(l,auto)):shifted;
+    const matched=heard&&!lines.some(l=>l.words)
+      ?alignWords(baseline,heard,null).map(l=>manual?moveLine(l,delta-auto):l)
+      :shifted;
+    const meta={section:key,delta,manualSection:manual||(!Number.isFinite(detected)&&!!legacy)};
+    if(note){
+      const t=Math.max(rows.length?rows.at(-1).time+0.05:0,Math.min(note.time,matched[0].time-0.05));
+      if(t<matched[0].time)rows.push({...note,...meta,time:t});
+    }
+    for(let j=0;j<matched.length;j++){
+      const l=matched[j];
+      const safe=l.time>=0&&l.time>(rows.at(-1)?.time??-1)&&l.time<(shifted[j+1]?.time??last+ceiling+0.05);
+      rows.push({...(safe?l:shifted[j]),...meta});
+    }
+    if(tail)rows.push({...tail,...meta,time:Math.max(rows.at(-1).time+0.05,tail.time+delta)});
+  }
+  return rows;
 }
