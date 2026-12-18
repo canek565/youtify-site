@@ -1304,36 +1304,37 @@ export function lyricQueries(title,artist,clean,primary){
 export function vocalAnchor(lines,heard){
   if(!ranker?.prepare_word_anchor || !Array.isArray(heard))return null;
   const tokens=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/['’]/g,"").match(/[\p{L}\p{N}]+/gu)||[];
-  const verses=lines.filter(l=>!l.note&&tokens(l.text).length&&l.time<75).slice(0,10);
-  const words=[];
-  for(const row of heard){
+  if(!ranker.align_vocals)return null;
+  const ptr=ranker.vocal_buffer();
+  const data=new Float64Array(ranker.memory.buffer,ptr,1124);
+  const ids=new Map();
+  function id(word){
+    if(!ids.has(word))ids.set(word,ids.size+1);
+    return ids.get(word);
+  }
+  let rows=0,count=0;
+  for(const line of lines){
+    if(line.note||!(line.time<75))continue;
+    const words=tokens(line.text).slice(0,8);
+    if(!words.length)continue;
+    data.set([line.time,words.length,...words.map(id)],10*rows);
+    if(++rows===10)break;
+  }
+  if(rows<2)return null;
+  outer:for(const row of heard){
     if(!Number.isFinite(row.time))continue;
-    for(const word of tokens(row.text))words.push([word,row.time]);
-    if(words.length>=512){words.length=512;break;}
+    for(const word of tokens(row.text)){
+      data[100+count*2]=ids.get(word)||0;
+      data[101+count*2]=row.time;
+      if(++count===512)break outer;
+    }
   }
-  const ptr=ranker.prepare_word_anchor(words.length);
-  if(!ptr||!verses.length)return null;
-  const values=new Float64Array(ranker.memory.buffer,ptr,8+2*words.length);
-  const shifts=[];
-  for(let k=0;k<verses.length;k++){
-    const expected=verses.slice(k,k+3).flatMap(l=>tokens(l.text)).slice(0,8);
-    if(new Set(expected).size<3)continue;
-    expected.forEach((w,i)=>values[i]=expected.indexOf(w)+1);
-    words.forEach(([word,time],i)=>{
-      values[8+i*2]=expected.indexOf(word)+1;
-      values[9+i*2]=time;
-    });
-    const time=ranker.first_word_time(expected.length,words.length,verses[k].time);
-    if(time>=0)shifts.push({k,shift:time-verses[k].time});
-  }
-  if(shifts.length<2||!ranker.fit_vocal_clock)return null;
-  const buf=ranker.prepare_word_anchor(shifts.length);
-  const pairs=new Float64Array(ranker.memory.buffer,buf,2*shifts.length);
-  shifts.forEach(({k,shift},i)=>pairs.set([verses[k].time,shift],2*i));
-  if(!ranker.fit_vocal_clock(shifts.length))return null;
-  const [offset,scale]=new Float64Array(ranker.memory.buffer,buf,2);
-  const reference=verses[0].time;
-  const onsets=new Map(shifts.map(({k,shift})=>[verses[k].time,verses[k].time+shift]));
+  const n=ranker.align_vocals(rows,count);
+  if(!n)return null;
+  const out=new Float64Array(ranker.memory.buffer,ptr,3+n*2);
+  const [offset,scale,reference]=out;
+  const onsets=new Map();
+  for(let i=3;i<out.length;i+=2)onsets.set(out[i],out[i]+out[i+1]);
   return {time:reference*scale+offset,reference,scale,offset,onsets};
 }
 export function cachedLyrics(key, result){
