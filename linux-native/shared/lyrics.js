@@ -358,10 +358,18 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   }, [title, artist, album, durationMs, credits, attempt, stream]);
   const jump=useRef(null);
   React.useLayoutEffect(()=>{jump.current=time=>seek(lyricClock.seek(time,offset));},[seek,offset]);
-  const lineElements=React.useMemo(()=>timed.map((line, index) => line.text
-        ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line",
-          onClick: () => jump.current(line.time), children: index===active && line.words ? JSX.jsx(WordLine,{React,JSX,line,stream,offset,scale}) : line.text }, index)
-        : JSX.jsx("div", { className: "lyrics-gap" }, index)),[timed,active,stream,offset,scale]);
+  const staticRows=React.useMemo(()=>timed.map((line,index)=>line.text
+    ? JSX.jsx("button",{type:"button",className:line.note?"lyrics-line lyrics-note":"lyrics-line",
+      onClick:()=>jump.current(line.time),children:line.text},index)
+    : JSX.jsx("div",{className:"lyrics-gap"},index)),[timed]);
+  const lineElements=React.useMemo(()=>{
+    const line=timed[active];
+    if(!line?.words||!line.text||line.note)return staticRows;
+    const rows=staticRows.slice();
+    rows[active]=JSX.jsx("button",{type:"button",className:"lyrics-line",
+      onClick:()=>jump.current(line.time),children:JSX.jsx(WordLine,{React,JSX,line,stream,offset,scale})},active);
+    return rows;
+  },[staticRows,timed,active,stream,offset,scale]);
   const highlighted=useRef(null);
   React.useLayoutEffect(()=>{
     const container=viewport.current;
