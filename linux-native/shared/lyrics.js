@@ -5,6 +5,7 @@ if(typeof document!=="undefined")document.addEventListener("visibilitychange",()
 export function parseSyncedLyrics(lrc) {
   if (typeof lrc !== "string") return [];
   const offset = -Number(lrc.match(/\[offset:\s*([+-]?\d+)\]/i)?.[1] ?? 0) / 1000;
+  if (/<\d+:[0-5]\d(?:\.\d+)?>/.test(lrc)) return stampedRows(lrc,offset);
   const parsed = parseLrcRows(lrc, offset);
   if (parsed) return parsed.some(line => line.text) ? parsed : [];
   const lines = [];
@@ -113,7 +114,7 @@ export function selectLyrics(records, title, artist, album, duration, credits = 
 }
 
 export async function fetchLyrics(title, artist, album, duration, signal, credits = []) {
-  const key = JSON.stringify([title, artist, album, duration, credits]);
+  const key = JSON.stringify(["words1",title, artist, album, duration, credits]);
   const hit=cachedLyrics(key); if(hit)return hit;
   const primary = credits[0] || mainArtist(artist);
   const clean = cleanTitle(title, primary);
@@ -205,7 +206,7 @@ const recognitionLabels={
 
 export function withMusicNotes(lines, duration, scale=1) {
   const isNote=text=>!text.trim() || /^(?:[♪♫♬]+|\[?(?:instrumental|music|solo|проигрыш)\]?)$/i.test(text.trim());
-  const timeline=musicTimeline(lines,duration,isNote,scale);
+  const timeline=!lines.some(l=>l.words)&&musicTimeline(lines,duration,isNote,scale);
   if(timeline)return timeline;
   if(scale!==1)lines=lines.map(line=>({...line,time:line.time*scale,...(line.end?{end:line.end*scale}:{})}));
   const out=[];
@@ -219,6 +220,7 @@ export function withMusicNotes(lines, duration, scale=1) {
       continue;
     }
     out.push(line);
+    if(line.words&&!line.end)continue;
     const end=line.end>line.time ? line.end : line.time+Math.min(8,Math.max(4,line.text.length/7));
     if(next-end>=(line.end?2:4))note(end);
   }
@@ -251,11 +253,12 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const duration=stream && media?.stream===stream && Number.isFinite(media.duration) && media.duration>0 ? media.duration : track.durationMs/1000;
   const [anchor,setAnchor]=useState(null);
   useEffect(()=>{
-    if(!stream||result.status!=="synced"||result.automatic||!window.api.transcribeLyrics)return;
+    if(!stream||result.status!=="synced"||result.automatic||result.lines.some(l=>l.words)||!window.api.transcribeLyrics)return;
     let cancelled=false,timer,busy=0;
+    let full=false;
     async function scan(start){
       try{
-        const data=await window.api.transcribeLyrics({stream,start});
+        const data=await window.api.transcribeLyrics({stream,start:full?start.replace("anchor","words"):start});
         if(cancelled)return;
         if(data?.status==="busy"&&busy++<45){
           timer=setTimeout(()=>scan("anchor"),1200);
@@ -267,16 +270,11 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
         }
         if(data?.status!=="words")return;
         const match=vocalAnchor(withMusicNotes(result.lines,0),data.lines);
-        if(match){
-          const aligned=result.lines.map((line,i,rows)=>{
-            const t=match.onsets.get(line.time);
-            if(t==null||line.note||!line.text)return line;
-            const target=(t-match.offset)/match.scale;
-            const prev=rows[i-1]?.time??-Infinity,next=rows[i+1]?.time??Infinity;
-            if(target<0 || Math.abs(target-line.time)>0.35 || target<=prev+0.36 || target>=next-0.36)return line;
-            return {...line,time:target};
-          });
-          setAnchor({...match,aligned,stream,result});
+        const aligned=alignWords(result.lines,data.lines,match);
+        if(match||aligned.some(l=>l.words))setAnchor({...match,aligned,stream,result});
+        if(!full && result.lines.some(l=>l.time>=70)){
+          full=true;
+          timer=setTimeout(()=>scan("anchor"),500);
         }
       }catch{}
     }
@@ -362,8 +360,8 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   React.useLayoutEffect(()=>{jump.current=time=>seek(lyricClock.seek(time,offset));},[seek,offset]);
   const lineElements=React.useMemo(()=>timed.map((line, index) => line.text
         ? JSX.jsx("button", { type: "button", className: line.note ? "lyrics-line lyrics-note" : "lyrics-line",
-          onClick: () => jump.current(line.time), children: line.text }, index)
-        : JSX.jsx("div", { className: "lyrics-gap" }, index)),[timed]);
+          onClick: () => jump.current(line.time), children: index===active && line.words ? JSX.jsx(WordLine,{React,JSX,line,stream,offset,scale}) : line.text }, index)
+        : JSX.jsx("div", { className: "lyrics-gap" }, index)),[timed,active,stream,offset,scale]);
   const highlighted=useRef(null);
   React.useLayoutEffect(()=>{
     const container=viewport.current;
@@ -422,4 +420,113 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
         ] })
     })
   ] });
+}
+
+function stampedRows(lrc,offset){
+  const rows=[];
+  for(const raw of lrc.split(/\r?\n/)){
+    const prefix=raw.match(/^(?:\[\d+:[0-5]\d(?:\.\d+)?\])+/)?.[0];
+    if(!prefix)continue;
+    const stamps=Array.from(prefix.matchAll(/\[(\d+):([\d.]+)\]/g),m=>60*Number(m[1])+Number(m[2]));
+    const body=raw.slice(prefix.length).trim();
+    const marks=[...body.matchAll(/<(\d+):([0-5]\d(?:\.\d+)?)>/g)];
+    for(const base of stamps){
+      const time=Math.max(0,base+offset);
+      if(!marks.length){rows.push({time,text:body});continue}
+      const words=[];
+      if(marks[0].index)words.push({time,text:body.slice(0,marks[0].index)});
+      let end;
+      marks.forEach((m,i)=>{
+        const t=Math.max(0,60*Number(m[1])+Number(m[2])+offset+(base-stamps[0]));
+        const text=body.slice(m.index+m[0].length,marks[i+1]?.index??body.length);
+        if(text)words.push({time:t,text});
+        else if(i===marks.length-1)end=t;
+      });
+      const text=words.map(w=>w.text).join("");
+      if(!words.length||words.some((w,i)=>!Number.isFinite(w.time)||(i&&w.time<words[i-1].time))){
+        rows.push({time,text});continue;
+      }
+      rows.push({time:words[0].time,text,words,...(end>words.at(-1).time?{end}:{})});
+    }
+  }
+  return rows.some(r=>r.text)?rows.sort((a,b)=>a.time-b.time):[];
+}
+
+export function alignWords(lines,heard,match){
+  const scale=match?.scale??1,offset=match?.offset??0;
+  const tokens=[],positions=new Map();
+  for(const row of heard){
+    if(!Number.isFinite(row.time))continue;
+    const key=normal(row.text);
+    if(!key)continue;
+    if(!positions.has(key))positions.set(key,[]);
+    positions.get(key).push(tokens.length);
+    tokens.push({key,time:row.time,end:row.end});
+  }
+  let cursor=0;
+  return lines.map((line,i)=>{
+    if(!line.text||line.note||line.words)return line;
+    const parts=line.text.match(/\S+\s*/gu)||[],keys=parts.map(normal);
+    const expected=line.time*scale+offset;
+    const words=parts.map(text=>({text}));
+    let next=cursor,hits=0;
+    for(let j=0;j<keys.length;j++){
+      let best=-1,length=0,distance=Infinity;
+      for(const k of positions.get(keys[j])||[]){
+        if(k<next)continue;
+        const delta=tokens[k].time-expected;
+        if(delta< -2 || delta>12 || (!j&&delta>2))continue;
+        let n=0;
+        while(j+n<keys.length && tokens[k+n]?.key===keys[j+n] &&
+          (!n || (tokens[k+n].time>=tokens[k+n-1].time && tokens[k+n].time-tokens[k+n-1].time<=3.5)))n++;
+        if(n>length || (n===length && Math.abs(delta)<distance)){
+          best=k;length=n;distance=Math.abs(delta);
+        }
+      }
+      if(length<2)continue;
+      for(let h=0;h<length;h++)words[j+h].time=(tokens[best+h].time-offset)/scale;
+      hits+=length;next=best+length;j+=length-1;
+    }
+    if(hits<2)return line;
+    const time=words[0].time??line.time;
+    const last=words.findLast(w=>w.time!=null).time;
+    if(time<0 || time<=(lines[i-1]?.time??-Infinity) || last>=(lines[i+1]?.time??Infinity))return line;
+    cursor=next;
+    const end=tokens[next-1].end;
+    if(words.at(-1).time!=null && Number.isFinite(end) && end>tokens[next-1].time)
+      return {...line,time,words,end:(end-offset)/scale};
+    return {...line,time,words};
+  });
+}
+
+function WordLine({React,JSX,line,stream,offset,scale}){
+  const [index,setIndex]=React.useState(-1);
+  React.useEffect(()=>{
+    const audio=Array.from(document.querySelectorAll("audio")).find(a=>a.currentSrc===stream||a.src===stream);
+    if(!audio)return;
+    let timer;
+    function update(){
+      clearTimeout(timer);
+      if(document.hidden)return;
+      const now=audio.currentTime-offset;
+      let at=-1,next=Infinity;
+      for(const [i,w] of line.words.entries()){
+        if(w.time==null)continue;
+        const t=w.time*scale;
+        if(t>now){next=t;break}
+        at=i;
+      }
+      if(line.end!=null && now>=line.end)at=-1;
+      else if(line.end!=null)next=Math.min(next,line.end);
+      setIndex(at);
+      if(!audio.paused && audio.playbackRate>0 && Number.isFinite(next))
+        timer=setTimeout(update,Math.max(16,(next-now)*1000/audio.playbackRate));
+    }
+    const events=["playing","pause","seeked","seeking","ratechange","timeupdate"];
+    events.forEach(e=>audio.addEventListener(e,update));
+    document.addEventListener("visibilitychange",update);
+    update();
+    return ()=>{clearTimeout(timer);events.forEach(e=>audio.removeEventListener(e,update));document.removeEventListener("visibilitychange",update)};
+  },[line,stream,offset,scale]);
+  return line.words.map((word,i)=>JSX.jsx("span",{style:i===index?{textDecoration:"underline",textUnderlineOffset:"0.14em"}:undefined,children:word.text},i));
 }
