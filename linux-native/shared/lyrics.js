@@ -453,6 +453,45 @@ function stampedRows(lrc,offset){
 }
 
 export function alignWords(lines,heard,match){
+  const engine=playbackEngine();
+  if(!engine?.prepare_song_words)return alignWordsFallback(lines,heard,match);
+  const scale=match?.scale??1,offset=match?.offset??0;
+  const ids=new Map(),tokens=[];
+  for(const row of heard){
+    if(!Number.isFinite(row.time))continue;
+    const key=normal(row.text);
+    if(!key)continue;
+    if(!ids.has(key))ids.set(key,ids.size+1);
+    tokens.push(ids.get(key),row.time,row.end??NaN);
+  }
+  let width=0;
+  const rows=lines.map(line=>{
+    if(!line.text||line.note||line.words)return null;
+    const parts=line.text.match(/\S+\s*/gu)||[];
+    width=Math.max(width,parts.length);
+    return parts;
+  });
+  if(width<2||tokens.length<6)return lines;
+  const ptr=engine.prepare_song_words(tokens.length/3,width);
+  if(!ptr)return alignWordsFallback(lines,heard,match);
+  try{
+    new Float64Array(engine.memory.buffer,ptr,tokens.length).set(tokens);
+    const rowPtr=ptr+tokens.length*8;
+    return lines.map((line,i)=>{
+      const parts=rows[i];
+      if(!parts||parts.length<2)return line;
+      const n=parts.length;
+      const keys=new Float64Array(engine.memory.buffer,rowPtr,n);
+      for(let j=0;j<n;j++)keys[j]=ids.get(normal(parts[j]))??0;
+      if(!engine.match_song_line(n,line.time,lines[i-1]?.time??-Infinity,
+        lines[i+1]?.time??Infinity,scale,offset))return line;
+      const times=new Float64Array(engine.memory.buffer,rowPtr,n+2);
+      const words=parts.map((text,j)=>Number.isFinite(times[j])?{text,time:times[j]}:{text});
+      return {...line,time:times[n],words,...(Number.isFinite(times[n+1])?{end:times[n+1]}:{})};
+    });
+  }finally{engine.release_song_words()}
+}
+function alignWordsFallback(lines,heard,match){
   const scale=match?.scale??1,offset=match?.offset??0;
   const tokens=[],positions=new Map();
   for(const row of heard){
