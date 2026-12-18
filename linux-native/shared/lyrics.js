@@ -279,7 +279,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
         const match=result.lines.some(l=>l.words)?null:
           (firstMatch??vocalAnchor(withMusicNotes(result.lines,0),data.lines));
         if(!full)firstMatch=match;
-        const aligned=alignWords(result.lines,data.lines,match);
+        const aligned=followVocals(result.lines,data.lines,match);
         if(match||aligned.some(l=>l.words))setAnchor({...match,aligned,stream,result});
         }
         if(!full && result.lines.some(l=>l.time>=70)){
@@ -674,8 +674,8 @@ export function sectionTimeline(groups,matches,heard,legacy,edits){
     const delta=Math.max(floor,Math.min(ceiling,desired));
     const shifted=lines.map(line=>moveLine(line,delta));
     const baseline=manual?lines.map(l=>moveLine(l,auto)):shifted;
-    const matched=heard&&!lines.some(l=>l.words)
-      ?alignWords(baseline,heard,null).map(l=>manual?moveLine(l,delta-auto):l)
+    const matched=heard
+      ?followVocals(baseline,heard,null).map(l=>manual?moveLine(l,delta-auto):l)
       :shifted;
     const meta={section:key,delta,manualSection:manual||(!Number.isFinite(detected)&&!!legacy)};
     if(note){
@@ -684,10 +684,72 @@ export function sectionTimeline(groups,matches,heard,legacy,edits){
     }
     for(let j=0;j<matched.length;j++){
       const l=matched[j];
-      const safe=l.time>=0&&l.time>(rows.at(-1)?.time??-1)&&l.time<(shifted[j+1]?.time??last+ceiling+0.05);
+      const safe=l.time>=0&&l.time>(rows.at(-1)?.time??-1)&&l.time<Math.min(matched[j+1]?.time??Infinity,last+ceiling+0.05);
       rows.push({...(safe?l:shifted[j]),...meta});
     }
     if(tail)rows.push({...tail,...meta,time:Math.max(rows.at(-1).time+0.05,tail.time+delta)});
   }
   return rows;
+}
+// Recheck the clock against unambiguous phrases throughout a verse.
+// Never stretch the text to the recording duration or across an instrumental gap.
+export function followVocals(lines,heard,match){
+  if(lines.length<3||heard.length<9)return alignWords(lines,heard,match);
+  const scale=match?.scale??1,offset=match?.offset??0;
+  const key=s=>normal(s).replaceAll("ё","е");
+  const words=heard.filter(w=>Number.isFinite(w.time)&&key(w.text))
+    .map(w=>({time:(w.time-offset)/scale,text:key(w.text)}));
+  const index=new Map();
+  for(let i=0;i+2<words.length;i++){
+    const a=words[i],b=words[i+1],c=words[i+2];
+    if(b.time<a.time||c.time<b.time||c.time-a.time>4)continue;
+    const phrase=a.text+" "+b.text+" "+c.text;
+    if(!index.has(phrase))index.set(phrase,[]);
+    index.get(phrase).push(a.time);
+  }
+  const adjusted=lines.slice();
+  let anchors=[];
+  function apply(){
+    // Require three independent, locally consistent onsets. Interpolate only
+    // between confirmed points and leave unsupported ends on the original clock.
+    const counts=new Map();
+    for(const a of anchors)counts.set(a.start,(counts.get(a.start)||0)+1);
+    const stable=anchors.filter((a,i)=>{
+      if(counts.get(a.start)!==1)return false;
+      let count=0;
+      for(let j=Math.max(0,i-4);j<=Math.min(i+4,anchors.length-1);j++){
+        if(i===j)continue;
+        const b=anchors[j],dt=Math.abs(b.time-a.time);
+        if(counts.get(b.start)!==1||dt<0.4||dt>32||Math.abs(a.delta-b.delta)>0.42+0.045*dt)continue;
+        if((b.time-a.time)*(b.start-a.start)>0)count++;
+      }
+      return count>=2;
+    });
+    for(let k=1;k<stable.length;k++){
+      const a=stable[k-1],b=stable[k],span=b.time-a.time;
+      if(span<=0||span>32||b.start<=a.start||Math.abs(b.delta-a.delta)>0.42+0.045*span)continue;
+      if(Math.max(Math.abs(a.delta),Math.abs(b.delta))<0.15)continue;
+      for(let i=a.i;i<=b.i;i++){
+        const l=lines[i],t=(l.time-a.time)/span;
+        adjusted[i]=moveLine(l,a.delta+(b.delta-a.delta)*t);
+      }
+    }
+    anchors=[];
+  }
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(!l.text||l.note||l.words){apply();continue}
+    const head=l.text.trim().split(/\s+/,3).map(key);
+    if(head.length<3||new Set(head).size<2)continue;
+    const hits=index.get(head.join(" "));
+    if(!hits)continue;
+    const near=hits.filter(t=>Math.abs(t-l.time)<=8);
+    if(near.length===1)anchors.push({i,time:l.time,start:near[0],delta:near[0]-l.time});
+  }
+  apply();
+  for(let i=0;i<adjusted.length;i++){
+    if(adjusted[i].time<0||(i&&adjusted[i].time<=adjusted[i-1].time))
+      return alignWords(lines,heard,match);
+  }
+  return alignWords(adjusted,heard,match);
 }
