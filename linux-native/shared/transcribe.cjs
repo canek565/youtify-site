@@ -72,7 +72,7 @@ async function firstWords(stream,open,full){
         if(!left)break;
       }
     }finally{await handle.close();}
-    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
+    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-af","highpass=f=65,lowpass=f=7600","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
     const cli=useLocal?bin("whisper-cli"):process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
     const args=model?["-m",local,"-l","auto","-t","2","-osrt","-ml","1","-sow","-of",voice,"-f",voice+".wav"]:
       [voice+".wav","--model",local,"--task","transcribe","--word_timestamps","True","--output_format","json","--output_dir",dir,"--verbose","False","--fp16","False","--threads","2"];
@@ -82,12 +82,20 @@ async function firstWords(stream,open,full){
     if((await fs.stat(out)).size>4194304)return {status:"failed"};
     const text=await fs.readFile(out,"utf8");
     let lines=model?parseSrt(text):JSON.parse(text).segments.flatMap(s=>(s.words||[]).filter(w=>w.probability>=0.35).map(w=>({time:w.start,end:w.end,text:w.word})));
+    // Retry sparse speech without the voice detector. Keep usable original
+    // timestamps when the retry produces silence or fewer valid words.
+    const valid=rows=>rows.filter(w=>Number.isFinite(w.time)&&w.time>=0&&
+      typeof w.text==="string"&&/[\p{L}\p{N}]/u.test(w.text)&&
+      !/^\s*[[(](?:music|applause|silence|instrumental|музыка)[\])]\s*$/iu.test(w.text));
+    lines=valid(lines);
     if(model&&vad&&lines.length<3){
+      try{
       await run(cli,args.slice(0,-5),{...opts,timeout:full?720000:180000});
       if((await fs.stat(out)).size>4194304)return {status:"failed"};
-      lines=parseSrt(await fs.readFile(out,"utf8"));
+      const retry=valid(parseSrt(await fs.readFile(out,"utf8")));
       // A zero timestamp without voice detection often denotes leading silence.
-      if(lines[0]?.time===0)lines=[];
+      if(retry[0]?.time>0 && retry.length>lines.length)lines=retry;
+      }catch{ /* Original detections are still usable. */ }
     }
     return {status:"words",lines:lines.slice(0,full?4000:250)};
   }finally{await fs.rm(dir,{recursive:true,force:true});}

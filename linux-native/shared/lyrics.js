@@ -253,9 +253,9 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const duration=stream && media?.stream===stream && Number.isFinite(media.duration) && media.duration>0 ? media.duration : track.durationMs/1000;
   const [anchor,setAnchor]=useState(null);
   useEffect(()=>{
-    if(!stream||result.status!=="synced"||result.automatic||result.lines.some(l=>l.words)||!window.api.transcribeLyrics)return;
+    if(!stream||result.status!=="synced"||result.automatic||result.lines.every(l=>l.words||!l.text||l.note)||!window.api.transcribeLyrics)return;
     let cancelled=false,timer,busy=0;
-    let full=false;
+    let full=false,firstMatch=null;
     async function scan(start){
       try{
         const data=await window.api.transcribeLyrics({stream,start:full?start.replace("anchor","words"):start});
@@ -269,7 +269,10 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
           return;
         }
         if(data?.status!=="words")return;
-        const match=vocalAnchor(withMusicNotes(result.lines,0),data.lines);
+        // Embedded timestamps already use the audio clock.
+        const match=result.lines.some(l=>l.words)?null:
+          (firstMatch??vocalAnchor(withMusicNotes(result.lines,0),data.lines));
+        if(!full)firstMatch=match;
         const aligned=alignWords(result.lines,data.lines,match);
         if(match||aligned.some(l=>l.words))setAnchor({...match,aligned,stream,result});
         if(!full && result.lines.some(l=>l.time>=70)){
@@ -467,7 +470,7 @@ export function alignWords(lines,heard,match){
   const ids=new Map(),tokens=[];
   for(const row of heard){
     if(!Number.isFinite(row.time))continue;
-    const key=normal(row.text);
+    const key=normal(row.text).replaceAll("ё","е");
     if(!key)continue;
     if(!ids.has(key))ids.set(key,ids.size+1);
     tokens.push(ids.get(key),row.time,row.end??NaN);
@@ -490,11 +493,15 @@ export function alignWords(lines,heard,match){
       if(!parts||parts.length<2)return line;
       const n=parts.length;
       const keys=new Float64Array(engine.memory.buffer,rowPtr,n);
-      for(let j=0;j<n;j++)keys[j]=ids.get(normal(parts[j]))??0;
+      for(let j=0;j<n;j++)keys[j]=ids.get(normal(parts[j]).replaceAll("ё","е"))??0;
       if(!engine.match_song_line(n,line.time,lines[i-1]?.time??-Infinity,
         lines[i+1]?.time??Infinity,scale,offset))return line;
-      const times=new Float64Array(engine.memory.buffer,rowPtr,n+2);
-      const words=parts.map((text,j)=>Number.isFinite(times[j])?{text,time:times[j]}:{text});
+      const times=new Float64Array(engine.memory.buffer,rowPtr,2*n+2);
+      const words=parts.map((text,j)=>{
+        if(!Number.isFinite(times[j]))return {text};
+        const end=times[n+2+j];
+        return Number.isFinite(end)?{text,time:times[j],end}:{text,time:times[j]};
+      });
       return {...line,time:times[n],words,...(Number.isFinite(times[n+1])?{end:times[n+1]}:{})};
     });
   }finally{engine.release_song_words()}
@@ -560,8 +567,9 @@ function WordLine({React,JSX,line,stream,offset,scale}){
       for(const [i,w] of line.words.entries()){
         if(w.time==null)continue;
         const t=w.time*scale;
-        if(t>now){next=t;break}
+        if(t>now){next=Math.min(next,t);break}
         at=i;
+        if(w.end!=null){const end=w.end*scale;if(now>=end)at=-1;else next=Math.min(next,end);}
       }
       if(line.end!=null && now>=line.end)at=-1;
       else if(line.end!=null)next=Math.min(next,line.end);
