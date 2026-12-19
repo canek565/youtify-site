@@ -694,18 +694,22 @@ export function sectionTimeline(groups,matches,heard,legacy,edits){
 // Recheck the clock against unambiguous phrases throughout a verse.
 // Never stretch the text to the recording duration or across an instrumental gap.
 export function followVocals(lines,heard,match){
-  if(lines.length<3||heard.length<9)return alignWords(lines,heard,match);
+  if(lines.length<3||heard.length<6)return alignWords(lines,heard,match);
   const scale=match?.scale??1,offset=match?.offset??0;
   const key=s=>normal(s).replaceAll("ё","е");
   const words=heard.filter(w=>Number.isFinite(w.time)&&key(w.text))
     .map(w=>({time:(w.time-offset)/scale,text:key(w.text)}));
   const index=new Map();
-  for(let i=0;i+2<words.length;i++){
-    const a=words[i],b=words[i+1],c=words[i+2];
-    if(b.time<a.time||c.time<b.time||c.time-a.time>4)continue;
-    const phrase=a.text+" "+b.text+" "+c.text;
+  function add(phrase,time){
     if(!index.has(phrase))index.set(phrase,[]);
-    index.get(phrase).push(a.time);
+    index.get(phrase).push(time);
+  }
+  for(let i=0;i+1<words.length;i++){
+    const a=words[i],b=words[i+1],c=words[i+2];
+    if(b.time<a.time)continue;
+    const pair=a.text+" "+b.text;
+    if(b.time-a.time<=2&&a.text!==b.text)add(pair,a.time);
+    if(c&&c.time>=b.time&&c.time-a.time<=4)add(pair+" "+c.text,a.time);
   }
   const adjusted=lines.slice();
   let anchors=[];
@@ -740,10 +744,12 @@ export function followVocals(lines,heard,match){
     const l=lines[i];
     if(!l.text||l.note||l.words){apply();continue}
     const head=l.text.trim().split(/\s+/,3).map(key);
-    if(head.length<3||new Set(head).size<2)continue;
-    const hits=index.get(head.join(" "));
-    if(!hits)continue;
-    const near=hits.filter(t=>Math.abs(t-l.time)<=8);
+    if(head.length<2||new Set(head).size<2)continue;
+    const nearby=phrase=>(index.get(phrase)||[]).filter(t=>Math.abs(t-l.time)<=8);
+    // Never resolve a repeated triple by shortening it. Each pair still
+    // requires two independent nearby lines with consistent timing.
+    let near=nearby(head.join(" "));
+    if(!near.length&&head.length===3)near=nearby(head.slice(0,2).join(" "));
     if(near.length===1)anchors.push({i,time:l.time,start:near[0],delta:near[0]-l.time});
   }
   apply();
