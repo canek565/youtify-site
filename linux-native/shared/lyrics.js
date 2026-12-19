@@ -302,7 +302,10 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
       }catch{retry()}
     }
     timer=setTimeout(()=>scan("anchor"),450);
-    return ()=>{cancelled=true;clearTimeout(timer)};
+    return ()=>{
+      cancelled=true;clearTimeout(timer);
+      window.api.transcribeLyrics({stream,start:"cancel-auto"}).catch(()=>{});
+    };
   },[stream,result,groups]);
   const vocal=anchor?.stream===stream&&anchor?.result===result?anchor:null;
   const scale=vocal?.scale??1;

@@ -26,22 +26,32 @@ async function recognize(stream,open){
 function transcribe(value,port,open,start){
   const stream=playbackStream(value,port);
   if(!stream)return {status:"failed"};
+  if(start==="cancel-auto"){
+    for(const prefix of ["anchor:","words:"])jobs.get(prefix+stream.searchParams.get("key"))?.controller?.abort();
+    return {status:"cancelled"};
+  }
   const full=start==="words"||start==="words-poll";
   const anchor=full||start==="anchor"||start==="anchor-poll";
   const id=(full?"words:":anchor?"anchor:":"")+stream.searchParams.get("key");
   if(jobs.has(id))return jobs.get(id);
   if(!start || start==="words-poll" || start==="anchor-poll" || [...jobs.values()].some(j=>j.status==="scanning"))return {status:"busy"};
+  const controller=new AbortController();
   const job={status:"scanning"};
+  Object.defineProperty(job,"controller",{value:controller});
   jobs.set(id,job);
-  (anchor?firstWords(stream,open,full):recognize(stream,open)).catch(()=>({status:"failed"})).then(result=>{
+  (anchor?firstWords(stream,open,full,controller.signal):recognize(stream,open)).catch(()=>({status:"failed"})).then(result=>{
+    if(controller.signal.aborted){jobs.delete(id);return}
+    // At most four complete songs (intro + full pass) in the recognition cache.
+    while(jobs.size>8){const oldest=jobs.keys().next().value;clearTimeout(jobs.get(oldest).expiry);jobs.delete(oldest)}
     jobs.set(id,result);
-    setTimeout(()=>jobs.delete(id),result.status==="synced"||result.status==="words"?1800000:5000).unref();
+    const expiry=setTimeout(()=>jobs.delete(id),result.status==="synced"||result.status==="words"?1800000:5000).unref();
+    Object.defineProperty(result,"expiry",{value:expiry});
   });
   return job;
 }
 module.exports={transcribe,parseSrt};
 
-async function firstWords(stream,open,full){
+async function firstWords(stream,open,full,signal){
   const folder=path.join(os.homedir(),".cache","youtify","voice");
   const useLocal=!process.env.YOUTIFY_WHISPER_MODEL&&!process.env.YOUTIFY_WHISPER&&
     (await fs.stat(path.join(folder,"tiny.bin")).catch(()=>null))?.isFile();
@@ -60,7 +70,7 @@ async function firstWords(stream,open,full){
   try{
     const file=path.join(dir,"source");
     const limit=full?25165824:4194304;
-    const response=await fetch(stream,{redirect:"error",headers:{Range:"bytes=0-"+(limit-1)},signal:AbortSignal.timeout(20000)});
+    const response=await fetch(stream,{redirect:"error",headers:{Range:"bytes=0-"+(limit-1)},signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])});
     if(!response.ok)throw Error("audio "+response.status);
     const handle=await fs.open(file,"wx");
     let left=limit;
@@ -72,12 +82,14 @@ async function firstWords(stream,open,full){
         if(!left)break;
       }
     }finally{await handle.close();}
-    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-af","highpass=f=65,lowpass=f=7600","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,timeout:30000});
+    signal.throwIfAborted();
+    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-af","highpass=f=65,lowpass=f=7600","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,signal,timeout:30000});
     const cli=useLocal?bin("whisper-cli"):process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
     const args=model?["-m",local,"-l","auto","-t","2","-osrt","-ml","1","-sow","-of",voice,"-f",voice+".wav"]:
       [voice+".wav","--model",local,"--task","transcribe","--word_timestamps","True","--output_format","json","--output_dir",dir,"--verbose","False","--fp16","False","--threads","2"];
+    if(useLocal)args.push("-bs","1","-bo","1");
     if(model&&vad)args.push("--vad","-vm",vad,"-vt","0.10");
-    await run(cli,args,{...opts,timeout:full?720000:180000});
+    await run(cli,args,{...opts,signal,timeout:full?720000:180000});
     const out=voice+(model?".srt":".json");
     if((await fs.stat(out)).size>4194304)return {status:"failed"};
     const text=await fs.readFile(out,"utf8");
@@ -88,9 +100,9 @@ async function firstWords(stream,open,full){
       typeof w.text==="string"&&/[\p{L}\p{N}]/u.test(w.text)&&
       !/^\s*[[(](?:music|applause|silence|instrumental|музыка)[\])]\s*$/iu.test(w.text));
     lines=valid(lines);
-    if(model&&vad&&lines.length<3){
+    if(!signal.aborted&&model&&vad&&lines.length<3){
       try{
-      await run(cli,args.slice(0,-5),{...opts,timeout:full?720000:180000});
+      await run(cli,args.slice(0,useLocal?-9:-5),{...opts,signal,timeout:full?720000:180000});
       if((await fs.stat(out)).size>4194304)return {status:"failed"};
       const retry=valid(parseSrt(await fs.readFile(out,"utf8")));
       // A zero timestamp without voice detection often denotes leading silence.
