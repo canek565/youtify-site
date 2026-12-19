@@ -1,0 +1,11 @@
+const fs=require('node:fs');
+const [main,recording]=process.argv.slice(2);
+const src=fs.readFileSync(main,'utf8');
+const before='!concert && isPublishedStudioRecording(id, metadata, expected)';
+if(!src.includes(before))throw Error('Missing upload verification');
+fs.writeFileSync(main,src.replace(before,'!concert && (isPublishedStudioRecording(id, metadata, expected) || require("../recording").exactUpload(id,expected,candidate,metadata))'));
+fs.appendFileSync(recording,"\nfunction exactUpload(id, expected, catalog, metadata) {\n  if (!expected || expected.platform !== 'youtube' || !catalog ||\n      (catalog.musicVideoType && catalog.musicVideoType !== 'MUSIC_VIDEO_TYPE_UGC') || catalog.youtubeId !== id ||\n      (expected.youtubeId ? expected.youtubeId !== id : expected.id !== 'yt:' + id) ||\n      (metadata?.videoId || metadata?.id) !== id ||\n      !metadata.title || hasLiveMetadata(metadata) || hasExcerptLabel(metadata)) return false;\n  // Search and saved playlists may omit the video type. Require a matching credit or length then.\n  if (!catalog.musicVideoType && !(expected.durationMs > 0) &&\n      (!expected.artist || compactName(expected.artist) !== compactName(metadata.author || metadata.channel || metadata.uploader))) return false;\n  const name = compactName(expected.originalTitle || expected.title);\n  if (!name || name !== compactName(metadata.title)) return false;\n  const seconds = Number(metadata.lengthSeconds || metadata.duration);\n  return seconds > 0 && (!expected.durationMs || Math.abs(expected.durationMs - seconds * 1000) <= 5000);\n}\nmodule.exports.exactUpload=exactUpload;\n");
+const {exactUpload}=require(recording);
+const t={id:'yt:12345678901',platform:'youtube',youtubeId:'12345678901',title:'Example',durationMs:281000};
+const m={videoId:t.youtubeId,title:t.title,lengthSeconds:'281'};
+if(!exactUpload(t.youtubeId,t,t,m)||exactUpload(t.youtubeId,t,t,{...m,isLive:true}))throw Error('Exact upload regression');
