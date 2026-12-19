@@ -255,14 +255,19 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const segmented=groups.length>1;
   const [anchor,setAnchor]=useState(null);
   useEffect(()=>{
-    if(!stream||result.status!=="synced"||result.automatic||result.lines.every(l=>l.words||!l.text||l.note)||!window.api.transcribeLyrics)return;
-    let cancelled=false,timer,busy=0;
-    let full=false,firstMatch=null,sections={};
+    const plain=result.status==="plain";
+    if(!stream||(!plain&&result.status!=="synced")||result.automatic||!plain&&result.lines.every(l=>l.words||!l.text||l.note)||!window.api.transcribeLyrics)return;
+    let cancelled=false,timer,busy=0,retries=0;
+    function retry(){
+      // The backend retains a failed job for five seconds.
+      if(!cancelled&&retries++<2)timer=setTimeout(()=>scan("anchor"),5250);
+    }
+    let full=plain,firstMatch=null,sections={};
     async function scan(start){
       try{
         const data=await window.api.transcribeLyrics({stream,start:full?start.replace("anchor","words"):start});
         if(cancelled)return;
-        if(data?.status==="busy"&&busy++<45){
+        if(data?.status==="busy"&&busy++<100){
           timer=setTimeout(()=>scan("anchor"),1200);
           return;
         }
@@ -270,7 +275,15 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
           timer=setTimeout(()=>scan("anchor-poll"),750);
           return;
         }
-        if(data?.status!=="words")return;
+        if(!data||data.status==="failed"){retry();return}
+        if(data.status!=="words")return;
+        retries=0;
+        busy=0;
+        if(plain){
+          const lines=timePlainLyrics(result.text,data.lines);
+          if(lines)setResult(old=>old===result?{status:"synced",automatic:true,lines}:old);
+          return;
+        }
         if(segmented){
           sections={...sections,...sectionMatches(groups,data.lines)};
           setAnchor({stream,result,sections,heard:data.lines});
@@ -280,13 +293,13 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
           (firstMatch??vocalAnchor(withMusicNotes(result.lines,0),data.lines));
         if(!full)firstMatch=match;
         const aligned=followVocals(result.lines,data.lines,match);
-        if(match||aligned.some(l=>l.words))setAnchor({...match,aligned,stream,result});
+        if(match||aligned.some((l,i)=>l.words||l.time!==result.lines[i].time))setAnchor({...match,aligned,stream,result});
         }
-        if(!full && result.lines.some(l=>l.time>=70)){
+        if(!full && result.lines.some(l=>!l.note&&l.text&&l.time>=Math.min(70,(data.lines.at(-1)?.time??0)+4))){
           full=true;
           timer=setTimeout(()=>scan("anchor"),500);
         }
-      }catch{}
+      }catch{retry()}
     }
     timer=setTimeout(()=>scan("anchor"),450);
     return ()=>{cancelled=true;clearTimeout(timer)};
@@ -373,7 +386,8 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     return ()=>{stopped=true;clearTimeout(timer);};
   },[scan,stream,track.id]);
   const { title, artist, album, durationMs } = track;
-  const credits = track.artistNames;
+  const creditKey=JSON.stringify(track.artistNames??[]);
+  const credits=React.useMemo(()=>JSON.parse(creditKey),[creditKey]);
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => {
@@ -390,7 +404,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
   const jump=useRef(null);
   React.useLayoutEffect(()=>{jump.current=time=>seek(lyricClock.seek(time,offset));},[seek,offset]);
   const staticRows=React.useMemo(()=>timed.map((line,index)=>line.text
-    ? JSX.jsx("button",{type:"button",className:line.note?"lyrics-line lyrics-note":"lyrics-line",
+    ? JSX.jsx("button",{type:"button",className:line.note?"lyrics-line lyrics-note":"lyrics-line",style:line.text.includes("\n")?{whiteSpace:"pre-line"}:undefined,
       onClick:()=>jump.current(line.time),children:line.text},index)
     : JSX.jsx("div",{className:"lyrics-gap"},index)),[timed]);
   const lineElements=React.useMemo(()=>{
@@ -417,7 +431,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     }
     const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top;
     container.scrollTo({ top: lyricScroll(top,container.clientHeight,row.offsetHeight,container.scrollTop),
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      behavior: document.documentElement.classList.contains("no-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [active, result, expanded, timed]);
   useEffect(() => {
     const keyboard = event => {
@@ -450,7 +464,7 @@ export function LyricsPanel({ React, JSX, track, progress, seek, display, tr, la
     ] }),
     JSX.jsx("div", { className: "lyrics-scroll", ref: viewport, children:
       result.status === "synced" ? lineElements
-        : result.status === "plain" ? JSX.jsx("div", { className: "lyrics-plain", children: result.text })
+        : result.status === "plain" ? result.text.split(/\r?\n/).map((text,i)=>JSX.jsx("div",{className:"lyrics-line",children:text||" "},i))
         : JSX.jsxs("div", { className: "lyrics-status", role: "status", children: [
           scan ? labels[1] : result.status==="tools"?labels[2]:result.status==="failed"?labels[3]:result.status==="busy"?labels[5]:result.status==="instrumental"?"♪ "+tr(messages.instrumental):tr(messages[result.status]),
           !scan && stream && ["error","missing","failed","busy","tools"].includes(result.status) && JSX.jsx("button",{type:"button",className:"secondary-button",onClick:()=>setScan(true),children:labels[0]}),
@@ -732,10 +746,20 @@ export function followVocals(lines,heard,match){
     for(let k=1;k<stable.length;k++){
       const a=stable[k-1],b=stable[k],span=b.time-a.time;
       if(span<=0||span>32||b.start<=a.start||Math.abs(b.delta-a.delta)>0.42+0.045*span)continue;
-      if(Math.max(Math.abs(a.delta),Math.abs(b.delta))<0.15)continue;
+      let left=a.delta,right=b.delta;
+      if(Math.max(Math.abs(left),Math.abs(right))<0.15){
+        // Use a common correction for small errors, never chase word jitter.
+        const votes=stable.slice(Math.max(0,k-3),k+3)
+          .filter(x=>Math.abs(x.time-(a.time+b.time)/2)<=20&&Math.abs(x.delta)<0.15)
+          .map(x=>x.delta).sort((x,y)=>x-y);
+        const mid=votes[Math.floor(votes.length/2)];
+        if(votes.length<3||Math.abs(mid)<0.04||
+           votes.filter(v=>Math.sign(v)===Math.sign(mid)&&Math.abs(v-mid)<=0.045).length<Math.max(3,Math.ceil(votes.length*0.8)))continue;
+        left=right=mid;
+      }
       for(let i=a.i;i<=b.i;i++){
         const l=lines[i],t=(l.time-a.time)/span;
-        adjusted[i]=moveLine(l,a.delta+(b.delta-a.delta)*t);
+        adjusted[i]=moveLine(l,left+(right-left)*t);
       }
     }
     anchors=[];
@@ -758,4 +782,45 @@ export function followVocals(lines,heard,match){
       return alignWords(lines,heard,match);
   }
   return alignWords(adjusted,heard,match);
+}
+
+// Recover a timeline from recognized phrases, preserving the supplied spelling.
+export function timePlainLyrics(text,heard){
+  const key=t=>normal(t).replaceAll("ё","е");
+  const rows=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(rows.length<3||rows.length>600)return null;
+  const words=heard.filter(w=>Number.isFinite(w.time)&&w.time>=0&&key(w.text));
+  const keys=words.map(w=>key(w.text));
+  const positions=new Map();
+  for(let i=0;i<keys.length;i++){
+    if(!positions.has(keys[i]))positions.set(keys[i],[]);
+    positions.get(keys[i]).push(i);
+  }
+  const found=[];
+  let cursor=0;
+  for(const row of rows){
+    const tokens=row.split(/\s+/).map(key).filter(Boolean);
+    const n=Math.min(tokens.length,3);
+    if(n<2||new Set(tokens.slice(0,n)).size<2)continue;
+    const hit=positions.get(tokens[0])?.find(i=>i>=cursor&&
+      i+ n<=keys.length&&words[i+n-1].time-words[i].time<=4&&
+      tokens.slice(1,n).every((t,j)=>keys[i+j+1]===t));
+    if(hit==null)continue;
+    if(found.length&&words[hit].time<=found.at(-1).time)continue;
+    cursor=hit+n;
+    found.push({text:row,time:words[hit].time});
+  }
+  // Avoid inventing timestamps. Keep unmatched lines alongside the prior phrase.
+  if(found.length<Math.max(3,rows.length*.75)||found[0].text!==rows[0]||
+    found.at(-1).text!==rows.at(-1))return null;
+  let j=0;
+  const lines=[];
+  for(const row of rows){
+    if(found[j]?.text===row)lines.push({...found[j++]});
+    else {
+      if(lines.at(-1).text.includes("\n"))return null;
+      lines.at(-1).text+="\n"+row;
+    }
+  }
+  return lines;
 }
