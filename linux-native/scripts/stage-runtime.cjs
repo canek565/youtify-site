@@ -272,3 +272,5 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","studio152.cjs"),bundle,recordingsFile]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","motion-setting.cjs"),bundle]);
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","artist-entry.cjs"),bundle]);
+
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","soundcloud-cards.cjs"),bundle]);
