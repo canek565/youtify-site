@@ -280,3 +280,5 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","row-cover.cjs"),bundle]);
 
 require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","artist-covers.cjs"),bundle]);
+
+require("node:child_process").execFileSync(process.execPath,[path.join(root,"shared","sc-search-view.cjs"),bundle]);
