@@ -53,5 +53,6 @@ for(const title of ['Oliver Tree - Hurt','Oliver Tree - Life Goes On','Oliver Tr
 assert(!catalogAudio({platform:'youtube',title:'Song',originalTitle:'Song (Official Music Video)',artwork:'thumb'}));
 assert(catalogAudio({platform:'youtube',title:'Miss You (Sped Up)',artwork:'album',album:'Miss You'}));
 assert(catalogAudio({platform:'deezer',title:'Hurt',musicVideoType:'MUSIC_VIDEO_TYPE_OMV'}));
+change('mergeTracks([], [...songs, ...youtube], deezer)','mergeTracks([], [...songs, ...youtube.filter(t=>t.musicVideoType==="MUSIC_VIDEO_TYPE_ATV" && trackAlbumName(t))], deezer)');
 fs.writeFileSync(file,s)
 })()
