@@ -34,6 +34,13 @@ assert installer.count(needle) == 1
 installer = installer.replace(needle, '"$source_dir/youtify-linux.sh" --check-runtime\n' + needle)
 installer = installer.replace("Comment=Музыкальный плеер", "Comment=Music player\nComment[ru]=Музыкальный плеер")
 installer = installer.replace("StartupWMClass=Youtify", "StartupWMClass=youtify-linux")
+assert "Icon={icon}" in installer
+installer = installer.replace("Icon={icon}", "Icon=youtify-linux")
+installer = installer.replace('chmod 644 "$entry"', '''icons="$data_home/icons/hicolor/128x128/apps"
+mkdir -p -- "$icons"
+install -m 644 -- "$release/linux/out/renderer/assets/app-icon-Df4pgHKg.png" "$icons/youtify-linux.png"
+touch "$data_home/icons/hicolor"
+chmod 644 "$entry"''')
 target = dest / "install-linux.sh"
 target.write_text(installer)
 target.chmod(0o755)

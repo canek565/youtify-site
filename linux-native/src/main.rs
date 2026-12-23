@@ -231,6 +231,8 @@ fn main() {
             return protected_storage::run(action),
         _ => {}
     }
+    // Match the desktop file on Wayland regardless of the architecture suffix.
+    webkit2gtk::glib::set_prgname(Some("youtify-linux"));
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
@@ -272,6 +274,9 @@ fn main() {
                 }
             });
             let window = builder.build()?;
+            if let Some(icon) = app.default_window_icon() {
+                window.set_icon(icon.clone())?;
+            }
             #[cfg(target_os = "linux")]
             window.with_webview(|webview| {
                 use webkit2gtk::{glib::prelude::Cast, PolicyDecisionExt, PolicyDecisionType, ResponsePolicyDecision,
