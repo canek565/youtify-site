@@ -29,7 +29,7 @@ jobs:
         run: |
           apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
           sudo apt-get "${apt_options[@]}" update
-          sudo apt-get "${apt_options[@]}" install -y build-essential libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev librsvg2-dev xvfb xdotool desktop-file-utils dbus-x11 gstreamer1.0-plugins-good gstreamer1.0-libav ffmpeg pulseaudio
+          sudo apt-get "${apt_options[@]}" install -y build-essential libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev librsvg2-dev xvfb x11-utils weston xdotool desktop-file-utils dbus-x11 gstreamer1.0-plugins-good gstreamer1.0-libav ffmpeg pulseaudio
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Download and verify the base archive
@@ -67,6 +67,26 @@ jobs:
             done
             exit 1
           '
+      - name: Verify Wayland taskbar identity
+        run: |
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          export XDG_DATA_HOME="$RUNNER_TEMP/youtify-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/youtify-config"
+          export WAYLAND_DISPLAY=youtify-ci
+          weston --backend=headless-backend.so --socket=youtify-ci --idle-time=0 >weston.log 2>&1 &
+          compositor=$!
+          trap 'kill "$compositor" || true' EXIT
+          for i in {1..30}; do test -S "$XDG_RUNTIME_DIR/youtify-ci" && break; sleep .2; done
+          test -S "$XDG_RUNTIME_DIR/youtify-ci" || { cat weston.log; exit 1; }
+          dbus-run-session -- env GDK_BACKEND=wayland WAYLAND_DEBUG=client WEBKIT_DISABLE_DMABUF_RENDERER=1 "$XDG_DATA_HOME/youtify-linux/current/youtify-linux.sh" 2>wayland.log &
+          app=$!
+          for i in {1..25}; do
+            if grep -F 'set_app_id("youtify-linux")' wayland.log; then kill "$app" || true; exit 0; fi
+            kill -0 "$app" || break
+            sleep 1
+          done
+          grep -E 'set_app_id|WARNING|ERROR|failed' wayland.log | tail -10
+          exit 1
       - name: Test the WebKit audio path
         run: |
           cargo build --release --features gui-smoke --manifest-path linux-native/Cargo.toml
