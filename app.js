@@ -2,7 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: "./downloads/v2.0.1/Youtify-Setup.exe", linux: "./linux-downloads/Youtify-Linux-2.0.1.tar.gz"
+  installer: "./downloads/v2.0.1/Youtify-Setup.exe", linux: "./linux-downloads/Youtify-Linux-2.0.2.tar.gz"
 };
 
 const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano" };
@@ -425,7 +425,7 @@ function distroInstructions(distro) {
         ${distro.runtime ? `<li>${t(distro.runtime)}</li>` : ''}
         ${distro.command ? `<li>${t('distroIntro')}<pre><code>${distro.command}</code></pre></li>` : ''}
         <li>
-          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/flatpak/Youtify-2.0.1.flatpak">Flatpak x86_64</a>
+          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/e4f2c26860ec77d51962a5a5997e3067baab6136/Youtify-2.0.2.flatpak">Flatpak x86_64</a>
         </li>
         <li>
           ${t('linuxExtract')}
@@ -505,9 +505,9 @@ function render() {
           </article>
           ${DOWNLOADS.linux ? `
             <article class="release-card">
-              <h3>${t('linux')} 2.0.1</h3>
+              <h3>${t('linux')} 2.0.2</h3>
               <p>${t('linuxRequirements')}</p>
-              <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/flatpak/Youtify-2.0.1.flatpak">Flatpak x86_64</a>
+              <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/e4f2c26860ec77d51962a5a5997e3067baab6136/Youtify-2.0.2.flatpak">Flatpak x86_64</a>
               <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
             </article>` : ''}
         </div>

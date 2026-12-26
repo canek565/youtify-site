@@ -9,8 +9,8 @@
 | Система | Загрузка | Установка |
 | --- | --- | --- |
 | Windows x64 · 2.0.1 | [Youtify-Setup.exe](https://youtify-site.vercel.app/downloads/v2.0.1/Youtify-Setup.exe) | Запустите установщик. |
-| Linux x86_64 и ARM64 · 2.0.1 | [Youtify-Linux-2.0.1.tar.gz](https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-2.0.1.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
-| Flatpak x86_64 · 2.0.1 | [Youtify-2.0.1.flatpak](https://raw.githubusercontent.com/canek565/youtify-site/flatpak/Youtify-2.0.1.flatpak) | `flatpak install --user ./Youtify-2.0.1.flatpak` |
+| Linux x86_64 и ARM64 · 2.0.2 | [Youtify-Linux-2.0.2.tar.gz](https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-2.0.2.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
+| Flatpak x86_64 · 2.0.2 | [Youtify-2.0.2.flatpak](https://raw.githubusercontent.com/canek565/youtify-site/e4f2c26860ec77d51962a5a5997e3067baab6136/Youtify-2.0.2.flatpak) | `flatpak install --user ./Youtify-2.0.2.flatpak` |
 
 Кнопка «Смотреть клип» открывает видео в плеере. В разделе «Медиатека → Загрузки» можно добавлять свои аудиофайлы для прослушивания без сети. Доступность клипов и разрешённых загрузок зависит от сервиса.
 
