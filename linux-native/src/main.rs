@@ -71,18 +71,19 @@ impl Backend {
     }
 
     fn send(&self, message: &Value) -> Result<(), String> {
+        let mut bytes=serde_json::to_vec(message).map_err(|err|err.to_string())?;
         let mut input = self.input.lock().map_err(|err| err.to_string())?;
-        writeln!(input, "{message}").map_err(|err| err.to_string())
+        bytes.push(10); input.write_all(&bytes).map_err(|err| err.to_string())
     }
 
-    fn receive(&self, app: &AppHandle, message: Value) {
+    fn receive(&self, app: &AppHandle, mut message: Value) {
         let id = message["id"].as_u64();
         match message["type"].as_str() {
             Some("reply") => {
                 if let Some(reply) = id.and_then(|id| self.pending.lock().ok()?.remove(&id)) {
                     let result = match message["error"].as_str() {
                         Some(error) => Err(error.to_string()),
-                        None => Ok(message["value"].clone()),
+                        None => Ok(message["value"].take()),
                     };
                     let _ = reply.send(result);
                 }
@@ -190,6 +191,11 @@ fn is_local_document(url: &tauri::Url) -> bool {
 }
 
 fn is_clip_embed(url: &tauri::Url) -> bool {
+    if url.scheme()=="https" && url.host_str()==Some("youtify-site.vercel.app")
+        && url.port().is_none() && url.username().is_empty() && url.password().is_none()
+        && url.path()=="/linux-video" && url.query().is_none() {
+        return true;
+    }
     url.scheme() == "https" && url.host_str() == Some("www.youtube-nocookie.com")
         && url.port().is_none() && url.username().is_empty() && url.password().is_none()
         && url.path().strip_prefix("/embed/").is_some_and(|id| id.len() == 11

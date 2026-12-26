@@ -29,7 +29,17 @@ module.exports=function apply(bundle,html,css){
  const start=s.indexOf("    const lookupBackup=()=>alternateSearch"),stop=s.indexOf("    const full=await Promise.race(attempts)",start);
  if(start<0||stop<start)throw Error("timing");
  s=s.slice(0,start)+parts.start+s.slice(stop);
+ // WebKitGTK does not send an HTTP referrer from the custom Tauri scheme.
+ edit('const origin="https://www.youtube-nocookie.com";','const origin="https://youtify-site.vercel.app";');
+ edit('frame.src=origin+"/embed/"+select.value+"?autoplay=1&controls=0&playsinline=1&rel=0&enablejsapi=1&start="','frame.src=origin+"/linux-video#id="+select.value+"&start="');
+
+ edit('playbackHedgeDelay(4));','Math.min(120,playbackHedgeDelay(4)));');
+ edit('after(160).then(()=>search(()=>playbackSongs(queries.full)', 'after(70).then(()=>search(()=>playbackSongs(queries.full)');
+ edit('lookup[stage](delay)', 'lookup[stage](stage<2?Math.min(delay,100):delay)');
+ edit('    const available = (await lookup(query)).filter(candidate =>','    const rows=await lookup(query);\n    if(inactive())throw new Error("Selection completed");\n    const available = rows.filter(candidate =>');
+
+
  fs.writeFileSync(bundle,s);
- fs.writeFileSync(html,fs.readFileSync(html,"utf8").replace("frame-src https://w.soundcloud.com;","frame-src https://w.soundcloud.com https://www.youtube-nocookie.com;"));
+ fs.writeFileSync(html,fs.readFileSync(html,"utf8").replace("frame-src https://w.soundcloud.com;","frame-src https://w.soundcloud.com https://www.youtube-nocookie.com https://youtify-site.vercel.app/linux-video;"));
  fs.appendFileSync(css,"\n#music-clip{"+parts.css);
 };
