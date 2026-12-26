@@ -187,6 +187,7 @@ jobs:
           node linux-native/scripts/smoke-resources.cjs linux-native/shared/track-selection.wasm release/linux/runtime/out/audio-worker.js
           node linux-native/scripts/smoke-sessions.cjs release/linux/runtime/out
           node linux-native/scripts/smoke-transport-policy.cjs release/linux/runtime/out
+          node linux-native/scripts/smoke-clip-search.cjs
           node linux-native/scripts/smoke-quick-start.cjs linux-native/renderer/assets/index-Be2QB7rW.js release/linux/runtime/out/main/index.js
           node linux-native/scripts/smoke-studio-start.cjs linux-native/renderer/assets/index-Be2QB7rW.js release/linux/runtime/out/recording.js
           node linux-native/scripts/smoke-studio-index.cjs release/linux/runtime/out/recording.js

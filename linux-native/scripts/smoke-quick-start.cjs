@@ -8,10 +8,10 @@ const moduleStart=main.indexOf("const fastAttempts=");
 const moduleEnd=main.indexOf("let selected = null;",moduleStart);
 assert.ok(moduleStart>0 && moduleEnd>moduleStart);
 (async()=>{
- let calls=0, regularCalls=0;
- const lookup=vm.runInNewContext(bundle.slice(start,end)+";playbackSongs",{performance,api:{searchSongs:async q=>{calls++;return q}}});
+ let now=0, calls=0, regularCalls=0;
+ const lookup=vm.runInNewContext(bundle.slice(start,end)+";playbackSongs",{performance:{now:()=>now},api:{searchSongs:async q=>{calls++;return q}}});
  assert.deepEqual(await Promise.all([lookup("A"),lookup("A"),lookup("B")]),["A","A","B"]);
- assert.equal(calls,2);await lookup("A");assert.equal(calls,3);
+ assert.equal(calls,2);await lookup("A");assert.equal(calls,2);now=15001;await lookup("A");assert.equal(calls,3);
  const hedge=vm.runInNewContext("(direct,player,fast)=>{let timer,fallbackTimer;"+main.slice(moduleStart,moduleEnd)+" return downloader.finally(()=>clearTimeout(timer||fallbackTimer));}",{regular:()=>++regularCalls,extractorHedgeDelay:50,setTimeout,clearTimeout});
  await assert.rejects(hedge(Promise.resolve("fast"),null,null));assert.equal(regularCalls,0);
  assert.equal(await hedge(null,Promise.reject(Error()),null),1);
