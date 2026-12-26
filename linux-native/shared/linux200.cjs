@@ -6,6 +6,9 @@ module.exports=function apply(bundle,html,css){
  edit("api.searchArtists(q2)","sharedCatalog(\"searchArtists\",q2)");
  edit("api.searchYoutube(q2)","sharedCatalog(\"searchYoutube\",q2)");
  edit("api.searchDeezer(q2)","sharedCatalog(\"searchDeezer\",q2)");
+ edit("    const q2 = (query ?? get().query).trim();","    const q2 = (query ?? get().query).trim();\n    if(isIntroClip(q2)){\n      set({submittedQuery:q2,sourceMode:\"all\",results:[],soundCloudResults:[],spotifyResults:[],artistResults:[],artists:[],searchLibraryMatches:[],loadingMore:false,spotifyNextOffset:null,errors:{},loading:{spotify:false,youtube:false,deezer:false,soundcloud:false}});\n      return;\n    }");
+ edit("if (!showAlbums || !submitted) return;","if (!showAlbums || !submitted || isIntroClip(submitted)) return;");
+ edit("  if (!query.trim() && results.length === 0 && spotifyResults.length === 0) {","  if(isIntroClip(submitted)&&query.trim())return jsxRuntimeExports.jsxs(\"button\",{\n    className:\"track-row\",type:\"button\",onClick:()=>openMusicClip(introClip),children:[\n      jsxRuntimeExports.jsx(Youtube,{size:18}),\n      jsxRuntimeExports.jsx(\"img\",{width:56,height:42,alt:\"\",src:\"https://i.ytimg.com/vi/L4FHnzid-VM/hqdefault.jpg\"}),\n      jsxRuntimeExports.jsx(\"strong\",{children:introClip.title}),\n      jsxRuntimeExports.jsx(\"span\",{children:introClip.artist})]});\n  if (!query.trim() && results.length === 0 && spotifyResults.length === 0) {");
  edit("function videoUrl(track)",parts.clip+"function videoUrl(track)");
  edit("void openExternal(videoUrl(track));","if(isCurrent)openMusicClip(track);else followMusicClip(()=>handlePlay(),track);");
  edit("void window.api.openExternal(videoUrl(current))","openMusicClip(current)");
