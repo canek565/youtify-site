@@ -3,6 +3,9 @@ const fs=require("fs"),parts=require("./linux200.json");
 module.exports=function apply(bundle,html,css){
  let s=fs.readFileSync(bundle,"utf8").replaceAll("\r\n","\n");
  function edit(a,b){if(!s.includes(a))throw Error("Missing Linux UI anchor: "+a);s=s.replace(a,()=>b)}
+ edit("api.searchArtists(q2)","sharedCatalog(\"searchArtists\",q2)");
+ edit("api.searchYoutube(q2)","sharedCatalog(\"searchYoutube\",q2)");
+ edit("api.searchDeezer(q2)","sharedCatalog(\"searchDeezer\",q2)");
  edit("function videoUrl(track)",parts.clip+"function videoUrl(track)");
  edit("void openExternal(videoUrl(track));","if(isCurrent)openMusicClip(track);else followMusicClip(()=>handlePlay(),track);");
  edit("void window.api.openExternal(videoUrl(current))","openMusicClip(current)");
