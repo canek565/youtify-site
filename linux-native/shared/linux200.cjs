@@ -10,7 +10,7 @@ module.exports=function apply(bundle,html,css){
  edit("if (!showAlbums || !submitted) return;","if (!showAlbums || !submitted || isIntroClip(submitted)) return;");
  edit("  if (!query.trim() && results.length === 0 && spotifyResults.length === 0) {","  if(isIntroClip(submitted)&&query.trim())return jsxRuntimeExports.jsxs(\"button\",{\n    className:\"track-row\",type:\"button\",onClick:()=>openMusicClip(introClip),children:[\n      jsxRuntimeExports.jsx(Youtube,{size:18}),\n      jsxRuntimeExports.jsx(\"img\",{width:56,height:42,alt:\"\",src:\"https://i.ytimg.com/vi/L4FHnzid-VM/hqdefault.jpg\"}),\n      jsxRuntimeExports.jsx(\"strong\",{children:introClip.title}),\n      jsxRuntimeExports.jsx(\"span\",{children:introClip.artist})]});\n  if (!query.trim() && results.length === 0 && spotifyResults.length === 0) {");
  edit("function videoUrl(track)",parts.clip+"function videoUrl(track)");
- edit("void openExternal(videoUrl(track));","if(isCurrent)openMusicClip(track);else followMusicClip(()=>handlePlay(),track);");
+ edit("void openExternal(videoUrl(track));","openMusicClip(track,!isCurrent);");
  edit("void window.api.openExternal(videoUrl(current))","openMusicClip(current)");
  edit("function Library({ onOpenTrackArtist })",parts.library+"function Library({ onOpenTrackArtist })");
  edit('className: "library", children: [','className: "library", children: [jsxRuntimeExports.jsx(OfflineLibrary,{}),');
