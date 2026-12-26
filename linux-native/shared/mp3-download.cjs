@@ -49,7 +49,7 @@ async function findDownload(track, token) {
   }
   const data = await response.json();
   if (data.downloadable !== true || typeof data.download_url !== "string") return { status: "unavailable" };
-  const download = new URL(data.download_url);
+  const download = new URL(data.download_url, "https://"+apiHost);
   if (!approvedUrl(download) || download.hostname !== apiHost || !/^\/tracks\/[^/]+\/download\/?$/.test(download.pathname)) {
     return { status: "unavailable" };
   }
@@ -189,7 +189,21 @@ async function savePlaybackDownload(dialog, options, stream, openStream) {
   }
 }
 
+async function originalFormat(input){
+  const handle=await fs.promises.open(input,"r");
+  try{
+    const h=Buffer.alloc(16);
+    if((await handle.read(h,0,h.length,0)).bytesRead<16)return null;
+    if(h.toString("ascii",0,4)==="RIFF"&&h.toString("ascii",8,12)==="WAVE")return "wav";
+    if(h.toString("ascii",0,4)==="OggS")return "ogg";
+    if(h.toString("ascii",0,4)==="fLaC")return "flac";
+    if(h.toString("ascii",4,8)==="ftyp")return "m4a";
+    if(h.readUInt32BE(0)===0x1a45dfa3)return "webm";
+    return null;
+  }finally{await handle.close()}
+}
 async function exportMp3(dialog, options, port, openStream = (url, signal, range) => fetch(url, { headers: { Range: range }, redirect: "error", signal })) {
+  if(options?.offline && (options.stream || options.local))return {status:"unavailable"};
   if (options?.stream) {
     const stream = playbackStream(options.stream, port);
     if (!stream) return { status: "unavailable" };
@@ -211,6 +225,23 @@ async function exportMp3(dialog, options, port, openStream = (url, signal, range
     const selection = local && await dialog.chooseAudioFile(String(options.openLabel || "Open audio").slice(0, 100));
     let input = selection?.filePaths?.[0];
     if (local && !input) return { status: "cancelled" };
+    if(options.offline){
+      staging=await fs.promises.mkdtemp(path.join(os.tmpdir(),"youtify-offline-"));
+      input=path.join(staging,"original");
+      await saveOriginal(resolved.download,token,input);
+      const result=await convert(input,staging,"track");
+      if(result.status==="encoder_missing"){
+        const format=await originalFormat(input);
+        if(!format)return result;
+        if((await fs.promises.stat(input)).size>24*1024*1024)return {status:"too_large"};
+        return {status:"saved",format,data:await fs.promises.readFile(input,"base64")};
+      }
+      if(result.status!=="saved")return result;
+      if(!/^track\.mp3$/i.test(result.file))return {status:"failed"};
+      const file=path.join(staging,result.file);
+      if((await fs.promises.stat(file)).size>24*1024*1024)return {status:"too_large"};
+      return {status:"saved",data:await fs.promises.readFile(file,"base64")};
+    }
     const directory = await dialog.chooseProfileFolder(String(options.folderLabel || "Save MP3").slice(0, 100));
     if (!directory) return { status: "cancelled" };
     if (!local) {

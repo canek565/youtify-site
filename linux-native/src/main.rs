@@ -189,6 +189,13 @@ fn is_local_document(url: &tauri::Url) -> bool {
         && matches!(url.path(), "" | "/" | "/index.html")
 }
 
+fn is_clip_embed(url: &tauri::Url) -> bool {
+    url.scheme() == "https" && url.host_str() == Some("www.youtube-nocookie.com")
+        && url.port().is_none() && url.username().is_empty() && url.password().is_none()
+        && url.path().strip_prefix("/embed/").is_some_and(|id| id.len() == 11
+            && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-'))
+}
+
 fn is_soundcloud_widget(url: &tauri::Url) -> bool {
     if url.scheme() != "https" || url.host_str() != Some("w.soundcloud.com")
         || url.path() != "/player/" || !url.username().is_empty() || url.password().is_some()
@@ -252,7 +259,7 @@ fn main() {
                 .on_navigation(|url| {
                     #[cfg(feature = "gui-smoke")]
                     eprintln!("WebKit navigation: {url}");
-                    is_local_document(url) || is_soundcloud_widget(url)
+                    is_local_document(url) || is_soundcloud_widget(url) || is_clip_embed(url)
                 })
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
             #[cfg(feature = "gui-smoke")]

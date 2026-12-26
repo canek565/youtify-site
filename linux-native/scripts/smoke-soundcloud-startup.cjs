@@ -39,7 +39,7 @@ function widget() {
     window: { addEventListener: (_event, listener) => { receive = listener; },
       setInterval: listener => { poll = listener; }, removeEventListener() {}, clearInterval() {} }
   };
-  vm.runInNewContext(code.slice(start, end) + "\nSoundCloudPlayer", sandbox)({
+  vm.runInNewContext(code.slice(code.indexOf("function outputVolume("),code.indexOf("function LouderSetting(")) + code.slice(start, end) + "\nSoundCloudPlayer", sandbox)({
     onProgress: position => positions.push(position), onFinish() {}
   });
   return { calls, state, positions, get reloads() { return reloads; }, get fallback() { return fallback; },
