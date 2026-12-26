@@ -4,16 +4,18 @@
 
 [Страница приложения](https://canek565.github.io/youtify-site/)
 
-## Скачать Youtify 1.5.7
+## Скачать Youtify
 
 | Система | Загрузка | Установка |
 | --- | --- | --- |
-| Windows x64 | [Youtify-Setup.exe](https://github.com/canek565/youtify-site/releases/download/v1.5.7/Youtify-Setup.exe) | Запустите установщик. |
-| Linux x86_64 и ARM64 | [Youtify-Linux-1.5.7.tar.gz](https://github.com/canek565/youtify-site/releases/download/v1.5.7/Youtify-Linux-1.5.7.tar.gz) | Распакуйте архив в отдельную папку и выполните `bash install-linux.sh` в ней без sudo. |
+| Windows x64 · 2.0.0 | [Youtify-Setup.exe](https://youtify-site.vercel.app/downloads/v2.0.0/Youtify-Setup.exe) | Запустите установщик. |
+| Linux x86_64 и ARM64 · 2.0.0.1 | [Youtify-Linux-2.0.0.1.tar.gz](https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-2.0.0.1.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
+
+Кнопка «Смотреть клип» открывает видео в плеере. В разделе «Медиатека → Загрузки» можно добавлять свои аудиофайлы для прослушивания без сети. Доступность клипов и разрешённых загрузок зависит от сервиса.
 
 Если Youtify уже установлен, откройте **Настройки → Проверить обновления**.
 
-[Все выпуски и контрольные суммы](https://github.com/canek565/youtify-site/releases) · [Сайт Youtify](https://youtify-site.vercel.app/)
+[Архив выпусков](https://github.com/canek565/youtify-site/releases) · [Сайт Youtify](https://youtify-site.vercel.app/)
 
 
 ---

@@ -2,7 +2,7 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: "https://youtify-site.vercel.app/downloads/v0.4.9/Youtify-Setup.exe"
+  installer: "./downloads/v2.0.0/Youtify-Setup.exe", linux: "./linux-downloads/Youtify-Linux-2.0.0.1.tar.gz"
 };
 
 const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano" };
@@ -499,13 +499,13 @@ function render() {
         <div class="section-title"><h2 id="downloads-title">${t('downloads')}</h2></div>
         <div class="release-grid">
           <article class="release-card">
-            <h3>${t('win')}</h3>
+            <h3>${t('win')} 2.0.0</h3>
             <p>${t('hint')}</p>
             <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('install')}</a>
           </article>
           ${DOWNLOADS.linux ? `
             <article class="release-card">
-              <h3>${t('linux')}</h3>
+              <h3>${t('linux')} 2.0.0.1</h3>
               <p>${t('linuxRequirements')}</p>
               <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
               <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
