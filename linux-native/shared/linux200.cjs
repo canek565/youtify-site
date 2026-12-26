@@ -4,7 +4,7 @@ module.exports=function apply(bundle,html,css){
  let s=fs.readFileSync(bundle,"utf8").replaceAll("\r\n","\n");
  function edit(a,b){if(!s.includes(a))throw Error("Missing Linux UI anchor: "+a);s=s.replace(a,()=>b)}
  edit("function videoUrl(track)",parts.clip+"function videoUrl(track)");
- edit("void openExternal(videoUrl(track));","openMusicClip(track);");
+ edit("void openExternal(videoUrl(track));","if(isCurrent)openMusicClip(track);else followMusicClip(()=>handlePlay(),track);");
  edit("void window.api.openExternal(videoUrl(current))","openMusicClip(current)");
  edit("function Library({ onOpenTrackArtist })",parts.library+"function Library({ onOpenTrackArtist })");
  edit('className: "library", children: [','className: "library", children: [jsxRuntimeExports.jsx(OfflineLibrary,{}),');
