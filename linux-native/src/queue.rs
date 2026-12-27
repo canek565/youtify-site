@@ -1,3 +1,5 @@
+#[path = "queue_model.rs"]
+mod model;
 use gtk::prelude::*;
 use std::{cell::RefCell, rc::Rc};
 use tokio::sync::oneshot;
@@ -16,11 +18,16 @@ pub async fn show_queue(
     window: tauri::WebviewWindow,
     tracks: Vec<(String, String)>,
     current: Option<usize>,
+    details: Option<Vec<(String, u64)>>,
     labels: [String; 4],
 ) -> Result<Option<usize>, String> {
     if window.label() != "main" || tracks.len() > 20000 {
         return Err("Invalid queue".into());
     }
+    let current=current.filter(|&slot|slot<tracks.len());
+    let details=details.unwrap_or_default();
+    if !details.is_empty() && details.len()!=tracks.len(){return Err("Invalid queue details".into())}
+    let keys:Vec<_>=tracks.iter().enumerate().map(|(i,(t,a))|model::search_key(t,a,details.get(i).map_or("",|d|d.0.as_str()))).collect();
     let (tx, rx) = oneshot::channel();
     let parent = window.clone();
     window.run_on_main_thread(move || {
@@ -67,7 +74,7 @@ pub async fn show_queue(
         });
         dialog.connect_response(|d,r|{if r!=gtk::ResponseType::DeleteEvent {d.close()}});
         let weak=dialog.downgrade();
-        let keys:Vec<_>=tracks.iter().map(|(t,a)|format!("{t} {a}").to_lowercase()).collect();
+        input.set_max_length(120);
         let page=Rc::new(std::cell::Cell::new(0usize));
         let cursor=page.clone();
         let query=input.downgrade();
@@ -79,26 +86,35 @@ pub async fn show_queue(
                 if let Ok(b)=first.downcast::<gtk::Button>() {b.emit_clicked()}
             }
         });
-        let redraw=Rc::new(move |target:usize|{
+        let redraw=Rc::new(move |target:usize, follow:bool|{
             let Some(field)=query.upgrade() else{return};
-            let term=field.text().trim().to_lowercase();
-            let found:Vec<_>=keys.iter().enumerate().filter_map(|(i,k)|k.contains(&term).then_some(i)).collect();
+            let term=model::Query::new(&field.text());
+            let found:Vec<_>=keys.iter().enumerate().filter_map(|(i,k)|term.matches(i,k).then_some(i)).collect();
             let first=target.min(found.len().saturating_sub(1));
             cursor.set(first);
             let end=(first+PAGE).min(found.len());
             if let Some(b)=back.upgrade(){b.set_sensitive(first>0)}
             if let Some(b)=forward.upgrade(){b.set_sensitive(end<found.len())}
-            count.set_text(&format!("{}–{} / {}", if found.is_empty(){0}else{first+1},end,found.len()));
+            let duration=model::total(found.iter().map(|&slot|details.get(slot).map_or(0,|d|d.1)));
+            count.set_text(&format!("{}–{} / {}{}", if found.is_empty(){0}else{first+1},end,found.len(),duration));
             for child in body.children(){body.remove(&child)}
             if found.is_empty(){body.add(&gtk::Label::new(Some(&labels[3])))}
+            let mut anchor=None;
             for &slot in &found[first..end] {
                 let (title,artist)=&tracks[slot];
                 let button=gtk::Button::new();
                 let caption=gtk::Label::new(Some(&format!("{}   {}\n      {}",slot+1,title,artist)));
                 caption.set_xalign(0.0);
                 caption.set_ellipsize(gtk::pango::EllipsizeMode::End);
-                button.add(&caption);
-                if Some(slot)==current {button.style_context().add_class("now")}
+                let line=gtk::Box::new(gtk::Orientation::Horizontal,8);
+                line.pack_start(&caption,true,true,0);
+                if let Some((album,ms))=details.get(slot) {
+                    let duration=gtk::Label::new(Some(&model::clock(*ms)));
+                    line.pack_end(&duration,false,false,0);
+                    button.set_tooltip_text(Some(&format!("{title} — {artist}\n{album}")));
+                }
+                button.add(&line);
+                if Some(slot)==current {button.style_context().add_class("now"); if follow {anchor=Some(button.clone())}}
                 let w=weak.clone();
                 let result=reply.clone();
                 button.connect_clicked(move |_|{
@@ -108,19 +124,30 @@ pub async fn show_queue(
                 body.pack_start(&button,false,false,0);
             }
             body.show_all();
-            scroll.vadjustment().set_value(0.0);
+            let adjustment=scroll.vadjustment();
+            adjustment.set_value(0.0);
+            if let Some(anchor)=anchor {
+                let weak=anchor.downgrade();
+                gtk::glib::idle_add_local_once(move ||{
+                    if let Some(row)=weak.upgrade().filter(|row|row.parent().is_some()){
+                        let rect=row.allocation();
+                        let offset=rect.y() as f64-(adjustment.page_size()-rect.height() as f64)/2.0;
+                        adjustment.set_value(offset.max(0.0));
+                    }
+                });
+            }
         });
         let render=redraw.clone();
-        input.connect_changed(move |_|render(0));
+        input.connect_changed(move |_|render(0,false));
         let render=redraw.clone();
         let index=page.clone();
-        prev.connect_clicked(move |_|render(index.get().saturating_sub(PAGE)));
+        prev.connect_clicked(move |_|render(index.get().saturating_sub(PAGE),false));
         let render=redraw.clone();
-        next.connect_clicked(move |_|render(page.get()+PAGE));
+        next.connect_clicked(move |_|render(page.get()+PAGE,false));
         let start=current.unwrap_or(0)/PAGE*PAGE;
-        redraw(start);
+        redraw(start,true);
         active.set_sensitive(current.is_some());
-        let focus=input.clone();active.connect_clicked(move |_|{input.set_text("");redraw(start)});
+        let focus=input.clone();active.connect_clicked(move |_|{input.set_text("");redraw(start,true)});
         dialog.show_all();
         focus.grab_focus();
     }).map_err(|e|e.to_string())?;

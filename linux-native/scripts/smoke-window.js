@@ -205,7 +205,7 @@ if(window.__youtifyTestAudio==="covers"){
     }
     const slot=await window.__TAURI__.core.invoke("show_queue",{
       tracks:Array.from({length:90},(_,i)=>["Pulse "+i,"Fixture"]),
-      current:0,labels:["QueueCheck","Search","Current","Empty"]
+      details:Array.from({length:90},(_,i)=>["Album "+i,180000]),current:65,labels:["QueueCheck","Search","Current","Empty"]
     });
     if(slot!==73)throw Error("Queue selection: "+slot);
     const video=document.createElement("video");
