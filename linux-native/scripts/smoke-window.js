@@ -208,6 +208,7 @@ if(window.__youtifyTestAudio==="covers"){
       details:Array.from({length:90},(_,i)=>["Album "+i,180000]),current:65,labels:["QueueCheck","Search","Current","Empty"]
     });
     if(slot!==73)throw Error("Queue selection: "+slot);
+    const picked=await window.__TAURI__.core.invoke("show_queue",{tracks:[["Red",""],["Blue","Mix"]],picker:["",""],labels:["PickerCheck","Search","New","Empty"]});if(picked!==1)throw Error("Picker selection: "+picked);
     const video=document.createElement("video");
     video.muted=true;video.playsInline=true;
     document.body.append(video);

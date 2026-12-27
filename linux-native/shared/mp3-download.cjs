@@ -12,9 +12,9 @@ const apiHost = "api.soundcloud.com";
 function parseTrack(value) {
   try {
     const url = new URL(value);
-    if (url.origin === "https://soundcloud.com" && !url.username && !url.password
+    if (["https://soundcloud.com","https://www.soundcloud.com","https://m.soundcloud.com"].includes(url.origin) && !url.username && !url.password
       && /^\/[a-z0-9_-]+\/[a-z0-9_-]+\/?$/i.test(url.pathname)) {
-      return new URL(url.pathname, url.origin);
+      return new URL(url.pathname, "https://soundcloud.com");
     }
   } catch {}
 }
@@ -48,8 +48,9 @@ async function findDownload(track, token) {
     return { status: response.status === 401 ? "service_required" : "unavailable" };
   }
   const data = await response.json();
-  if (data.downloadable !== true || typeof data.download_url !== "string") return { status: "unavailable" };
-  const download = new URL(data.download_url, "https://"+apiHost);
+  if (data.downloadable !== true || data.has_downloads_left === false) return { status: "unavailable" };
+  const endpoint=data.download_url || (/^\d+$/.test(String(data.id)) ? "/tracks/"+data.id+"/download" : "");
+  const download = new URL(endpoint, "https://"+apiHost);
   if (!approvedUrl(download) || download.hostname !== apiHost || !/^\/tracks\/[^/]+\/download\/?$/.test(download.pathname)) {
     return { status: "unavailable" };
   }

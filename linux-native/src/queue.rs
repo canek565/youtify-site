@@ -1,3 +1,4 @@
+use gtk::gdk_pixbuf::prelude::PixbufLoaderExt;
 #[path = "queue_model.rs"]
 mod model;
 use gtk::prelude::*;
@@ -20,10 +21,14 @@ pub async fn show_queue(
     current: Option<usize>,
     details: Option<Vec<(String, u64)>>,
     labels: [String; 4],
+    picker: Option<Vec<String>>,
 ) -> Result<Option<usize>, String> {
     if window.label() != "main" || tracks.len() > 20000 {
         return Err("Invalid queue".into());
     }
+    let picking=picker.is_some();
+    let covers=picker.unwrap_or_default();
+    if picking && (covers.len()!=tracks.len() || covers.iter().map(String::len).sum::<usize>()>4000000){return Err("Invalid playlists".into())}
     let current=current.filter(|&slot|slot<tracks.len());
     let details=details.unwrap_or_default();
     if !details.is_empty() && details.len()!=tracks.len(){return Err("Invalid queue details".into())}
@@ -86,6 +91,9 @@ pub async fn show_queue(
                 if let Ok(b)=first.downcast::<gtk::Button>() {b.emit_clicked()}
             }
         });
+        let create=reply.clone();
+        let owner_dialog=weak.clone();
+        let length=tracks.len();
         let redraw=Rc::new(move |target:usize, follow:bool|{
             let Some(field)=query.upgrade() else{return};
             let term=model::Query::new(&field.text());
@@ -107,6 +115,21 @@ pub async fn show_queue(
                 caption.set_xalign(0.0);
                 caption.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 let line=gtk::Box::new(gtk::Orientation::Horizontal,8);
+                if picking {
+                    let image=gtk::Image::from_icon_name(Some("audio-x-generic"),gtk::IconSize::LargeToolbar);
+                    if let Some((mime,data))=covers[slot].split_once(','){
+                        if matches!(mime,"data:image/png;base64"|"data:image/jpeg;base64"|"data:image/webp;base64"){
+                            let loader=gtk::gdk_pixbuf::PixbufLoader::new();
+                            loader.connect_size_prepared(|l,_,_|l.set_size(38,38));
+                            let bytes=gtk::glib::base64_decode(data);
+                            let decoded=loader.write(&bytes).is_ok();
+                            if loader.close().is_ok() && decoded {
+                                if let Some(pic)=loader.pixbuf(){image.set_from_pixbuf(Some(&pic))}
+                            }
+                        }
+                    }
+                    line.pack_start(&image,false,false,0);
+                }
                 line.pack_start(&caption,true,true,0);
                 if let Some((album,ms))=details.get(slot) {
                     let duration=gtk::Label::new(Some(&model::clock(*ms)));
@@ -146,8 +169,8 @@ pub async fn show_queue(
         next.connect_clicked(move |_|render(page.get()+PAGE,false));
         let start=current.unwrap_or(0)/PAGE*PAGE;
         redraw(start,true);
-        active.set_sensitive(current.is_some());
-        let focus=input.clone();active.connect_clicked(move |_|{input.set_text("");redraw(start,true)});
+        active.set_sensitive(picking || current.is_some());
+        let focus=input.clone();active.connect_clicked(move |_|{if picking {finish(&create,Some(length));if let Some(d)=owner_dialog.upgrade(){d.close()}}else{input.set_text("");redraw(start,true)}});
         dialog.show_all();
         focus.grab_focus();
     }).map_err(|e|e.to_string())?;
