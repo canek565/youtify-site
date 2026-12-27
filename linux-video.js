@@ -10,7 +10,7 @@
  player.referrerPolicy="strict-origin-when-cross-origin";
  player.title="YouTube";
  const send=data=>player.contentWindow.postMessage(JSON.stringify(data),yt);
- const events=new Set(["onReady","onError","onStateChange","infoDelivery","initialDelivery"]);
+ const events=new Set(["onReady","onApiChange","onError","onStateChange","infoDelivery","initialDelivery"]);
  const commands=new Set(["playVideo","pauseVideo","mute","unMute","setVolume","seekTo","addEventListener"]);
  addEventListener("message",e=>{
    if(typeof e.data!=="string"||e.data.length>262144)return;
@@ -18,14 +18,14 @@
    if(e.source===player.contentWindow&&e.origin===yt&&events.has(data?.event)){
      parent.postMessage(e.data,"*");
    }else if(e.source===parent&&e.origin==="tauri://localhost"&&
-     (data?.event==="listening"||data?.event==="command"&&commands.has(data.func))){
+     (data?.event==="listening"||data?.event==="command"&&(commands.has(data.func)||data.func==="unloadModule"&&data.args?.[0]==="captions"||data.func==="setOption"&&data.args?.[0]==="captions"&&data.args?.[1]==="track"))){
      send(data);
    }
  });
  player.onload=()=>{
    send({event:"listening",id:"clip"});
-   for(const name of ["onReady","onStateChange","onError"])send({event:"command",func:"addEventListener",args:[name]});
+   for(const name of ["onReady","onApiChange","onStateChange","onError"])send({event:"command",func:"addEventListener",args:[name]});
  };
- player.src=yt+"/embed/"+id+"?enablejsapi=1&autoplay=1&controls=0&playsinline=1&rel=0&origin="+encodeURIComponent(location.origin)+"&start="+start;
+ player.src=yt+"/embed/"+id+"?enablejsapi=1&autoplay=1&controls=0&disablekb=1&cc_load_policy=0&iv_load_policy=3&playsinline=1&rel=0&origin="+encodeURIComponent(location.origin)+"&start="+start;
  document.body.append(player);
 })();
