@@ -58,14 +58,25 @@ function linuxCodec(){
       edit('resolve(true), audioTransportHedge(range)','resolve(true), requireAudioBytes ? 30 : audioTransportHedge(range)');
       edit('async function resolvePlayerStream(id, verify, signal) {','async function resolvePlayerStream(id, verify, signal, onLoginRequired, compatible) {');
       edit('const player = resolvePlayerStream(id, verify, sourceSignal);','const player = resolvePlayerStream(id, verify, sourceSignal,()=>{loginRequired=true},compatible);');
-      edit('async function resolveWithYtdlp(id, signal) {','const legacyAudioTools=new Set();\nasync function resolveWithYtdlp(id, signal, compatibility=false) {');
+      edit('async function resolveWithYtdlp(id, signal) {','const legacyAudioTools=new Set();\nconst reloadRequested=Symbol("reload");\nasync function resolveWithYtdlp(id, signal, compatibility=false) {');
       edit('"--ignore-config", "--js-runtimes", `node:${node}`,','"--ignore-config", ...(compatibility||legacyAudioTools.has(binary)?[]:["--js-runtimes", `node:${node}`]),');
       edit('const detail = stderr.trim() || error.message;\n          console.error("yt-dlp failed:", detail);',`const detail = stderr.trim() || error.message;
           if(!compatibility && args.includes("--js-runtimes") && /no such option:\\s*--js-runtimes/i.test(detail)){
             legacyAudioTools.add(binary);
             return resolve(resolveWithYtdlp(id,signal,true));
           }
+          if(/ERROR: \\[youtube\\].*The page needs to be reloaded/i.test(detail))return resolve(reloadRequested);
           console.error("yt-dlp failed:", detail);`);
+      edit('return resolveWithYtdlp(id, sourceSignal).then(prepareExtractedAudio).then(url => checkStream(url));',`const previous=playerSession();
+    return resolveWithYtdlp(id, sourceSignal).then(metadata=>{
+      sourceSignal.throwIfAborted();
+      if(metadata!==reloadRequested)return checkStream(prepareExtractedAudio(metadata));
+      if(loginRequired || concert)throw Error("Source unavailable");
+      // Only refresh an expired page once, sharing the refresh with concurrent requests.
+      if(sessionEntry===previous)sessionEntry=null;
+      recordPlayback("YouTube requested a page refresh");
+      return resolveDirectPlayerStream(id,verify,sourceSignal,compatible);
+    });`);
     }else{
       edit('async function resolvePlayerStream(id, verify, signal, pooled=false)','async function resolvePlayerStream(id, verify, signal, pooled=false, onLoginRequired)');
       edit('resolvePlayerStream(id, verify, sourceSignal,true)','resolvePlayerStream(id, verify, sourceSignal,true,()=>{loginRequired=true})');
