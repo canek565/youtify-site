@@ -224,6 +224,25 @@ fn is_soundcloud_widget(url: &tauri::Url) -> bool {
         })
 }
 
+#[derive(Default)]
+struct ClipWindow(std::sync::Mutex<bool>);
+
+#[tauri::command]
+async fn clip_screen(window: tauri::WebviewWindow, state: State<'_,ClipWindow>, expanded: bool)->Result<(),String>{
+    if window.label()!="main" {return Err("Unknown window".into())}
+    let mut owned=state.inner().0.lock().map_err(|_|"Fullscreen unavailable".to_string())?;
+    if expanded {
+        if !window.is_fullscreen().map_err(|e|e.to_string())? {
+            window.set_fullscreen(true).map_err(|e|e.to_string())?;
+            *owned=true;
+        }
+    } else if *owned {
+        window.set_fullscreen(false).map_err(|e|e.to_string())?;
+        *owned=false;
+    }
+    Ok(())
+}
+
 fn main() {
     match std::env::args_os().nth(1).as_deref().and_then(std::ffi::OsStr::to_str) {
         Some("--audio-stream") => return audio_stream::run(),
@@ -248,6 +267,7 @@ fn main() {
     // Match the desktop file on Wayland regardless of the architecture suffix.
     webkit2gtk::glib::set_prgname(Some("youtify-linux"));
     let app = tauri::Builder::default()
+        .manage(ClipWindow::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -312,7 +332,7 @@ fn main() {
             })?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue])
+        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue, clip_screen])
         .build(tauri::generate_context!())
         .expect("could not initialize Youtify");
     app.run(|app, event| {
