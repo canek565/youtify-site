@@ -120,9 +120,9 @@ pub async fn show_queue(
         let start=current.unwrap_or(0)/PAGE*PAGE;
         redraw(start);
         active.set_sensitive(current.is_some());
-        active.connect_clicked(move |_|{input.set_text("");redraw(start)});
+        let focus=input.clone();active.connect_clicked(move |_|{input.set_text("");redraw(start)});
         dialog.show_all();
-        input.grab_focus();
+        focus.grab_focus();
     }).map_err(|e|e.to_string())?;
     rx.await.map_err(|e| e.to_string())
 }
