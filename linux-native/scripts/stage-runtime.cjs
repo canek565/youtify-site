@@ -301,3 +301,5 @@ require("../shared/editor.cjs")(bundle);
 require("../shared/profiles213.cjs")(bundle);
 
 require("../shared/profile-menu.cjs")(bundle);
+
+require("../shared/track-menu.cjs")(bundle);

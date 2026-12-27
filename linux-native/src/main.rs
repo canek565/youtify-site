@@ -1,4 +1,5 @@
 mod queue;
+mod track_menu;
 mod removal;
 mod editor;
 use serde_json::{json, Value};
@@ -334,7 +335,7 @@ fn main() {
             })?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue, removal::confirm_removal, editor::playlist_editor, clip_screen])
+        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue, track_menu::track_actions, removal::confirm_removal, editor::playlist_editor, clip_screen])
         .build(tauri::generate_context!())
         .expect("could not initialize Youtify");
     app.run(|app, event| {

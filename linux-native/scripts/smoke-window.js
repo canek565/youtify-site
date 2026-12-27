@@ -210,6 +210,7 @@ if(window.__youtifyTestAudio==="covers"){
     if(slot!==73)throw Error("Queue selection: "+slot);
     const picked=await window.__TAURI__.core.invoke("show_queue",{tracks:[["Red",""],["Blue","Mix"]],picker:["",""],labels:["PickerCheck","Search","New","Empty"]});if(picked!==1)throw Error("Picker selection: "+picked);
     const accountSlot=await window.__TAURI__.core.invoke("show_queue",{tracks:[["First",""],["Second",""]],picker:["",""],current:0,profileActions:["My","Edit","More"],labels:["ProfilesCheck","Search","New","Empty"]});if(accountSlot!==1)throw Error("Profile selection: "+accountSlot);
+    const chosenAction=await window.__TAURI__.core.invoke("track_actions",{title:"TrackCheck",artist:"Fixture",labels:["Play","Like","Playlist"]});if(chosenAction!==1)throw Error("Track menu: "+chosenAction);
     if(await window.__TAURI__.core.invoke("confirm_removal",{labels:["RemovalCheck","Fixture","3","","Cancel","Delete"]})!==false)throw Error("Unsafe removal default");
     const edited=await window.__TAURI__.core.invoke("playlist_editor",{name:"",cover:"",labels:["EditorCheck","Test","Cover","Name","Cancel","Save"]});if(edited?.[0]!==false||edited[1]!=="Fixture")throw Error("Editor failed");
     const avatar=await window.__TAURI__.core.invoke("playlist_editor",{name:"",cover:"",profile:[2,"Color"],labels:["AvatarCheck","Test","","Name","Cancel","Save"]});if(avatar?.[0]!==false||avatar[1]!=="Fixture"||avatar[2]!==0)throw Error("Avatar failed "+JSON.stringify(avatar));
