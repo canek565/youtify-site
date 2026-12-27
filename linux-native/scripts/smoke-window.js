@@ -203,6 +203,18 @@ if(window.__youtifyTestAudio==="covers"){
         document.body.append(frame);
       });
     }
+    const video=document.createElement("video");
+    video.muted=true;video.playsInline=true;
+    document.body.append(video);
+    video.src=new URL("clip.webm",window.__youtifyTestAudio).href;
+    const videoStart=performance.now();
+    await video.play();
+    await new Promise((ok,bad)=>{
+      const timer=setTimeout(()=>bad(Error("No video frames")),6000);
+      video.ontimeupdate=()=>{if(video.videoWidth>0&&video.currentTime>0.1){clearTimeout(timer);ok()}};
+    });
+    video.pause();video.remove();
+    await window.api.audioTiming("unavailable",600000+Math.round(performance.now()-videoStart));
     const audio = new Audio(window.__youtifyTestAudio);
     window.__youtifySmokePlayer = audio;
     const started = performance.now();
