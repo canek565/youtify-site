@@ -73,16 +73,19 @@ pub async fn show_queue(
         bar.pack_start(&next,false,false,0);
         bar.pack_start(&active,false,false,0);
         let sort=gtk::ComboBoxText::new();
+        let reverse=gtk::ToggleButton::with_label("↑↓");
         let finder=sort_labels.is_some();
         if let Some(labels)=sort_labels {
             for label in &labels {sort.append_text(label)}
             sort.set_active(Some(0));
             let header=gtk::Box::new(gtk::Orientation::Horizontal,6);
             header.pack_start(&input,true,true,0);
+            header.pack_end(&reverse,false,false,0);
             header.pack_end(&sort,false,false,0);
             box_.pack_start(&header,false,false,0);
         }else{box_.pack_start(&input,false,false,0);}
         let order=sort.downgrade();
+        let direction=reverse.downgrade();
         box_.pack_start(&scroll,true,true,0);
         box_.pack_start(&bar,false,false,0);
         let reply=Rc::new(RefCell::new(Some(tx)));
@@ -135,6 +138,7 @@ pub async fn show_queue(
                     _=>{}
                 }
             }
+            if finder && direction.upgrade().is_some_and(|b|b.is_active()){found.reverse()}
             let target=if follow&&finder{current.and_then(|c|found.iter().position(|&i|i==c)).unwrap_or(0)/PAGE*PAGE}else{target};
             let first=target.min(found.len().saturating_sub(1));
             cursor.set(first);
@@ -192,6 +196,22 @@ pub async fn show_queue(
                         finish(&selection,Some(length+slot));
                         if let Some(d)=parent.upgrade(){d.close()}
                     });
+                    let target=more.downgrade();
+                    button.connect_button_press_event(move |_,event|{
+                        if event.button()==3 {
+                            if let Some(b)=target.upgrade(){b.emit_clicked()}
+                            return gtk::glib::Propagation::Stop
+                        }
+                        gtk::glib::Propagation::Proceed
+                    });
+                    let target=more.downgrade();
+                    button.connect_key_press_event(move |_,event|{
+                        if event.keyval().name().as_deref()==Some("Menu"){
+                            if let Some(b)=target.upgrade(){b.emit_clicked()}
+                            return gtk::glib::Propagation::Stop
+                        }
+                        gtk::glib::Propagation::Proceed
+                    });
                     row.pack_start(&button,true,true,0);
                     row.pack_end(&more,false,false,0);
                     body.pack_start(&row,false,false,0);
@@ -202,9 +222,10 @@ pub async fn show_queue(
             adjustment.set_value(0.0);
             if let Some(anchor)=anchor {
                 let weak=anchor.downgrade();
+                let nested=track_actions==Some(true)&&!picking;
                 gtk::glib::idle_add_local_once(move ||{
                     if let Some(row)=weak.upgrade().filter(|row|row.parent().is_some()){
-                        let rect=row.allocation();
+                        let rect=if nested {row.parent().unwrap().allocation()}else{row.allocation()};
                         let offset=rect.y() as f64-(adjustment.page_size()-rect.height() as f64)/2.0;
                         adjustment.set_value(offset.max(0.0));
                     }
@@ -212,7 +233,7 @@ pub async fn show_queue(
             }
         });
         let render=redraw.clone();
-        if finder{let update=redraw.clone();sort.connect_changed(move |_|update(0,false));}
+        if finder{let update=redraw.clone();sort.connect_changed(move |_|update(0,false));let update=redraw.clone();reverse.connect_toggled(move |_|update(0,false));}
         input.connect_changed(move |_|render(0,false));
         let render=redraw.clone();
         let index=page.clone();
