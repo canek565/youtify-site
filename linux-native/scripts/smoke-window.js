@@ -208,6 +208,7 @@ if(window.__youtifyTestAudio==="covers"){
       details:Array.from({length:90},(_,i)=>["Album "+i,180000]),current:65,labels:["QueueCheck","Search","Current","Empty"]
     });
     if(slot!==73)throw Error("Queue selection: "+slot);
+    const foundSlot=await window.__TAURI__.core.invoke("show_queue",{tracks:[["Z","Fixture"],["A","Fixture"],["B","Fixture"]],details:[["Moon",180000],["Sun",90000],["Moon",45000]],sortLabels:["Default","Title","Artist","Album","Time"],labels:["FinderCheck","Search","Current","Empty"]});if(foundSlot!==2)throw Error("Finder selection: "+foundSlot);
     const picked=await window.__TAURI__.core.invoke("show_queue",{tracks:[["Red",""],["Blue","Mix"]],picker:["",""],labels:["PickerCheck","Search","New","Empty"]});if(picked!==1)throw Error("Picker selection: "+picked);
     const accountSlot=await window.__TAURI__.core.invoke("show_queue",{tracks:[["First",""],["Second",""]],picker:["",""],current:0,profileActions:["My","Edit","More"],labels:["ProfilesCheck","Search","New","Empty"]});if(accountSlot!==1)throw Error("Profile selection: "+accountSlot);
     const chosenAction=await window.__TAURI__.core.invoke("track_actions",{title:"TrackCheck",artist:"Fixture",labels:["Play","Like","Playlist"]});if(chosenAction!==1)throw Error("Track menu: "+chosenAction);

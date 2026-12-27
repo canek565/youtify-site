@@ -23,6 +23,7 @@ pub async fn show_queue(
     labels: [String; 4],
     picker: Option<Vec<String>>,
     profile_actions: Option<[String;3]>,
+    sort_labels:Option<[String;5]>,
 ) -> Result<Option<usize>, String> {
     if window.label() != "main" || tracks.len() > 20000 {
         return Err("Invalid queue".into());
@@ -69,7 +70,17 @@ pub async fn show_queue(
         bar.pack_start(&count,true,true,0);
         bar.pack_start(&next,false,false,0);
         bar.pack_start(&active,false,false,0);
-        box_.pack_start(&input,false,false,0);
+        let sort=gtk::ComboBoxText::new();
+        let finder=sort_labels.is_some();
+        if let Some(labels)=sort_labels {
+            for label in &labels {sort.append_text(label)}
+            sort.set_active(Some(0));
+            let header=gtk::Box::new(gtk::Orientation::Horizontal,6);
+            header.pack_start(&input,true,true,0);
+            header.pack_end(&sort,false,false,0);
+            box_.pack_start(&header,false,false,0);
+        }else{box_.pack_start(&input,false,false,0);}
+        let order=sort.downgrade();
         box_.pack_start(&scroll,true,true,0);
         box_.pack_start(&bar,false,false,0);
         let reply=Rc::new(RefCell::new(Some(tx)));
@@ -111,7 +122,17 @@ pub async fn show_queue(
         let redraw=Rc::new(move |target:usize, follow:bool|{
             let Some(field)=query.upgrade() else{return};
             let term=model::Query::new(&field.text());
-            let found:Vec<_>=keys.iter().enumerate().filter_map(|(i,k)|term.matches(i,k).then_some(i)).collect();
+            let mut found:Vec<_>=keys.iter().enumerate().filter_map(|(i,k)|term.matches(i,k).then_some(i)).collect();
+            if finder{
+                match order.upgrade().and_then(|s|s.active()).unwrap_or(0){
+                    1=>found.sort_by_cached_key(|&i|tracks[i].0.to_lowercase()),
+                    2=>found.sort_by_cached_key(|&i|tracks[i].1.to_lowercase()),
+                    3=>found.sort_by_cached_key(|&i|details.get(i).map(|d|d.0.to_lowercase())),
+                    4=>found.sort_by_key(|&i|std::cmp::Reverse(details.get(i).map_or(0,|d|d.1))),
+                    _=>{}
+                }
+            }
+            let target=if follow&&finder{current.and_then(|c|found.iter().position(|&i|i==c)).unwrap_or(0)/PAGE*PAGE}else{target};
             let first=target.min(found.len().saturating_sub(1));
             cursor.set(first);
             let end=(first+PAGE).min(found.len());
@@ -125,7 +146,7 @@ pub async fn show_queue(
             for &slot in &found[first..end] {
                 let (title,artist)=&tracks[slot];
                 let button=gtk::Button::new();
-                let caption=if profiles{gtk::Label::new(Some(&format!("{}{}   {artist}",if Some(slot)==current{"✓  "}else{""},title)))}else{gtk::Label::new(Some(&format!("{}   {}\n      {}",slot+1,title,artist)))};
+                let caption=if finder {gtk::Label::new(Some(&format!("{}   {}\n      {} · {}",slot+1,title,artist,details.get(slot).map_or("",|d|d.0.as_str()))))}else if profiles{gtk::Label::new(Some(&format!("{}{}   {artist}",if Some(slot)==current{"✓  "}else{""},title)))}else{gtk::Label::new(Some(&format!("{}   {}\n      {}",slot+1,title,artist)))};
                 caption.set_xalign(0.0);
                 caption.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 let line=gtk::Box::new(gtk::Orientation::Horizontal,8);
@@ -175,6 +196,7 @@ pub async fn show_queue(
             }
         });
         let render=redraw.clone();
+        if finder{let update=redraw.clone();sort.connect_changed(move |_|update(0,false));}
         input.connect_changed(move |_|render(0,false));
         let render=redraw.clone();
         let index=page.clone();
