@@ -48,6 +48,11 @@ module.exports=function apply(bundle,html,css){
  edit("if(action===5) waitingSince=now;","");
  edit("send(\"pause\");\n      state.setPlaying(false);","send(\"pause\");\n      state.setPlaying(false);\n      useStore.setState({soundCloudRecording:null});");
  edit("key: recording, ref: frameRef, className: \"soundcloud-recording\",","key: recording, ref: frameRef, referrerPolicy:\"origin\", className: \"soundcloud-recording\",");
+ edit("function shuffleCollection(tracks) {\n  const order = shuffleTracks(tracks);","function shuffleCollection(tracks,currentId) {\n  // The visible list and the playback cursor must start at the same slot.\n  const at=currentId==null?-1:tracks.findIndex(t=>t.id===currentId);\n  const pool=at<0?tracks:tracks.slice(0,at).concat(tracks.slice(at+1));\n  const order=shuffleTracks(pool);\n  if(at>=0)return [tracks[at],...order];");
+ edit("playlistId: playlist.id, playlistTracks: shuffleCollection(playlist.tracks),","playlistId: playlist.id, playlistTracks: shuffleCollection(playlist.tracks,state.current.id),");
+ edit("playlistTracks: shuffle ? shuffleCollection(tracks) : tracks,","playlistTracks: shuffle ? shuffleCollection(tracks,state.current?.id) : tracks,");
+ edit("const queue = shuffle ? shuffleCollection(playlist.tracks) : keepShuffle ? collectionOrder(playlist.tracks, state.playlistTracks) : playlist.tracks;","const queue = shuffle || (keepShuffle && !trackId) ? shuffleCollection(playlist.tracks) : keepShuffle ? collectionOrder(playlist.tracks, state.playlistTracks) : playlist.tracks;");
+ edit("} else if (playlist.tracks.some(track => track.id === state.current?.id)) {","} else if (state.playing && playlist.tracks.some(track => track.id === state.current?.id)) {");
  fs.writeFileSync(bundle,s);
  fs.writeFileSync(html,fs.readFileSync(html,"utf8").replace("frame-src https://w.soundcloud.com;","frame-src https://w.soundcloud.com https://www.youtube-nocookie.com https://youtify-site.vercel.app/linux-video;"));
  fs.appendFileSync(css,"\n#music-clip{"+parts.css);
