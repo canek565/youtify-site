@@ -58,6 +58,7 @@ pub async fn show_queue(
         box_.set_border_width(14);
         let input=gtk::SearchEntry::new();
         input.set_placeholder_text(Some(&labels[1]));
+        input.set_tooltip_text(Some(r#"artist:"The Band"  album:Moon  -title:live  #1-20"#));
         let body=gtk::Box::new(gtk::Orientation::Vertical,3);
         let scroll=gtk::ScrolledWindow::new(None::<&gtk::Adjustment>,None::<&gtk::Adjustment>);
         scroll.set_policy(gtk::PolicyType::Never,gtk::PolicyType::Automatic);
