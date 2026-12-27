@@ -30,10 +30,14 @@ const context = {
   AbortSignal, AbortController, Headers, URL, setTimeout, clearTimeout, waitForAudioBytes,
   audioTransportHedge:() => 0,
   isAudioResponse:verifyMedia, playableMedia:verifyMedia,
-  openNodeAudioResponse:(t,r,s) => r === "bytes=0-" ? openBackup() : openPrimary(t,r,s), openChromiumAudioResponse:openPrimary,
+  openNodeAudioResponse:openPrimary, openChromiumAudioResponse:openBackup,
   USER_AGENT$1:"fixture", require$$0$2:{ Readable },
   fetch:async () => ({ body:Readable.toWeb(await openBackup()), status:206, headers:new Headers({ "content-type":"audio/mpeg" }) })
 };
+if(code.includes("const preferNode = Boolean(range")) {
+  context.openChromiumAudioResponse = openPrimary;
+  context.openNodeAudioResponse = (t,r,s) => r==="bytes=0-" ? openBackup() : openPrimary(t,r,s);
+}
 vm.runInNewContext(code.slice(start, end + 2) + "\nthis.open = openAudioResponse;", context);
 
 (async () => {
@@ -46,5 +50,12 @@ vm.runInNewContext(code.slice(start, end + 2) + "\nthis.open = openAudioResponse
   assert.equal(seek, primary);
   assert.equal(backups, 1);
   seek.destroy();
+  if (code.includes("const preferNode = requireAudioBytes")) {
+    context.openNodeAudioResponse = openBackup;
+    context.openChromiumAudioResponse = () => {throw Error("Unexpected fallback")};
+    const quick = await context.open(target, "bytes=0-", AbortSignal.timeout(2000), true);
+    assert.equal(quick.read().toString(), "first audio block");
+    assert.equal(backups, 2);
+  }
   console.log("The startup request picks the connection with playable bytes. A normal range request can use the available headers immediately.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
