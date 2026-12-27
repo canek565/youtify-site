@@ -289,3 +289,5 @@ require("node:child_process").execFileSync(process.execPath,[path.join(root,"sha
 require("../shared/linux200.cjs")(bundle,html,playerCss);
 
 {const hook="desktop.ipcMain.handle(\"search:youtube\", async (_event, query, includePublished) => {";function backend(s){if(!s.includes(hook))throw Error("hook");return s.replace(hook,hook+'\n    if(includePublished==="clips"&&typeof query==="string"&&query.trim()&&query.length<=300)return searchGenericYouTube(query);')};fs.writeFileSync(backendFile,backend(fs.readFileSync(backendFile,"utf8")));}
+
+require("../shared/startup208.cjs")(bundle,backendFile);
