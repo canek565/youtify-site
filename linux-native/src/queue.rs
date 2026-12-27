@@ -22,6 +22,7 @@ pub async fn show_queue(
     details: Option<Vec<(String, u64)>>,
     labels: [String; 4],
     picker: Option<Vec<String>>,
+    profile_actions: Option<[String;3]>,
 ) -> Result<Option<usize>, String> {
     if window.label() != "main" || tracks.len() > 20000 {
         return Err("Invalid queue".into());
@@ -94,6 +95,19 @@ pub async fn show_queue(
         let create=reply.clone();
         let owner_dialog=weak.clone();
         let length=tracks.len();
+        let profiles=profile_actions.is_some();
+        if let Some(actions)=profile_actions{
+            for (i,title) in actions.iter().enumerate(){
+                let b=gtk::Button::with_label(title);
+                let result=reply.clone();
+                let parent=weak.clone();
+                b.connect_clicked(move |_|{
+                    finish(&result,Some(length+1+i));
+                    if let Some(d)=parent.upgrade(){d.close()}
+                });
+                box_.pack_start(&b,false,false,0);
+            }
+        }
         let redraw=Rc::new(move |target:usize, follow:bool|{
             let Some(field)=query.upgrade() else{return};
             let term=model::Query::new(&field.text());
@@ -111,12 +125,12 @@ pub async fn show_queue(
             for &slot in &found[first..end] {
                 let (title,artist)=&tracks[slot];
                 let button=gtk::Button::new();
-                let caption=gtk::Label::new(Some(&format!("{}   {}\n      {}",slot+1,title,artist)));
+                let caption=if profiles{gtk::Label::new(Some(&format!("{}{}   {artist}",if Some(slot)==current{"✓  "}else{""},title)))}else{gtk::Label::new(Some(&format!("{}   {}\n      {}",slot+1,title,artist)))};
                 caption.set_xalign(0.0);
                 caption.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 let line=gtk::Box::new(gtk::Orientation::Horizontal,8);
                 if picking {
-                    let image=gtk::Image::from_icon_name(Some("audio-x-generic"),gtk::IconSize::LargeToolbar);
+                    let image=gtk::Image::from_icon_name(Some(if profiles{"avatar-default"}else{"audio-x-generic"}),gtk::IconSize::LargeToolbar);
                     if let Some((mime,data))=covers[slot].split_once(','){
                         if matches!(mime,"data:image/png;base64"|"data:image/jpeg;base64"|"data:image/webp;base64"){
                             let loader=gtk::gdk_pixbuf::PixbufLoader::new();
