@@ -51,7 +51,7 @@ if(window.__youtifyTestAudio==="covers"){
 })();
 } else if (['audit','pulse'].includes(window.__youtifyTestAudio)) {
 (async () => {
-  const cases=window.__youtifyTestAudio==="pulse"?Array.from({length:5},(_,i)=>["Fixture","Pulse "+i,4]):[["The Prodigy","Invaders Must Die",296],["twenty one pilots","Shy Away",175],["The Weeknd","Blinding Lights",200],["Oliver Tree","Superhero",198]];
+  const cases=[["Signal","1kHz Sine Wave Test Tone",300,"UzdUtA0C2J4"],["NASA","Apollo 11 We Have A Lift Off",60,"apollo-11-we-have-a-lift-off"],["Signal","1kHz Sine Wave Test Tone Signal",360,"PyD9cMarVJk"],["NASA","Apollo 11 Thats One Small Step For A Man",60,"apollo-11-thats-one-small-step-for-a-man"]];
   const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
   const report = ms => window.api.audioTiming("unavailable",ms);
   const wait = async fn => {
@@ -63,7 +63,7 @@ if(window.__youtifyTestAudio==="covers"){
     if (i===cases.length) return report(999999);
     if (sessionStorage.getItem("auditReady")!==String(i)){
       const [artist,title,seconds]=cases[i];
-      const track={id:"audit:"+i,title,artist,platform:"deezer",durationMs:seconds*1000};
+      const track=i%2?{platform:"soundcloud",soundCloudUrl:"https://soundcloud.com/nasa/"+cases[i][3],id:"sc:"+i,artist,title,durationMs:seconds*1000}:{platform:"youtube",id:"yt:"+cases[i][3],youtubeId:cases[i][3],musicVideoType:"MUSIC_VIDEO_TYPE_ATV",artist,title,durationMs:seconds*1000};
       const canvas=document.createElement("canvas");canvas.width=canvas.height=600;
       const c=canvas.getContext("2d");c.fillStyle="#ffaa00";c.fillRect(0,0,600,600);
       localStorage.setItem("youtify-onboarding-v1","1");
@@ -90,10 +90,10 @@ if(window.__youtifyTestAudio==="covers"){
     const audio=document.querySelector("audio");
     let elapsed=0;
     audio.addEventListener("playing",()=>{elapsed=Math.round(performance.now()-start);},{once:true});
-    const start=performance.now();
+    window.scMs=0;window.addEventListener("message",e=>{if(e.origin!=="https://w.soundcloud.com")return;try{const d=typeof e.data==="string"?JSON.parse(e.data):e.data;if(d.method==="playProgress"&&d.value.currentPosition>0&&!window.scMs)window.scMs=Math.round(performance.now()-window.auditStart)}catch{}});const start=window.auditStart=performance.now();
     button.click();
-    while(performance.now()-start<15000 && !(elapsed && !audio.paused && audio.currentTime>0.2)) await sleep(40);
-    await report((i+1)*100000+(elapsed && audio.currentTime>0.2 ? elapsed:99999));
+    while(performance.now()-start<15000 && !(i%2?window.scMs:elapsed && !audio.paused && audio.currentTime>0.2)) await sleep(40);
+    await report((i+1)*100000+(i%2?window.scMs||99999:elapsed && audio.currentTime>0.2 ? elapsed:99999));
     audio.pause();
     sessionStorage.setItem("auditIndex",String(i+1));
     location.reload();
