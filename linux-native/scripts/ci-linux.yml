@@ -89,6 +89,8 @@ jobs:
           exit 1
       - name: Test the WebKit audio path
         run: |
+          # Instrument only the smoke binary, after the release archive has been staged.
+          node linux-native/scripts/pulse.cjs linux-native/renderer/assets/index-Be2QB7rW.js
           cargo build --release --features gui-smoke --manifest-path linux-native/Cargo.toml
           mkdir -p "$RUNNER_TEMP/youtify-media"
           ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=2" -c:a aac "$RUNNER_TEMP/youtify-media/fixture.m4a"
@@ -111,12 +113,47 @@ jobs:
             "$YOUTIFY_TEST_BINARY" &
             app=$!
             trap "kill $app 2>/dev/null || true" EXIT
+            for attempt in $(seq 1 80); do
+              if win=$(xdotool search --onlyvisible --name "^QueueCheck$" | head -1) && test -n "$win"; then
+                xdotool windowfocus "$win"
+                xdotool type --delay 75 "73"
+                sleep .5
+                xdotool key Return
+                break
+              fi
+              sleep .25
+            done
             for attempt in $(seq 1 25); do
               if grep -F "Audio playing after" "$YOUTIFY_DATA_DIR/playback.log" 2>/dev/null; then cat "$YOUTIFY_DATA_DIR/playback.log"; exit 0; fi
               kill -0 "$app"
               sleep 1
             done
             cat "$YOUTIFY_DATA_DIR/playback.log"
+            exit 1
+          '
+      - name: Measure five first clicks with local audio
+        run: |
+          export YOUTIFY_DATA_DIR="$RUNNER_TEMP/pulse"
+          export YOUTIFY_TEST_AUDIO=pulse
+          export YOUTIFY_TEST_VERSION=2.0.6
+          export YOUTIFY_TEST_BINARY="$RUNNER_TEMP/youtify-data/youtify-linux/current/linux/youtify-linux-$(uname -m)"
+          xvfb-run -a dbus-run-session -- bash -eu -c '
+            pulseaudio --start
+            "$YOUTIFY_TEST_BINARY" &
+            app=$!
+            trap "kill $app 2>/dev/null || true" EXIT
+            log="$YOUTIFY_DATA_DIR/playback.log"
+            for attempt in $(seq 1 100); do
+              if grep -F "999999 ms" "$log" >/dev/null 2>&1; then
+                cat "$log"
+                test "$(grep -c "Audio playing after" "$log")" -ge 5
+                ! grep -Eq "after [1-5]99999 ms" "$log"
+                exit $?
+              fi
+              kill -0 "$app"
+              sleep 1
+            done
+            cat "$log"
             exit 1
           '
       - name: Check visible playlist thumbnails with WebKit

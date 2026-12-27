@@ -65,7 +65,7 @@ pub async fn show_queue(
             gtk::StyleContext::remove_provider_for_screen(&screen,&theme);
             finish(&close,None);
         });
-        dialog.connect_response(|d,_|d.close());
+        dialog.connect_response(|d,r|{if r!=gtk::ResponseType::DeleteEvent {d.close()}});
         let weak=dialog.downgrade();
         let keys:Vec<_>=tracks.iter().map(|(t,a)|format!("{t} {a}").to_lowercase()).collect();
         let page=Rc::new(std::cell::Cell::new(0usize));
@@ -73,6 +73,12 @@ pub async fn show_queue(
         let query=input.downgrade();
         let back=prev.downgrade();
         let forward=next.downgrade();
+        let list=body.downgrade();
+        input.connect_activate(move |_|{
+            if let Some(first)=list.upgrade().and_then(|l|l.children().into_iter().next()){
+                if let Ok(b)=first.downcast::<gtk::Button>() {b.emit_clicked()}
+            }
+        });
         let redraw=Rc::new(move |target:usize|{
             let Some(field)=query.upgrade() else{return};
             let term=field.text().trim().to_lowercase();
@@ -116,6 +122,7 @@ pub async fn show_queue(
         active.set_sensitive(current.is_some());
         active.connect_clicked(move |_|{input.set_text("");redraw(start)});
         dialog.show_all();
+        input.grab_focus();
     }).map_err(|e|e.to_string())?;
-    rx.await.map_err(|e|e.to_string())
+    rx.await.map_err(|e| e.to_string())
 }

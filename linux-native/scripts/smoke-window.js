@@ -49,9 +49,9 @@ if(window.__youtifyTestAudio==="covers"){
     await window.api.audioTiming("unavailable",888888);
   }catch(e){await window.api.audioTiming("unavailable",888887);}
 })();
-} else if (window.__youtifyTestAudio === 'audit') {
+} else if (['audit','pulse'].includes(window.__youtifyTestAudio)) {
 (async () => {
-  const cases=[["The Prodigy","Invaders Must Die",296],["twenty one pilots","Shy Away",175],["The Weeknd","Blinding Lights",200],["Oliver Tree","Superhero",198]];
+  const cases=window.__youtifyTestAudio==="pulse"?Array.from({length:5},(_,i)=>["Fixture","Pulse "+i,4]):[["The Prodigy","Invaders Must Die",296],["twenty one pilots","Shy Away",175],["The Weeknd","Blinding Lights",200],["Oliver Tree","Superhero",198]];
   const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
   const report = ms => window.api.audioTiming("unavailable",ms);
   const wait = async fn => {
@@ -203,6 +203,11 @@ if(window.__youtifyTestAudio==="covers"){
         document.body.append(frame);
       });
     }
+    const slot=await window.__TAURI__.core.invoke("show_queue",{
+      tracks:Array.from({length:90},(_,i)=>["Pulse "+i,"Fixture"]),
+      current:0,labels:["QueueCheck","Search","Current","Empty"]
+    });
+    if(slot!==73)throw Error("Queue selection: "+slot);
     const video=document.createElement("video");
     video.muted=true;video.playsInline=true;
     document.body.append(video);
