@@ -210,6 +210,7 @@ if(window.__youtifyTestAudio==="covers"){
     if(slot!==73)throw Error("Queue selection: "+slot);
     const picked=await window.__TAURI__.core.invoke("show_queue",{tracks:[["Red",""],["Blue","Mix"]],picker:["",""],labels:["PickerCheck","Search","New","Empty"]});if(picked!==1)throw Error("Picker selection: "+picked);
     if(await window.__TAURI__.core.invoke("confirm_removal",{labels:["RemovalCheck","Fixture","3","","Cancel","Delete"]})!==false)throw Error("Unsafe removal default");
+    const edited=await window.__TAURI__.core.invoke("playlist_editor",{name:"",cover:"",labels:["EditorCheck","Test","Cover","Name","Cancel","Save"]});if(edited?.[0]!==false||edited[1]!=="Fixture")throw Error("Editor failed");
     const video=document.createElement("video");
     video.muted=true;video.playsInline=true;
     document.body.append(video);

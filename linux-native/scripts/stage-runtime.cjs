@@ -295,3 +295,5 @@ require("../shared/startup208.cjs")(bundle,backendFile);
 require("../shared/catalog210.cjs")(bundle);
 
 require("../shared/removal.cjs")(bundle);
+
+require("../shared/editor.cjs")(bundle);
