@@ -305,3 +305,5 @@ require("../shared/profile-menu.cjs")(bundle);
 require("../shared/track-menu.cjs")(bundle);
 
 require("../shared/finder.cjs")(bundle);
+
+require("../shared/queue217.cjs")(bundle);

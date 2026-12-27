@@ -22,6 +22,7 @@ pub async fn show_queue(
     details: Option<Vec<(String, u64)>>,
     labels: [String; 4],
     picker: Option<Vec<String>>,
+    track_actions:Option<bool>,
     profile_actions: Option<[String;3]>,
     sort_labels:Option<[String;5]>,
 ) -> Result<Option<usize>, String> {
@@ -100,7 +101,8 @@ pub async fn show_queue(
         let list=body.downgrade();
         input.connect_activate(move |_|{
             if let Some(first)=list.upgrade().and_then(|l|l.children().into_iter().next()){
-                if let Ok(b)=first.downcast::<gtk::Button>() {b.emit_clicked()}
+                let button=first.downcast_ref::<gtk::Button>().cloned().or_else(||first.downcast_ref::<gtk::Box>()?.children().first()?.clone().downcast::<gtk::Button>().ok());
+                if let Some(b)=button {b.emit_clicked()}
             }
         });
         let create=reply.clone();
@@ -179,7 +181,20 @@ pub async fn show_queue(
                     finish(&result,Some(slot));
                     if let Some(d)=w.upgrade(){d.close()}
                 });
-                body.pack_start(&button,false,false,0);
+                if track_actions==Some(true) && !picking {
+                    let row=gtk::Box::new(gtk::Orientation::Horizontal,4);
+                    let more=gtk::Button::with_label("•••");
+                    more.set_tooltip_text(Some(title));
+                    let parent=weak.clone();
+                    let selection=reply.clone();
+                    more.connect_clicked(move |_|{
+                        finish(&selection,Some(length+slot));
+                        if let Some(d)=parent.upgrade(){d.close()}
+                    });
+                    row.pack_start(&button,true,true,0);
+                    row.pack_end(&more,false,false,0);
+                    body.pack_start(&row,false,false,0);
+                }else{body.pack_start(&button,false,false,0);}
             }
             body.show_all();
             let adjustment=scroll.vadjustment();
