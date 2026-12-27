@@ -1,4 +1,5 @@
 mod queue;
+mod removal;
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
@@ -332,7 +333,7 @@ fn main() {
             })?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue, clip_screen])
+        .invoke_handler(tauri::generate_handler![invoke_backend, queue::show_queue, removal::confirm_removal, clip_screen])
         .build(tauri::generate_context!())
         .expect("could not initialize Youtify");
     app.run(|app, event| {
