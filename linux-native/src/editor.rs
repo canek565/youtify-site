@@ -4,7 +4,7 @@ use std::{rc::Rc,cell::RefCell};
 use tokio::sync::oneshot;
 
 #[tauri::command]
-pub async fn playlist_editor(window:tauri::WebviewWindow,name:String,cover:String,labels:[String;6])->Result<Option<(bool,String)>,String>{
+pub async fn playlist_editor(window:tauri::WebviewWindow,name:String,cover:String,labels:[String;6],profile:Option<(usize,String)>)->Result<Option<(bool,String,usize)>,String>{
     if cover.len()>4000000 || name.len()>4096 || name.contains('\0') || window.label()!="main" || labels.iter().any(|s|s.len()>4096 || s.contains('\0')) {
         return Err("Invalid dialog".into())
     }
@@ -61,15 +61,46 @@ pub async fn playlist_editor(window:tauri::WebviewWindow,name:String,cover:Strin
             image_button.set_image(Some(&image));
             image_button.set_always_show_image(true);
         }
-        body.pack_start(&image_button,false,false,0);
+        if !labels[2].is_empty(){body.pack_start(&image_button,false,false,0);}
         let weak=dialog.downgrade();
         image_button.connect_clicked(move |_|if let Some(d)=weak.upgrade(){d.response(gtk::ResponseType::Apply)});
         let input=gtk::Entry::new();
         input.set_placeholder_text(Some(&labels[3]));
-        input.set_max_length(40);
+        input.set_max_length(if profile.is_some(){24}else{40});
         input.set_text(&name);
         input.set_activates_default(true);
         body.pack_start(&input,false,false,0);
+        let choice=Rc::new(std::cell::Cell::new(0usize));
+        if let Some((index,title))=profile {
+            choice.set(index.min(4));
+            let heading=gtk::Label::new(Some(&title));
+            heading.set_xalign(0.);
+            body.pack_start(&heading,false,false,0);
+            let colors=gtk::Box::new(gtk::Orientation::Horizontal,10);
+            let mut buttons=Vec::new();
+            for (i,color) in ["#1ed760","#ff3b46","#8f9aff","#ffb340","#40c9ff"].iter().enumerate(){
+                let button=gtk::Button::with_label(if i==choice.get(){"✓"}else{" "});
+                let style=gtk::CssProvider::new();
+                let rule=format!("#yt-editor button.swatch {{background:{color};border-radius:18px;min-width:32px;min-height:32px;padding:0;border:2px solid transparent}} #yt-editor button.swatch:focus {{border-color:white}}");
+                let _=style.load_from_data(rule.as_bytes());
+                button.style_context().add_class("swatch");
+                button.style_context().add_provider(&style,gtk::STYLE_PROVIDER_PRIORITY_APPLICATION+1);
+                button.set_tooltip_text(Some(color));
+                colors.pack_start(&button,false,false,0);
+                buttons.push(button);
+            }
+            for (i,b) in buttons.iter().enumerate(){
+                let selected=choice.clone();
+                let siblings:Vec<_>=buttons.iter().map(|v|v.downgrade()).collect();
+                b.connect_clicked(move |_|{
+                    selected.set(i);
+                    for (j,weak) in siblings.iter().enumerate(){
+                        if let Some(v)=weak.upgrade(){v.set_label(if i==j{"✓"}else{" "})}
+                    }
+                });
+            }
+            body.pack_start(&colors,false,false,0);
+        }
         let _cancel=dialog.add_button(&labels[4],gtk::ResponseType::Cancel);
         dialog.add_button(&labels[5],gtk::ResponseType::Accept).style_context().add_class("danger");
         dialog.set_default_response(gtk::ResponseType::Accept);
@@ -77,7 +108,7 @@ pub async fn playlist_editor(window:tauri::WebviewWindow,name:String,cover:Strin
         let reply=result.clone();
         let field=input.clone();
         dialog.connect_response(move |d,r|{
-            if let Some(tx)=reply.borrow_mut().take(){let _=tx.send(match r {gtk::ResponseType::Accept=>Some((false,field.text().to_string())),gtk::ResponseType::Apply=>Some((true,field.text().to_string())),_=>None});}
+            if let Some(tx)=reply.borrow_mut().take(){let _=tx.send(match r {gtk::ResponseType::Accept=>Some((false,field.text().to_string(),choice.get())),gtk::ResponseType::Apply=>Some((true,field.text().to_string(),choice.get())),_=>None});}
             if r!=gtk::ResponseType::DeleteEvent{d.close()}
         });
         dialog.connect_destroy(move |_|{
