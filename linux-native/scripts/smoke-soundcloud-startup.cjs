@@ -44,7 +44,7 @@ function widget() {
   });
   return { calls, state, positions, get reloads() { return reloads; }, get fallback() { return fallback; },
     time(value) { now = value; poll(); },
-    message(method, value, messageOrigin = origin) { receive({ source: frame.contentWindow, origin: messageOrigin, data: JSON.stringify({ method, value }) }); }
+    message(method, value, messageOrigin = origin) { receive({ source: frame.contentWindow, origin: messageOrigin, data: method==="getPosition"?{method,value}:JSON.stringify({method,value}) }); }
   };
 }
 const retry = widget();
@@ -79,3 +79,19 @@ paused.time(18000);
 assert.equal(paused.reloads, 0);
 assert.equal(paused.calls.some(([name]) => name === "play"), false);
 console.log("SoundCloud startup retries, stalled widget replacement, playback detection and pause verified.");
+
+const noProgress=widget();
+noProgress.message("ready");
+noProgress.time(350);
+assert.ok(noProgress.calls.some(([name])=>name==="getPosition"));
+noProgress.message("getPosition",150);
+noProgress.message("getPosition",150);
+assert.deepEqual(noProgress.positions,[]);
+noProgress.message("getPosition",460);
+noProgress.time(5200);
+assert.deepEqual(noProgress.positions,[0.46]);
+assert.equal(noProgress.reloads,0);
+const preview=widget();
+preview.message("ready");
+preview.message("getCurrentSound",{policy:"SNIP"});
+assert.equal(preview.fallback,1);
