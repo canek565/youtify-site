@@ -21,7 +21,7 @@ async function timing(known) {
     return Promise.race(attempts).then(()=>backup);
   `);
   assert.equal(await env(mock,known),known||'other');
-  assert.deepEqual(times,known?[160]:[50,350]);
+  assert.deepEqual(times,known?[70]:[15,180]);
 }
 (async()=>{
   await timing('known');await timing(null);
