@@ -309,3 +309,5 @@ require("../shared/finder.cjs")(bundle);
 require("../shared/queue217.cjs")(bundle);
 
 require("../shared/update-profile.cjs")(bundle);
+
+require("../shared/save-selected.cjs")(bundle);
