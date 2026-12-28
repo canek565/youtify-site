@@ -39,3 +39,15 @@ html,body,#app{height:auto;min-height:100%;min-width:0;overflow:visible}body{ove
 .landing .install-link{margin:0}
 .landing .hero-landing h1{font-family:Manrope,'Segoe UI',sans-serif}
 @media(max-width:520px){.landing .hero-landing{grid-template-columns:minmax(0,1fr)}.landing .feature-grid{grid-template-columns:1fr}.landing .lang-button{padding:0 10px}.landing .ticker{padding:7px 11px}.landing .edition{flex-wrap:wrap}}
+
+.landing .landing-actions{display:flex;flex-wrap:wrap;gap:10px}
+.landing .landing-actions .android-cta{gap:9px;color:var(--mint);background:#97ffbf0e;border-color:#97ffbf47}
+.android-cta small,.mobile-release small{font:800 10px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#afface;color:#083420;padding:4px 8px;border-radius:16px}
+.landing .release-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#162c23,#0d1915);border-color:#bcffcf26;gap:6px}
+.landing .release-card h3{letter-spacing:-.04em}
+.landing .release-card .btn{white-space:normal;text-align:center;max-width:100%;height:auto;padding-block:11px}
+.landing .mobile-release{background:radial-gradient(ellipse at top right,#25604466,transparent 68%),#101e19}
+.mobile-release svg{position:absolute;right:-22px;bottom:-35px;width:124px;transform:rotate(16deg);color:#9af6bf33;pointer-events:none}
+.landing .hero-landing .btn-primary{box-shadow:0 8px 30px #69f8ad20}
+.landing a:focus-visible,.landing button:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+@media(max-width:520px){.landing .landing-actions a{flex:1 1 auto;justify-content:center}.landing .landing-actions .android-cta{flex-basis:100%}.landing .hero-landing{padding:34px 0}.landing .hero-landing p{line-height:1.5}}
