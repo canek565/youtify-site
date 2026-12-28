@@ -395,6 +395,23 @@ function distroName(distro) {
   return distro.name || t(distro.label);
 }
 
+const distroExamples = {
+  'Arch Linux': 'CachyOS · EndeavourOS · Manjaro · Garuda Linux · Omarchy',
+  'Debian': 'Ubuntu · Linux Mint · Pop!_OS · Zorin OS · elementary OS · Kali Linux',
+  'Fedora': 'Nobara · Bazzite · Silverblue · Kinoite · RHEL · Rocky Linux · AlmaLinux',
+  'openSUSE': 'Leap · Tumbleweed'
+};
+
+const flatInfo={
+ ru:"Для x86_64. Установите Flatpak и выполните команду в терминале. Пакет и обновления поступают из репозитория Youtify. Для обновления используйте flatpak update.",
+ en:"For x86_64. Install Flatpak and run the command in a terminal. The Youtify repository provides the app and updates. Use flatpak update to update.",
+ uk:"Для x86_64. Встановіть Flatpak і виконайте команду в терміналі. Джерело — репозиторій Youtify. Для оновлення виконайте flatpak update.",
+ de:"Für x86_64. Flatpak installieren und den Befehl im Terminal ausführen. Quelle ist das Youtify-Repository. Aktualisieren mit flatpak update.",
+ fr:"Pour x86_64. Installez Flatpak et lancez la commande dans le terminal. Source : dépôt Youtify. Mise à jour avec flatpak update.",
+ pl:"Dla x86_64. Zainstaluj Flatpak i uruchom polecenie w terminalu. Źródłem jest repozytorium Youtify. Aktualizuj przez flatpak update.",
+ es:"Para x86_64. Instala Flatpak y ejecuta el comando en la terminal. El repositorio de Youtify ofrece la aplicación y sus actualizaciones. Usa flatpak update.",
+ it:"Per x86_64. Installa Flatpak ed esegui il comando nel terminale. Il pacchetto proviene dal repository Youtify. Aggiorna con flatpak update."
+};
 function distroPicker() {
   return `
     <dialog class="distro-picker" id="distro-picker" aria-labelledby="distro-picker-title">
@@ -405,7 +422,7 @@ function distroPicker() {
         </div>
         <div class="distro-picker-grid">
           ${LINUX_DISTROS.map((distro, index) => `
-            <button type="submit" class="distro-option" value="${index}">${distroName(distro)}</button>
+            <button type="submit" class="distro-option" value="${index}"><strong>${distroName(distro)}</strong>${distroExamples[distro.name] ? `<small style="display:block;margin-top:6px;font-size:12px;line-height:1.55;color:#a9c6b5;white-space:normal">${distroExamples[distro.name]}</small>` : ''}</button>
           `).join('')}
         </div>
       </form>
@@ -424,7 +441,7 @@ function distroInstructions(distro) {
         ${distro.runtime ? `<li>${t(distro.runtime)}</li>` : ''}
         ${distro.command ? `<li>${t('distroIntro')}<pre><code>${distro.command}</code></pre></li>` : ''}
         <li>
-          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/fc217c9abe93c6c8a4f4616a9ecdec3e9b8903dc/Youtify-2.0.2.1.flatpak">Flatpak 2.0.2.1 · x86_64</a>
+          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
         </li>
         <li>
           ${t('linuxExtract')}
@@ -485,15 +502,25 @@ function render() {
             <article class="release-card">
               <h3>${t('linux')} 2.2.0</h3>
               <p>${t('linuxRequirements')}</p>
-              <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a> <a class="btn" href="https://raw.githubusercontent.com/canek565/youtify-site/fc217c9abe93c6c8a4f4616a9ecdec3e9b8903dc/Youtify-2.0.2.1.flatpak">Flatpak 2.0.2.1 · x86_64</a>
-              <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
+              <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
+              <a class="btn" href="#flatpak">Flatpak 2.2.0</a> <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
             </article>` : ''}
         </div>
         ${DOWNLOADS.linux ? `
           <section class="install-guide" id="linux-install" aria-labelledby="linux-install-title">
             <h3 id="linux-install-title">${t('linuxGuide')}</h3>
-            <button class="btn btn-primary distro-trigger" type="button" id="choose-distro" aria-haspopup="dialog" aria-controls="distro-picker">${t('chooseDistro')}</button>
+            <h4 style="margin:24px 0 10px">01 · Linux (.tar.gz) · x86_64 / ARM64</h4><button class="btn btn-primary distro-trigger" type="button" id="choose-distro" aria-haspopup="dialog" aria-controls="distro-picker">${t('chooseDistro')}</button>
             <div id="distro-instructions">${distroInstructions(selectedDistro)}</div>
+            <div id="flatpak" style="margin-top:30px;border-top:1px solid #ffffff22;padding-top:24px">
+              <h4>02 · Flatpak 2.2.0 · x86_64</h4>
+              <p>${flatInfo[lang]}</p>
+              <div class="install-command"><code id="flat-command">flatpak install --user https://youtify-site.vercel.app/youtify.flatpakref</code>
+              <button type="button" id="copy-flat" class="btn btn-outline">${t('copyCommand')}</button></div>
+              <span class="copy-status" id="flat-status" role="status"></span>
+              <a class="btn btn-primary" href="/youtify.flatpakref" download>↓ Youtify.flatpakref</a>
+              <a class="btn" href="/flatpak/Youtify-2.2.0.flatpak" download>↓ .flatpak · x86_64</a>
+              <details><summary>${t('launchCommand')}</summary><pre><code>flatpak run io.github.canek565.Youtify</code></pre></details>
+            </div>
             ${distroPicker()}
           </section>` : ''}
       </section>
@@ -535,10 +562,11 @@ function render() {
     instructions.innerHTML = distroInstructions(distro);
     document.getElementById('distro-name')?.focus();
   });
-  instructions?.addEventListener('click', async (event) => {
-    if (event.target.id !== 'copy-install') return;
-    const command = document.getElementById('install-command');
-    const status = document.getElementById('copy-status');
+  document.getElementById('linux-install')?.addEventListener('click', async (event) => {
+    const flat=event.target.id==='copy-flat';
+    if (!flat && event.target.id !== 'copy-install') return;
+    const command = document.getElementById(flat?'flat-command':'install-command');
+    const status = document.getElementById(flat?'flat-status':'copy-status');
     try {
       await navigator.clipboard.writeText(command.textContent);
       status.textContent = t('copied');

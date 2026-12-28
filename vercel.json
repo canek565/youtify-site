@@ -4,7 +4,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!.*\\.).+)",
+      "source": "/((?!flatpak/|.*\\.).+)",
       "destination": "/"
     }
   ],
@@ -55,6 +55,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/flatpak/repo/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/youtify.flatpakref",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.flatpak.ref"
         }
       ]
     }
