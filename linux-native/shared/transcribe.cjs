@@ -35,6 +35,7 @@ function transcribe(value,port,open,start){
   const id=(full?"words:":anchor?"anchor:":"")+stream.searchParams.get("key");
   if(jobs.has(id))return jobs.get(id);
   if(!start || start==="words-poll" || start==="anchor-poll" || [...jobs.values()].some(j=>j.status==="scanning"))return {status:"busy"};
+  if(anchor&&os.freemem()<768*1024*1024)return {status:"unavailable"};
   const controller=new AbortController();
   const job={status:"scanning"};
   Object.defineProperty(job,"controller",{value:controller});
@@ -83,12 +84,13 @@ async function firstWords(stream,open,full,signal){
       }
     }finally{await handle.close();}
     signal.throwIfAborted();
-    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-af","highpass=f=65,lowpass=f=7600","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,signal,timeout:30000});
+    await run(useLocal?bin("ffmpeg"):process.env.YOUTIFY_FFMPEG||"ffmpeg",["-nostdin","-n","-v","error","-threads","1","-filter_threads","1","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,mp3,aac,ogg,mov,mp4,m4a,3gp,3g2,mj2","-i",file,"-t",full?"720":"75","-af","highpass=f=65,lowpass=f=7600","-vn","-ar","16000","-ac","1","-c:a","pcm_s16le",voice+".wav"],{...opts,signal,timeout:30000});
     const cli=useLocal?bin("whisper-cli"):process.env.YOUTIFY_WHISPER||(model?"whisper-cli":"whisper");
     const args=model?["-m",local,"-l","auto","-t","2","-osrt","-ml","1","-sow","-of",voice,"-f",voice+".wav"]:
       [voice+".wav","--model",local,"--task","transcribe","--word_timestamps","True","--output_format","json","--output_dir",dir,"--verbose","False","--fp16","False","--threads","2"];
-    if(useLocal)args.push("-bs","1","-bo","1");
+    if(useLocal)args.push("-ng","-bs","1","-bo","1");
     if(model&&vad)args.push("--vad","-vm",vad,"-vt","0.10");
+    if(os.freemem()<768*1024*1024)return {status:"unavailable"};
     await run(cli,args,{...opts,signal,timeout:full?720000:180000});
     const out=voice+(model?".srt":".json");
     if((await fs.stat(out)).size>4194304)return {status:"failed"};
