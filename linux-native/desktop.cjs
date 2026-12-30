@@ -22,8 +22,18 @@ const send = message => process.stdout.write(JSON.stringify(message) + "\n");
 const emit = (name, value) => send({ type: "event", name, value });
 const askHost = (name, value) => new Promise((resolve, reject) => {
   const id = ++nextId;
-  requests.set(id, { resolve, reject });
-  send({ type: "host", id, name, value });
+  const timer = setTimeout(() => {
+    if (requests.delete(id)) reject(new Error("Youtify host timeout"));
+  }, 15 * 60 * 1000);
+  timer.unref();
+  requests.set(id, { resolve, reject, timer });
+  try {
+    send({ type: "host", id, name, value });
+  } catch (error) {
+    clearTimeout(timer);
+    requests.delete(id);
+    reject(error);
+  }
 });
 
 const localFormat = Buffer.from("YTF1");
@@ -74,6 +84,7 @@ module.exports = {
         const request = requests.get(message.id);
         if (request) {
           requests.delete(message.id);
+          clearTimeout(request.timer);
           if (message.error) request.reject(new Error(message.error));
           else request.resolve(message.value);
         }
