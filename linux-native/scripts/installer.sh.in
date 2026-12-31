@@ -37,7 +37,8 @@ esac
 tar -xzf "$work/app.tar.gz" -C "$work" || fail "Ошибка распаковки. Проверьте свободное место."
 if ! launcher=$(bash "$work/install-linux.sh" "$version" 2>"$work/errors"); then
     hint="Проверьте Node.js 22+, Python 3, GTK 3 и WebKitGTK 4.1."
-    if command -v pacman >/dev/null && [[ ! -f /etc/steamos-release ]] && ! grep -Eq '^ID="?steamos' /etc/os-release; then
+    if [[ -r /etc/os-release ]] && command -v pacman >/dev/null &&
+       grep -Eq '^ID="?(arch|cachyos|endeavouros|manjaro|garuda)"?$' /etc/os-release; then
         hint="Для Arch Linux и CachyOS установите зависимости и повторите запуск:
 sudo pacman -Syu --needed nodejs webkit2gtk-4.1 gst-plugins-good gst-libav python curl xdg-utils"
     fi
