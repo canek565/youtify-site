@@ -8,14 +8,14 @@
 
 | Система | Загрузка | Установка |
 | --- | --- | --- |
-| Android 8+ · Preview 44 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.44/Youtify-Android-2.5.0-preview.44.apk) | Тестовая версия. Если Google Play Защита блокирует APK, не устанавливайте его и не отключайте защиту. |
-| Windows x64 · 2.2.5 | [Youtify-Setup.exe](https://github.com/canek565/youtify-site/releases/download/v2.2.5/Youtify-Setup.exe) | Запустите установщик. |
-| Linux x86_64 и ARM64 · 2.2.5 | [Youtify-Linux-2.2.5.tar.gz](https://github.com/canek565/youtify-site/releases/download/v2.2.5/Youtify-Linux-2.2.5.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
+| Android 8+ · Preview 45 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Android-2.5.0-preview.45.apk) | Тестовая версия. Если Google Play Защита блокирует APK, не устанавливайте его и не отключайте защиту. |
+| Windows x64 · 2.2.6 | [Youtify-Setup.exe](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Setup.exe) | Запустите установщик. |
+| Linux x86_64 и ARM64 · 2.2.6 | [Youtify-Linux-2.2.6.tar.gz](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
 | Flatpak x86_64 · 2.2.0 | [Youtify-2.2.0.flatpak](https://raw.githubusercontent.com/canek565/youtify-site/master/flatpak/Youtify-2.2.0.flatpak) | `flatpak install --user ./Youtify-2.2.0.flatpak` |
 
 Кнопка «Смотреть клип» открывает видео в плеере. В разделе «Медиатека → Загрузки» можно добавлять свои аудиофайлы для прослушивания без сети. Доступность клипов и разрешённых загрузок зависит от сервиса.
 
-Проверка обновлений доступна в **Настройках** на ПК и в **Профиле** на Android. Установщики и обновления размещены на GitHub.
+Проверка обновлений доступна в **Настройках** на ПК и в **Профиле** на Android. Скачать приложение можно с сайта или GitHub. Начиная с версии 2.2.6 на ПК и Preview 45 на Android, приложение проверяет и скачивает обновления только через GitHub.
 
 [Архив выпусков](https://github.com/canek565/youtify-site/releases) · [Сайт Youtify](https://youtify-site.vercel.app/)
 

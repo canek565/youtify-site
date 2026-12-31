@@ -2,11 +2,11 @@
 
 const root = document.getElementById('app');
 const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
-  installer: "https://github.com/canek565/youtify-site/releases/download/v2.2.5/Youtify-Setup.exe", linux: "https://github.com/canek565/youtify-site/releases/download/v2.2.5/Youtify-Linux-2.2.5.tar.gz"
+  installer: "https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Setup.exe", linux: "https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.tar.gz"
 };
 
 const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano" };
-const apkPath="https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.44/Youtify-Android-2.5.0-preview.44.apk";
+const apkPath="https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Android-2.5.0-preview.45.apk";
 const previewLabel={ru:"Тестовая версия",uk:"Тестова версія",en:"Preview",pl:"Wersja testowa",de:"Testversion",es:"Versión de prueba",fr:"Version de test",it:"Versione di prova"};
 const LANGS = Object.keys(LANGUAGE_NAMES);
 const preferredLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -485,7 +485,7 @@ function render() {
           <div class="hero-eyebrow">${t('eyebrow')}</div>
           <h1>${t('title1')}<br /><span>${t('title2')}</span></h1>
           <p>${t('desc')}</p>
-<div class="landing-actions"><a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">↓ Windows</a><a class="btn btn-outline" href="${DOWNLOADS.linux}" download>↓ Linux</a><a class="btn android-cta" href="${apkPath}" download>↓ Android <small>${previewLabel[lang]}</small></a></div><div class="edition">v2.2.5 <a class="install-link" href="#linux-install">${t('linuxGuide')} ↘</a></div></div><div class="sleeve" aria-hidden="true"><div class="disc"></div><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<div class="landing-actions"><a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">↓ Windows</a><a class="btn btn-outline" href="${DOWNLOADS.linux}" download>↓ Linux</a><a class="btn android-cta" href="${apkPath}" download>↓ Android <small>${previewLabel[lang]}</small></a></div><div class="edition">v2.2.6 <a class="install-link" href="#linux-install">${t('linuxGuide')} ↘</a></div></div><div class="sleeve" aria-hidden="true"><div class="disc"></div><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#064b43"/><stop offset=".65" stop-color="#82edbb"/><stop offset="1" stop-color="#eff199"/></linearGradient><filter id="noise"><feTurbulence baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter></defs>
 <rect width="400" height="400" fill="url(#a)"/><circle cx="254" cy="176" r="101" fill="#ff7956"/>
 <path d="M0 158H400" stroke="#92e8ac" stroke-width="1"/><path d="M0 168H400" stroke="#92e8ac" stroke-width="1.5"/><path d="M0 178H400" stroke="#92e8ac" stroke-width="2"/><path d="M0 188H400" stroke="#92e8ac" stroke-width="2.5"/><path d="M0 198H400" stroke="#92e8ac" stroke-width="3"/><path d="M0 208H400" stroke="#92e8ac" stroke-width="3.5"/><path d="M0 218H400" stroke="#92e8ac" stroke-width="4"/><path d="M0 228H400" stroke="#92e8ac" stroke-width="4.5"/><path d="M0 238H400" stroke="#92e8ac" stroke-width="5"/><path d="M0 248H400" stroke="#92e8ac" stroke-width="5.5"/>
@@ -496,20 +496,20 @@ function render() {
         <div class="section-title"><h2 id="downloads-title">${t('downloads')}</h2></div>
         <div class="release-grid">
           <article class="release-card">
-            <h3>${t('win')} 2.2.5</h3>
+            <h3>${t('win')} 2.2.6</h3>
             <p>${t('hint')}</p>
             <a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">${t('install')}</a>
           </article>
           ${DOWNLOADS.linux ? `
             <article class="release-card">
-              <h3>${t('linux')} 2.2.5</h3>
+              <h3>${t('linux')} 2.2.6</h3>
               <p>${t('linuxRequirements')}</p>
               <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
               <a class="btn" href="#flatpak">Flatpak 2.2.0</a> <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
             </article>` : ''}
           <article class="release-card mobile-release">
             <h3>Android 2.5.0</h3>
-            <small>${previewLabel[lang]} · 44</small>
+            <small>${previewLabel[lang]} · 45</small>
             <p>Android 8.0+ · APK</p>
             <a class="btn btn-primary" href="${apkPath}" download>↓ Android (.apk)</a>
             <svg aria-hidden="true" viewBox="0 0 110 190" fill="none" stroke="currentColor" stroke-width="5"><rect x="6" y="6" width="98" height="178" rx="20"/><path d="M41 19h28M22 93h10m6-19v38m10-52v67m10-40v14m10-36v56m10-42v28m6-14h6" stroke-linecap="round"/></svg>
