@@ -49,7 +49,13 @@ jobs:
           node linux-native/scripts/check-pair.cjs release/linux/runtime
           export XDG_DATA_HOME="$RUNNER_TEMP/youtify-data"
           export XDG_CONFIG_HOME="$RUNNER_TEMP/youtify-config"
-          launcher=$(bash release/install-linux.sh 2.2.6)
+          installer=$(node linux-native/scripts/make-installer.cjs linux-native/dist/Youtify-Linux-2.2.6.tar.gz)
+          bash "$installer" --check
+          cp "$installer" broken.run
+          truncate -s -1 broken.run
+          if bash broken.run --non-interactive; then exit 1; fi
+          test ! -e "$XDG_DATA_HOME/youtify-linux/current"
+          launcher=$(bash "$installer" --non-interactive)
           desktop-file-validate "$XDG_DATA_HOME/applications/youtify-linux.desktop"
           grep -Fx "Icon=youtify-linux" "$XDG_DATA_HOME/applications/youtify-linux.desktop"
           cmp linux-native/renderer/assets/app-icon-Df4pgHKg.png "$XDG_DATA_HOME/icons/hicolor/128x128/apps/youtify-linux.png"

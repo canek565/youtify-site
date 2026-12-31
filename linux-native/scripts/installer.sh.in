@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+version=__VERSION__
+digest=__SHA256__
+mode=${1:-}
+case "$mode" in
+    ''|--check|--non-interactive) ;;
+    *) echo "Usage: bash $0 [--check|--non-interactive]"; exit 2 ;;
+esac
+dialog=
+if [[ -z "$mode" && -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v kdialog >/dev/null; then dialog=kdialog
+    elif command -v zenity >/dev/null; then dialog=zenity; fi
+fi
+fail() {
+    printf '%s\n' "$1" >&2
+    case "$dialog" in
+        kdialog) kdialog --title Youtify --error "$1" || true ;;
+        zenity) zenity --error --no-markup --title=Youtify --text="$1" || true ;;
+    esac
+    exit 1
+}
+cache=${XDG_CACHE_HOME:-"$HOME/.cache"}
+mkdir -p -- "$cache" || fail "Не удалось создать папку кэша."
+work=$(mktemp -d -- "$cache/youtify-install.XXXXXXXX") || fail "Нет места для установки."
+trap 'rm -rf -- "$work"' EXIT
+line=$(LC_ALL=C awk '/^__ARCHIVE_BELOW__$/{print NR+1; exit}' "$0")
+[[ -n "$line" ]] && tail -n +"$line" -- "$0" > "$work/app.tar.gz" || fail "Не удалось прочитать установщик."
+actual=$(sha256sum < "$work/app.tar.gz")
+[[ ${actual%% *} == "$digest" ]] || fail "Архив повреждён. Скачайте установщик заново."
+if [[ "$mode" == --check ]]; then echo "Youtify $version SHA-256 OK"; exit 0; fi
+(( EUID != 0 )) || fail "Запустите установщик от своего пользователя без sudo."
+case $(uname -m) in
+    x86_64|aarch64) ;;
+    *) fail "Поддерживаются Linux x86_64 и ARM64." ;;
+esac
+tar -xzf "$work/app.tar.gz" -C "$work" || fail "Ошибка распаковки. Проверьте свободное место."
+if ! launcher=$(bash "$work/install-linux.sh" "$version" 2>"$work/errors"); then
+    hint="Проверьте Node.js 22+, Python 3, GTK 3 и WebKitGTK 4.1."
+    if command -v pacman >/dev/null && [[ ! -f /etc/steamos-release ]] && ! grep -Eq '^ID="?steamos' /etc/os-release; then
+        hint="Для Arch Linux и CachyOS установите зависимости и повторите запуск:
+sudo pacman -Syu --needed nodejs webkit2gtk-4.1 gst-plugins-good gst-libav python curl xdg-utils"
+    fi
+    fail "$(cat "$work/errors")
+$hint"
+fi
+message="Youtify $version установлен. Откройте Youtify в меню приложений."
+printf '%s\n' "$message" >&2
+printf '%s\n' "$launcher"
+case "$dialog" in
+    kdialog) kdialog --title Youtify --msgbox "$message" || true ;;
+    zenity) zenity --info --title=Youtify --text="$message" || true ;;
+esac
+exit 0
+__ARCHIVE_BELOW__
