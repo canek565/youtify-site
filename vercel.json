@@ -28,46 +28,6 @@
       ]
     },
     {
-      "source": "/update.json",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/downloads/:version/Youtify-Setup.exe",
-      "headers": [
-        {
-          "key": "Content-Disposition",
-          "value": "attachment; filename=\"Youtify-Setup.exe\""
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/downloads/:version/Youtify-Update-from-:base.exe",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/flatpak/repo/:path*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/youtify.flatpakref",
       "headers": [
         {
@@ -75,6 +35,33 @@
           "value": "application/vnd.flatpak.ref"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/downloads/:version/Youtify-Setup.exe",
+      "destination": "https://github.com/canek565/youtify-site/releases/download/v2.2.5/Youtify-Setup.exe",
+      "permanent": false
+    },
+    {
+      "source": "/update.json",
+      "destination": "https://raw.githubusercontent.com/canek565/youtify-site/master/update.json",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/:path*",
+      "destination": "https://raw.githubusercontent.com/canek565/youtify-site/master/downloads/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/linux-downloads/:path*",
+      "destination": "https://raw.githubusercontent.com/canek565/youtify-site/master/linux-downloads/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/flatpak/:path*",
+      "destination": "https://raw.githubusercontent.com/canek565/youtify-site/master/flatpak/:path*",
+      "permanent": false
     }
   ]
 }
