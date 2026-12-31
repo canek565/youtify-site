@@ -8,9 +8,9 @@
 
 | Система | Загрузка | Установка |
 | --- | --- | --- |
-| Android 8+ · Preview 46 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.46/Youtify-Android-2.5.0-preview.46.apk) | Тестовая версия. Если Google Play Защита блокирует APK, не устанавливайте его и не отключайте защиту. |
+| Android 8+ · Preview 47 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.47/Youtify-Android-2.5.0-preview.47.apk) | Тестовая версия. Если Google Play Защита блокирует APK, не устанавливайте его и не отключайте защиту. |
 | Windows x64 · 2.2.6 | [Youtify-Setup.exe](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Setup.exe) | Запустите установщик. |
-| Linux x86_64 и ARM64 · 2.2.6 | [Youtify-Linux-2.2.6.tar.gz](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
+| Linux x86_64 и ARM64 · 2.2.6 | [Установщик .run](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.run) · [Архив](https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.tar.gz) | В папке загрузок выполни `bash Youtify-Linux-2.2.6.run` без sudo. |
 | Flatpak x86_64 · 2.2.0 | [Youtify-2.2.0.flatpak](https://raw.githubusercontent.com/canek565/youtify-site/master/flatpak/Youtify-2.2.0.flatpak) | `flatpak install --user ./Youtify-2.2.0.flatpak` |
 
 Кнопка «Смотреть клип» открывает видео в плеере. В разделе «Медиатека → Загрузки» можно добавлять свои аудиофайлы для прослушивания без сети. Доступность клипов и разрешённых загрузок зависит от сервиса.

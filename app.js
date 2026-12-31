@@ -5,8 +5,9 @@ const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
   installer: "https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Setup.exe", linux: "https://github.com/canek565/youtify-site/releases/download/v2.2.6/Youtify-Linux-2.2.6.tar.gz"
 };
 
+const linuxInstaller = DOWNLOADS.linux?.replace(/\.tar\.gz$/, ".run");
 const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano" };
-const apkPath="https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.46/Youtify-Android-2.5.0-preview.46.apk";
+const apkPath="https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.47/Youtify-Android-2.5.0-preview.47.apk";
 const previewLabel={ru:"Тестовая версия",uk:"Тестова версія",en:"Preview",pl:"Wersja testowa",de:"Testversion",es:"Versión de prueba",fr:"Version de test",it:"Versione di prova"};
 const LANGS = Object.keys(LANGUAGE_NAMES);
 const preferredLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -24,20 +25,20 @@ const STRINGS = {
     atomicGuide: "Run the installer on the host system. Install the desktop runtime on the host using your distribution’s instructions.",
     otherDistros: "Other distributions and compatibility",
     otherGuide: "The archive supports x86-64 and ARM64 with glibc. Install Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer with AAC and Opus, Python 3, curl and xdg-utils from your distribution.",
-    troubleshoot: "If Youtify is missing from the menu, run the first command from the extracted folder. A missing libwebkit2gtk-4.1 or libjavascriptcoregtk-4.1 means you need WebKitGTK 4.1. Once installed, try the second command to open the app.",
+    troubleshoot: "Check dependencies, then start Youtify.",
     checkTools: "Check the required tools",
     launchCommand: "Start from the terminal",
     downloads: "Download Youtify",
     linuxRequirements: "x86-64 or ARM64 desktop · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Install on Linux",
-    linuxExtract: "Download and extract the archive. Open a terminal in the extracted folder and run:",
+    linuxExtract: "Open a terminal in the download folder and run this command without sudo.",
     linuxLaunch: "Installation prints the launcher path. Find Youtify in the applications menu. In Omarchy, press Super + Space and type Youtify.",
     linuxUpdate: "Update through Settings → Updates. Before moving from Linux 0.6.3 or earlier, export your Youtify profile as JSON and import it after installation.",
     copyCommand: "Copy command",
     copied: "Command copied.",
     selected: "Command selected. Press Ctrl+C to copy.",
     install: "Download for Windows (.exe)",
-    installLinux: "Download for Linux (.tar.gz)",
+    installLinux: "Download for Linux (.run)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     title1: "All your music.",
     title2: "One app.",
@@ -81,20 +82,20 @@ const STRINGS = {
     atomicGuide: "Запусти встановлювач на основній системі. Встанови системні бібліотеки за інструкцією дистрибутива.",
     otherDistros: "Інші дистрибутиви та сумісність",
     otherGuide: "Архів підтримує x86-64 та ARM64 з glibc. Встанови Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer із AAC та Opus, Python 3, curl і xdg-utils зі свого дистрибутива.",
-    troubleshoot: "Якщо Youtify немає в меню, виконай першу команду з розпакованої папки. Якщо бракує libwebkit2gtk-4.1 або libjavascriptcoregtk-4.1, встанови WebKitGTK 4.1. Після встановлення друга команда відкриє застосунок.",
+    troubleshoot: "Перевір залежності й запусти Youtify.",
     checkTools: "Перевірити потрібні програми",
     launchCommand: "Запуск із термінала",
     downloads: "Завантажити Youtify",
     linuxRequirements: "Робочий стіл x86-64 або ARM64 · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Встановлення на Linux",
-    linuxExtract: "Завантаж і розпакуй архів. Відкрий термінал у розпакованій папці й виконай:",
+    linuxExtract: "Відкрий термінал у папці завантажень і виконай команду без sudo.",
     linuxLaunch: "Після встановлення з’явиться шлях до файлу запуску. Знайди Youtify у меню застосунків. В Omarchy натисни Super + Space і введи Youtify.",
     linuxUpdate: "Оновлюй через Налаштування → Оновлення. Перед переходом з Linux 0.6.3 або старішої версії експортуй профіль Youtify у JSON та імпортуй після встановлення.",
     copyCommand: "Копіювати команду",
     copied: "Команду скопійовано.",
     selected: "Команду виділено. Натисни Ctrl+C, щоб скопіювати.",
     install: "Завантажити для Windows (.exe)",
-    installLinux: "Завантажити для Linux (.tar.gz)",
+    installLinux: "Завантажити для Linux (.run)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     title1: "Уся музика.",
     title2: "Один застосунок.",
@@ -138,20 +139,20 @@ const STRINGS = {
     atomicGuide: "Запусти установщик в основной системе. Установи системные библиотеки по инструкции дистрибутива.",
     otherDistros: "Другие дистрибутивы и совместимость",
     otherGuide: "Архив поддерживает x86-64 и ARM64 с glibc. Установи Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer с AAC и Opus, Python 3, curl и xdg-utils из своего дистрибутива.",
-    troubleshoot: "Если Youtify нет в меню, выполни первую команду из распакованной папки. Если не хватает libwebkit2gtk-4.1 или libjavascriptcoregtk-4.1, установи WebKitGTK 4.1. После установки вторая команда откроет приложение.",
+    troubleshoot: "Проверь зависимости и запусти Youtify.",
     checkTools: "Проверка нужных программ",
     launchCommand: "Запуск из терминала",
     downloads: "Скачать Youtify",
     linuxRequirements: "Рабочий стол x86-64 или ARM64 · Node.js 22+ · WebKitGTK 4.1",
     linuxGuide: "Установка на Linux",
-    linuxExtract: "Скачай и распакуй архив. Открой терминал в распакованной папке и выполни:",
+    linuxExtract: "Открой терминал в папке загрузок и выполни команду без sudo.",
     linuxLaunch: "Установщик покажет путь к файлу запуска. Найди Youtify в меню приложений. В Omarchy нажми Super + Space и введи Youtify.",
     linuxUpdate: "Обновляй через Настройки → Обновления. Перед переходом с Linux 0.6.3 или более ранней версии экспортируй профиль Youtify в JSON и импортируй его после установки.",
     copyCommand: "Копировать команду",
     copied: "Команда скопирована.",
     selected: "Команда выделена. Нажми Ctrl+C, чтобы скопировать.",
     install: "Скачать для Windows (.exe)",
-    installLinux: "Скачать для Linux (.tar.gz)",
+    installLinux: "Скачать для Linux (.run)",
     eyebrow: "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     title1: "Вся музыка.",
     title2: "Одно приложение.",
@@ -198,20 +199,20 @@ Object.assign(STRINGS, {
     "atomicGuide": "Uruchom instalator w systemie hosta. Zainstaluj środowisko wykonawcze pulpitu na hoście, postępując zgodnie z instrukcjami swojej dystrybucji.",
     "otherDistros": "Inne dystrybucje i kompatybilność",
     "otherGuide": "Archiwum obsługuje x86-64 i ARM64 z glibc. Zainstaluj Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer z AAC i Opus, Python 3, curl i xdg-utils ze swojej dystrybucji.",
-    "troubleshoot": "Jeśli w menu brakuje Youtify, uruchom pierwsze polecenie z wyodrębnionego folderu. Brak libwebkit2gtk-4.1 lub libjavascriptcoregtk-4.1 oznacza, że ​​potrzebujesz WebKitGTK 4.1. Po zainstalowaniu wypróbuj drugie polecenie, aby otworzyć aplikację.",
+    "troubleshoot": "Sprawdź zależności i uruchom Youtify.",
     "checkTools": "Sprawdź wymagane narzędzia",
     "launchCommand": "Uruchom w terminalu",
     "downloads": "Pobierz Youtify",
     "linuxRequirements": "Komputer stacjonarny x86-64 lub ARM64 · Node.js 22+ · WebKitGTK 4.1",
     "linuxGuide": "Zainstaluj na Linuksie",
-    "linuxExtract": "Pobierz i rozpakuj archiwum. Otwórz terminal w rozpakowanym folderze i uruchom polecenie:",
+    "linuxExtract": "Otwórz terminal w folderze pobierania i uruchom polecenie bez sudo.",
     "linuxLaunch": "Instalator wyświetli ścieżkę do programu. Znajdziesz Youtify w menu aplikacji. W Omarchy naciśnij Super + Spacja i wpisz Youtify.",
     "linuxUpdate": "Aktualizuj poprzez Ustawienia → Aktualizacje. Przed przejściem z Linuksa 0.6.3 lub starszego wyeksportuj swój profil Youtify jako JSON i zaimportuj go po instalacji.",
     "copyCommand": "Kopiuj polecenie",
     "copied": "Polecenie skopiowane.",
     "selected": "Wybrano polecenie. Naciśnij Ctrl+C, aby skopiować.",
     "install": "Pobierz dla Windows (.exe)",
-    "installLinux": "Pobierz dla systemu Linux (.tar.gz)",
+    "installLinux": "Pobierz dla systemu Linux (.run)",
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     "title1": "Cała Twoja muzyka.",
     "title2": "Jedna aplikacja.",
@@ -255,20 +256,20 @@ Object.assign(STRINGS, {
     "atomicGuide": "Führen Sie das Installationsprogramm auf dem Hostsystem aus. Installieren Sie die Desktop-Laufzeitumgebung gemäß den Anweisungen Ihrer Distribution auf dem Host.",
     "otherDistros": "Andere Distributionen und Kompatibilität",
     "otherGuide": "Das Archiv unterstützt x86-64 und ARM64 mit glibc. Installieren Sie Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer mit AAC und Opus, Python 3, Curl und xdg-utils aus Ihrer Distribution.",
-    "troubleshoot": "Wenn Youtify im Menü fehlt, führen Sie den ersten Befehl aus dem extrahierten Ordner aus. Ein fehlendes libwebkit2gtk-4.1 oder libjavascriptcoregtk-4.1 bedeutet, dass Sie WebKitGTK 4.1 benötigen. Versuchen Sie nach der Installation den zweiten Befehl, um die App zu öffnen.",
+    "troubleshoot": "Prüfe die Abhängigkeiten und starte Youtify.",
     "checkTools": "Überprüfen Sie die benötigten Werkzeuge",
     "launchCommand": "Im Terminal starten",
     "downloads": "Laden Sie Youtify herunter",
     "linuxRequirements": "x86-64- oder ARM64-Desktop · Node.js 22+ · WebKitGTK 4.1",
     "linuxGuide": "Unter Linux installieren",
-    "linuxExtract": "Laden Sie das Archiv herunter und extrahieren Sie es. Öffnen Sie ein Terminal im extrahierten Ordner und führen Sie Folgendes aus:",
+    "linuxExtract": "Öffne ein Terminal im Downloadordner und führe den Befehl ohne sudo aus.",
     "linuxLaunch": "Die Installation druckt den Launcher-Pfad. Suchen Sie Youtify im Anwendungsmenü. Drücken Sie in Omarchy Super + Leertaste und geben Sie Youtify ein.",
     "linuxUpdate": "Aktualisieren Sie über Einstellungen → Updates. Bevor Sie von Linux 0.6.3 oder früher wechseln, exportieren Sie Ihr Youtify-Profil als JSON und importieren Sie es nach der Installation.",
     "copyCommand": "Befehl kopieren",
     "copied": "Befehl kopiert.",
     "selected": "Befehl ausgewählt. Drücken Sie zum Kopieren Strg+C.",
     "install": "Für Windows herunterladen (.exe)",
-    "installLinux": "Für Linux herunterladen (.tar.gz)",
+    "installLinux": "Für Linux herunterladen (.run)",
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     "title1": "All deine Musik.",
     "title2": "Eine App.",
@@ -312,20 +313,20 @@ Object.assign(STRINGS, {
     "atomicGuide": "Ejecute el instalador en el sistema host. Instale el tiempo de ejecución del escritorio en el host siguiendo las instrucciones de su distribución.",
     "otherDistros": "Otras distribuciones y compatibilidad",
     "otherGuide": "El archivo admite x86-64 y ARM64 con glibc. Instale Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC y Opus, Python 3, curl y xdg-utils desde su distribución.",
-    "troubleshoot": "Si Youtify no aparece en el menú, ejecute el primer comando de la carpeta extraída. Si falta libwebkit2gtk-4.1 o libjavascriptcoregtk-4.1 significa que necesita WebKitGTK 4.1. Una vez instalada, prueba el segundo comando para abrir la aplicación.",
+    "troubleshoot": "Comprueba las dependencias e inicia Youtify.",
     "checkTools": "Verifique las herramientas requeridas",
     "launchCommand": "Iniciar desde la terminal",
     "downloads": "Descargar Youtify",
     "linuxRequirements": "Escritorio x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1",
     "linuxGuide": "Instalar en Linux",
-    "linuxExtract": "Descargue y extraiga el archivo. Abra una terminal en la carpeta extraída y ejecute:",
+    "linuxExtract": "Abre la terminal en la carpeta de descargas y ejecuta el comando sin sudo.",
     "linuxLaunch": "La instalación imprime la ruta del iniciador. Encuentra Youtify en el menú de aplicaciones. En Omarchy, presione Super + Espacio y escriba Youtify.",
     "linuxUpdate": "Actualice a través de Configuración → Actualizaciones. Antes de pasar de Linux 0.6.3 o anterior, exporte su perfil de Youtify como JSON e impórtelo después de la instalación.",
     "copyCommand": "comando copiar",
     "copied": "Comando copiado.",
     "selected": "Comando seleccionado. Presione Ctrl+C para copiar.",
     "install": "Descargar para Windows (.exe)",
-    "installLinux": "Descargar para Linux (.tar.gz)",
+    "installLinux": "Descargar para Linux (.run)",
     "eyebrow": "SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD",
     "title1": "Toda tu música.",
     "title2": "Una aplicación.",
@@ -361,7 +362,7 @@ Object.assign(STRINGS, {
     "languageButton": "Cambiar idioma"
   }
 });
-Object.assign(STRINGS,{"fr":{"chooseDistro":"Choisir une distribution","chooseHint":"Sélectionnez votre distribution Linux pour afficher les étapes.","closeDialog":"Fermer","distroIntro":"Installez les dépendances et vérifiez que node --version indique au moins 22.","deckGuide":"Utilisez le mode Bureau et Konsole. Installez Node.js 22+, GTK 3, WebKitGTK 4.1 et GStreamer avec AAC et Opus sur le système hôte. Youtify s’installe sans sudo.","atomicGuide":"Installez les dépendances sur le système hôte selon les instructions de votre distribution, puis lancez le programme d’installation sur cet hôte.","otherDistros":"Autres distributions et compatibilité","otherGuide":"L’archive prend en charge x86-64 et ARM64 avec glibc. Installez Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer avec AAC et Opus, Python 3, curl et xdg-utils.","troubleshoot":"Si Youtify ne figure pas dans le menu, exécutez la première commande dans le dossier extrait. Si libwebkit2gtk-4.1 ou libjavascriptcoregtk manque, installez WebKitGTK 4.1.","checkTools":"Vérifier les outils requis","launchCommand":"Démarrer depuis le terminal","downloads":"Télécharger Youtify","linuxRequirements":"Bureau x86-64 ou ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installer sous Linux","linuxExtract":"Téléchargez et décompressez l’archive. Ouvrez un terminal dans le dossier extrait et exécutez la commande suivante.","linuxLaunch":"Le programme affiche le chemin du lanceur. Retrouvez Youtify dans le menu des applications. Sur Omarchy, appuyez sur Super + Espace et tapez Youtify.","linuxUpdate":"Utilisez Paramètres → Mises à jour. Depuis Linux 0.6.3 ou une version antérieure, exportez votre profil en JSON puis importez-le après l’installation.","copyCommand":"Copier la commande","copied":"Commande copiée.","selected":"Commande sélectionnée. Appuyez sur Ctrl+C pour copier.","install":"Télécharger pour Windows (.exe)","installLinux":"Télécharger pour Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD","title1":"Toute votre musique.","title2":"Une seule appli.","desc":"Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","hint":"Windows 10 ou 11 64 bits · sans compte","features":"Fonctionnalités","f1":"Recherche multiservice","f1d":"Recherchez des titres sur Spotify, YouTube Music, Deezer et SoundCloud en une seule fois.","f2":"Votre bibliothèque locale","f2d":"Votre profil conserve vos playlists, vos favoris et votre historique sur cet appareil.","f3":"Lecture dans l’ordre","f3d":"Réorganisez les titres par glisser-déposer. Youtify prépare le titre suivant et propose des recommandations à la fin.","f4":"Partage sur Discord","f4d":"Affichez le titre, la pochette et la progression dans votre statut Discord.","f5":"Personnalisation","f5d":"Ajustez la taille, les couleurs et le filtre des versions live.","f6":"Notifications de mise à jour","f6d":"Téléchargez et installez les nouvelles versions depuis les paramètres.","win":"Windows","linux":"Linux","yourPlaylists":"VOS PLAYLISTS","heroMain":"Accueil","heroSearch":"Recherche","heroMix":"Pour vous","heroPlaylists":"Playlists","heroTitle":"Toute votre musique.\nUne seule appli.","heroCta":"Lancer la recherche","heroLiked":"Titres favoris","heroPlaylist":"Virée nocturne","heroLibrary":"Votre bibliothèque","pageTitle":"Youtify — musique sans frontières","pageDesc":"Youtify — Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","languageButton":"Changer de langue"},"it":{"chooseDistro":"Scegli la distribuzione","chooseHint":"Seleziona la distribuzione Linux per vedere le istruzioni.","closeDialog":"Chiudi","distroIntro":"Installa le dipendenze e verifica che node --version indichi almeno 22.","deckGuide":"Usa la modalità desktop e Konsole. Installa Node.js 22+, GTK 3, WebKitGTK 4.1 e GStreamer con AAC e Opus sul sistema host. Youtify si installa senza sudo.","atomicGuide":"Installa le dipendenze sul sistema host seguendo le indicazioni della distribuzione, quindi avvia il programma di installazione sullo stesso sistema.","otherDistros":"Altre distribuzioni e compatibilità","otherGuide":"L’archivio supporta x86-64 e ARM64 con glibc. Installa Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC e Opus, Python 3, curl e xdg-utils.","troubleshoot":"Se Youtify non appare nel menu, esegui il primo comando nella cartella estratta. Se manca libwebkit2gtk-4.1 o libjavascriptcoregtk, installa WebKitGTK 4.1.","checkTools":"Verifica gli strumenti richiesti","launchCommand":"Avvia da terminale","downloads":"Scarica Youtify","linuxRequirements":"Desktop x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installa su Linux","linuxExtract":"Scarica ed estrai l’archivio. Apri un terminale nella cartella estratta ed esegui il comando seguente.","linuxLaunch":"L’installazione mostra il percorso di avvio. Cerca Youtify nel menu delle applicazioni. Su Omarchy premi Super + Spazio e digita Youtify.","linuxUpdate":"Usa Impostazioni → Aggiornamenti. Da Linux 0.6.3 o versioni precedenti, esporta il profilo in JSON e importalo dopo l’installazione.","copyCommand":"Copia comando","copied":"Comando copiato.","selected":"Comando selezionato. Premi Ctrl+C per copiarlo.","install":"Scarica per Windows (.exe)","installLinux":"Scarica per Linux (.tar.gz)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD","title1":"Tutta la tua musica.","title2":"Una sola app.","desc":"Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","hint":"Windows 10 o 11 a 64 bit · senza account","features":"Funzionalità","f1":"Ricerca su più servizi","f1d":"Cerca brani su Spotify, YouTube Music, Deezer e SoundCloud in un’unica ricerca.","f2":"Libreria sul dispositivo","f2d":"Il profilo locale conserva playlist, preferiti e cronologia.","f3":"Riproduzione in ordine","f3d":"Trascina i brani per riordinarli. Youtify prepara il prossimo brano e propone suggerimenti alla fine.","f4":"Condivisione su Discord","f4d":"Mostra titolo, copertina e avanzamento nello stato Discord.","f5":"Personalizzazione","f5d":"Regola le dimensioni, i colori e il filtro delle versioni dal vivo.","f6":"Notifiche di aggiornamento","f6d":"Scarica e installa le nuove versioni dalle impostazioni.","win":"Windows","linux":"Linux","yourPlaylists":"LE TUE PLAYLIST","heroMain":"Home","heroSearch":"Cerca","heroMix":"Per te","heroPlaylists":"Playlist","heroTitle":"Tutta la tua musica.\nUna sola app.","heroCta":"Inizia la ricerca","heroLiked":"Brani preferiti","heroPlaylist":"Viaggio notturno","heroLibrary":"La tua libreria","pageTitle":"Youtify — musica senza confini","pageDesc":"Youtify — Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","languageButton":"Cambia lingua"}});
+Object.assign(STRINGS,{"fr":{"chooseDistro":"Choisir une distribution","chooseHint":"Sélectionnez votre distribution Linux pour afficher les étapes.","closeDialog":"Fermer","distroIntro":"Installez les dépendances et vérifiez que node --version indique au moins 22.","deckGuide":"Utilisez le mode Bureau et Konsole. Installez Node.js 22+, GTK 3, WebKitGTK 4.1 et GStreamer avec AAC et Opus sur le système hôte. Youtify s’installe sans sudo.","atomicGuide":"Installez les dépendances sur le système hôte selon les instructions de votre distribution, puis lancez le programme d’installation sur cet hôte.","otherDistros":"Autres distributions et compatibilité","otherGuide":"L’archive prend en charge x86-64 et ARM64 avec glibc. Installez Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer avec AAC et Opus, Python 3, curl et xdg-utils.","troubleshoot":"Vérifie les dépendances et lance Youtify.","checkTools":"Vérifier les outils requis","launchCommand":"Démarrer depuis le terminal","downloads":"Télécharger Youtify","linuxRequirements":"Bureau x86-64 ou ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installer sous Linux","linuxExtract":"Ouvre un terminal dans le dossier de téléchargement et exécute la commande sans sudo.","linuxLaunch":"Le programme affiche le chemin du lanceur. Retrouvez Youtify dans le menu des applications. Sur Omarchy, appuyez sur Super + Espace et tapez Youtify.","linuxUpdate":"Utilisez Paramètres → Mises à jour. Depuis Linux 0.6.3 ou une version antérieure, exportez votre profil en JSON puis importez-le après l’installation.","copyCommand":"Copier la commande","copied":"Commande copiée.","selected":"Commande sélectionnée. Appuyez sur Ctrl+C pour copier.","install":"Télécharger pour Windows (.exe)","installLinux":"Télécharger pour Linux (.run)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD","title1":"Toute votre musique.","title2":"Une seule appli.","desc":"Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","hint":"Windows 10 ou 11 64 bits · sans compte","features":"Fonctionnalités","f1":"Recherche multiservice","f1d":"Recherchez des titres sur Spotify, YouTube Music, Deezer et SoundCloud en une seule fois.","f2":"Votre bibliothèque locale","f2d":"Votre profil conserve vos playlists, vos favoris et votre historique sur cet appareil.","f3":"Lecture dans l’ordre","f3d":"Réorganisez les titres par glisser-déposer. Youtify prépare le titre suivant et propose des recommandations à la fin.","f4":"Partage sur Discord","f4d":"Affichez le titre, la pochette et la progression dans votre statut Discord.","f5":"Personnalisation","f5d":"Ajustez la taille, les couleurs et le filtre des versions live.","f6":"Notifications de mise à jour","f6d":"Téléchargez et installez les nouvelles versions depuis les paramètres.","win":"Windows","linux":"Linux","yourPlaylists":"VOS PLAYLISTS","heroMain":"Accueil","heroSearch":"Recherche","heroMix":"Pour vous","heroPlaylists":"Playlists","heroTitle":"Toute votre musique.\nUne seule appli.","heroCta":"Lancer la recherche","heroLiked":"Titres favoris","heroPlaylist":"Virée nocturne","heroLibrary":"Votre bibliothèque","pageTitle":"Youtify — musique sans frontières","pageDesc":"Youtify — Lecteur de musique pour Windows et Linux. Créez des playlists, découvrez des mix personnalisés et suivez les paroles en rythme.","languageButton":"Changer de langue"},"it":{"chooseDistro":"Scegli la distribuzione","chooseHint":"Seleziona la distribuzione Linux per vedere le istruzioni.","closeDialog":"Chiudi","distroIntro":"Installa le dipendenze e verifica che node --version indichi almeno 22.","deckGuide":"Usa la modalità desktop e Konsole. Installa Node.js 22+, GTK 3, WebKitGTK 4.1 e GStreamer con AAC e Opus sul sistema host. Youtify si installa senza sudo.","atomicGuide":"Installa le dipendenze sul sistema host seguendo le indicazioni della distribuzione, quindi avvia il programma di installazione sullo stesso sistema.","otherDistros":"Altre distribuzioni e compatibilità","otherGuide":"L’archivio supporta x86-64 e ARM64 con glibc. Installa Node.js 22+, GTK 3, WebKitGTK 4.1, GStreamer con AAC e Opus, Python 3, curl e xdg-utils.","troubleshoot":"Controlla le dipendenze e avvia Youtify.","checkTools":"Verifica gli strumenti richiesti","launchCommand":"Avvia da terminale","downloads":"Scarica Youtify","linuxRequirements":"Desktop x86-64 o ARM64 · Node.js 22+ · WebKitGTK 4.1","linuxGuide":"Installa su Linux","linuxExtract":"Apri un terminale nella cartella dei download ed esegui il comando senza sudo.","linuxLaunch":"L’installazione mostra il percorso di avvio. Cerca Youtify nel menu delle applicazioni. Su Omarchy premi Super + Spazio e digita Youtify.","linuxUpdate":"Usa Impostazioni → Aggiornamenti. Da Linux 0.6.3 o versioni precedenti, esporta il profilo in JSON e importalo dopo l’installazione.","copyCommand":"Copia comando","copied":"Comando copiato.","selected":"Comando selezionato. Premi Ctrl+C per copiarlo.","install":"Scarica per Windows (.exe)","installLinux":"Scarica per Linux (.run)","eyebrow":"SPOTIFY + YOUTUBE MUSIC + DEEZER + SOUNDCLOUD","title1":"Tutta la tua musica.","title2":"Una sola app.","desc":"Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","hint":"Windows 10 o 11 a 64 bit · senza account","features":"Funzionalità","f1":"Ricerca su più servizi","f1d":"Cerca brani su Spotify, YouTube Music, Deezer e SoundCloud in un’unica ricerca.","f2":"Libreria sul dispositivo","f2d":"Il profilo locale conserva playlist, preferiti e cronologia.","f3":"Riproduzione in ordine","f3d":"Trascina i brani per riordinarli. Youtify prepara il prossimo brano e propone suggerimenti alla fine.","f4":"Condivisione su Discord","f4d":"Mostra titolo, copertina e avanzamento nello stato Discord.","f5":"Personalizzazione","f5d":"Regola le dimensioni, i colori e il filtro delle versioni dal vivo.","f6":"Notifiche di aggiornamento","f6d":"Scarica e installa le nuove versioni dalle impostazioni.","win":"Windows","linux":"Linux","yourPlaylists":"LE TUE PLAYLIST","heroMain":"Home","heroSearch":"Cerca","heroMix":"Per te","heroPlaylists":"Playlist","heroTitle":"Tutta la tua musica.\nUna sola app.","heroCta":"Inizia la ricerca","heroLiked":"Brani preferiti","heroPlaylist":"Viaggio notturno","heroLibrary":"La tua libreria","pageTitle":"Youtify — musica senza confini","pageDesc":"Youtify — Lettore musicale per Windows e Linux. Crea playlist, scopri mix personalizzati e segui i testi a tempo di musica.","languageButton":"Cambia lingua"}});
 function t(key) {
   return (STRINGS[lang] || STRINGS.en)[key] || STRINGS.en[key] || key;
 }
@@ -443,12 +444,12 @@ function distroInstructions(distro) {
         ${distro.runtime ? `<li>${t(distro.runtime)}</li>` : ''}
         ${distro.command ? `<li>${t('distroIntro')}<pre><code>${distro.command}</code></pre></li>` : ''}
         <li>
-          <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
+          <a class="btn btn-primary" href="${linuxInstaller}" download>${t('installLinux')}</a>
         </li>
         <li>
           ${t('linuxExtract')}
           <div class="install-command">
-            <code id="install-command">bash install-linux.sh</code>
+            <code id="install-command">bash ${linuxInstaller.split("/").pop()}</code>
             <button class="btn btn-outline" type="button" id="copy-install">${t('copyCommand')}</button>
           </div>
           <span class="copy-status" id="copy-status" role="status"></span>
@@ -456,11 +457,12 @@ function distroInstructions(distro) {
         <li>${t('linuxLaunch')}</li>
       </ol>
       <p>${t('linuxUpdate')}</p>
+      <p><a class="install-link" href="${DOWNLOADS.linux}" download>↓ Linux .tar.gz</a></p>
       <p><a class="install-link" href="https://nodejs.org/en/download">Node.js 22+</a></p>
       <details>
         <summary>${t('launchCommand')}</summary>
         <p>${t('troubleshoot')}</p>
-        <pre><code>bash ./youtify-linux.sh --check-runtime</code></pre>
+        <pre><code>"\${XDG_DATA_HOME:-$HOME/.local/share}/youtify-linux/current/youtify-linux.sh" --check-runtime</code></pre>
         <pre><code>"\${XDG_DATA_HOME:-$HOME/.local/share}/youtify-linux/current/youtify-linux.sh"</code></pre>
       </details>
     </div>`;
@@ -485,7 +487,7 @@ function render() {
           <div class="hero-eyebrow">${t('eyebrow')}</div>
           <h1>${t('title1')}<br /><span>${t('title2')}</span></h1>
           <p>${t('desc')}</p>
-<div class="landing-actions"><a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">↓ Windows</a><a class="btn btn-outline" href="${DOWNLOADS.linux}" download>↓ Linux</a><a class="btn android-cta" href="${apkPath}" download>↓ Android <small>${previewLabel[lang]}</small></a></div><div class="edition">v2.2.6 <a class="install-link" href="#linux-install">${t('linuxGuide')} ↘</a></div></div><div class="sleeve" aria-hidden="true"><div class="disc"></div><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<div class="landing-actions"><a class="btn btn-primary" href="${DOWNLOADS.installer}" download="Youtify-Setup.exe">↓ Windows</a><a class="btn btn-outline" href="${linuxInstaller}" download>↓ Linux</a><a class="btn android-cta" href="${apkPath}" download>↓ Android <small>${previewLabel[lang]}</small></a></div><div class="edition">v2.2.6 <a class="install-link" href="#linux-install">${t('linuxGuide')} ↘</a></div></div><div class="sleeve" aria-hidden="true"><div class="disc"></div><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#064b43"/><stop offset=".65" stop-color="#82edbb"/><stop offset="1" stop-color="#eff199"/></linearGradient><filter id="noise"><feTurbulence baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter></defs>
 <rect width="400" height="400" fill="url(#a)"/><circle cx="254" cy="176" r="101" fill="#ff7956"/>
 <path d="M0 158H400" stroke="#92e8ac" stroke-width="1"/><path d="M0 168H400" stroke="#92e8ac" stroke-width="1.5"/><path d="M0 178H400" stroke="#92e8ac" stroke-width="2"/><path d="M0 188H400" stroke="#92e8ac" stroke-width="2.5"/><path d="M0 198H400" stroke="#92e8ac" stroke-width="3"/><path d="M0 208H400" stroke="#92e8ac" stroke-width="3.5"/><path d="M0 218H400" stroke="#92e8ac" stroke-width="4"/><path d="M0 228H400" stroke="#92e8ac" stroke-width="4.5"/><path d="M0 238H400" stroke="#92e8ac" stroke-width="5"/><path d="M0 248H400" stroke="#92e8ac" stroke-width="5.5"/>
@@ -504,12 +506,12 @@ function render() {
             <article class="release-card">
               <h3>${t('linux')} 2.2.6</h3>
               <p>${t('linuxRequirements')}</p>
-              <a class="btn btn-primary" href="${DOWNLOADS.linux}" download>${t('installLinux')}</a>
+              <a class="btn btn-primary" href="${linuxInstaller}" download>${t('installLinux')}</a>
               <a class="btn" href="#flatpak">Flatpak 2.2.0</a> <a class="install-link" href="#linux-install">${t('linuxGuide')}</a>
             </article>` : ''}
           <article class="release-card mobile-release">
             <h3>Android 2.5.0</h3>
-            <small>${previewLabel[lang]} · 46</small>
+            <small>${previewLabel[lang]} · 47</small>
             <p>Android 8.0+ · APK</p>
             <a class="btn btn-primary" href="${apkPath}" download>↓ Android (.apk)</a>
             <svg aria-hidden="true" viewBox="0 0 110 190" fill="none" stroke="currentColor" stroke-width="5"><rect x="6" y="6" width="98" height="178" rx="20"/><path d="M41 19h28M22 93h10m6-19v38m10-52v67m10-40v14m10-36v56m10-42v28m6-14h6" stroke-linecap="round"/></svg>
@@ -518,7 +520,7 @@ function render() {
         ${DOWNLOADS.linux ? `
           <section class="install-guide" id="linux-install" aria-labelledby="linux-install-title">
             <h3 id="linux-install-title">${t('linuxGuide')}</h3>
-            <h4 style="margin:24px 0 10px">01 · Linux (.tar.gz) · x86_64 / ARM64</h4><button class="btn btn-primary distro-trigger" type="button" id="choose-distro" aria-haspopup="dialog" aria-controls="distro-picker">${t('chooseDistro')}</button>
+            <h4 style="margin:24px 0 10px">01 · Linux (.run) · x86_64 / ARM64</h4><button class="btn btn-primary distro-trigger" type="button" id="choose-distro" aria-haspopup="dialog" aria-controls="distro-picker">${t('chooseDistro')}</button>
             <div id="distro-instructions">${distroInstructions(selectedDistro)}</div>
             <div id="flatpak" style="margin-top:30px;border-top:1px solid #ffffff22;padding-top:24px">
               <h4>02 · Flatpak 2.2.0 · x86_64</h4>
