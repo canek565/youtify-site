@@ -8,7 +8,7 @@
 
 | Система | Загрузка | Установка |
 | --- | --- | --- |
-| Android 8+ · Preview 41 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.41/Youtify-Android-2.5.0-preview.41.apk) | Установите поверх предыдущей Preview. |
+| Android 8+ · Preview 42 | [Скачать APK](https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.42/Youtify-Android-2.5.0-preview.42.apk) | Установите поверх предыдущей Preview. |
 | Windows x64 · 2.0.1 | [Youtify-Setup.exe](https://youtify-site.vercel.app/downloads/v2.0.1/Youtify-Setup.exe) | Запустите установщик. |
 | Linux x86_64 и ARM64 · 2.0.2.1 | [Youtify-Linux-2.0.2.1.tar.gz](https://youtify-site.vercel.app/linux-downloads/Youtify-Linux-2.0.2.1.tar.gz) | Распакуйте архив и выполните `bash install-linux.sh` без sudo. |
 | Flatpak x86_64 · 2.0.2.1 | [Youtify-2.0.2.1.flatpak](https://raw.githubusercontent.com/canek565/youtify-site/fc217c9abe93c6c8a4f4616a9ecdec3e9b8903dc/Youtify-2.0.2.1.flatpak) | `flatpak install --user ./Youtify-2.0.2.1.flatpak` |
