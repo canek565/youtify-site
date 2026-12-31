@@ -44,14 +44,7 @@ backend = replace(backend, 'return stream ? "youtify://app/stream" + new URL(str
 write(backendFile, backend);
 require("node:child_process").execFileSync(process.execPath, [path.join(root, "shared", "audio-probe-renderer.cjs"), backendFile]);
 
-let updater = read(path.join(source, "update.js"));
-updater = replace(updater, 'const { app, BrowserWindow } = require("electron");', 'const { app, askHost, emit } = require("./desktop.cjs");');
-updater = replace(updater, '  for (const window of BrowserWindow.getAllWindows()) window.webContents.send("update:progress", value);',
-  '  emit("update:progress", value);');
-updater = replace(updater, '    // Wait for this process to release Electron\'s single-instance lock before relaunch.',
-  '    // Wait for the native window to exit before relaunching.');
-updater = replace(updater, 'String(process.pid), launcher]', 'process.env.YOUTIFY_NATIVE_PID, launcher]');
-updater = replace(updater, '    app.quit();', '    void askHost("quitForUpdate", null);');
+const updater = read(path.join(root, "shared", "update-native.cjs"));
 write(path.join(runtime, "update-native.cjs"), updater);
 
 const bridge = `const callbacks = new Map();
