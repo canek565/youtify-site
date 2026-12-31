@@ -25,16 +25,7 @@ function newer(left, right) {
 }
 
 const mirror = "https://raw.githubusercontent.com/canek565/youtify-site/master";
-async function checkUpdate() {
-  const [primary, backup] = await Promise.allSettled([checkAt(site), checkAt(mirror)]);
-  if (primary.status === "rejected" && backup.status === "rejected") throw primary.reason;
-  const a = primary.value, b = backup.value;
-  if (!a) return b || null;
-  if (!b || newer(a.version,b.version)) return a;
-  if (newer(b.version,a.version)) return b;
-  if (a.sha256 !== b.sha256 || a.size !== b.size) throw new Error("Release metadata mismatch");
-  return a;
-}
+async function checkUpdate() { return checkAt(mirror); }
 async function checkAt(origin) {
   const response = await fetch(origin + "/update.json", {
     redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10000)
@@ -80,13 +71,7 @@ async function installUpdate(version) {
       if (size !== release.size || hash.digest("hex") !== release.sha256) throw new Error("Invalid archive checksum");
       return chunks;
     };
-    let chunks;
-    try { chunks = await download(release.url); }
-    catch (error) {
-      const primary = release.url.startsWith(site + "/") ? site : mirror;
-      const secondary = primary === site ? mirror : site;
-      chunks = await download(secondary + release.url.slice(primary.length));
-    }
+    const chunks = await download(release.url);
     dir = await mkdtemp(path.join(tmpdir(), "youtify-update-"));
     const archive = path.join(dir, "release.tar.gz");
     await writeFile(archive, Buffer.concat(chunks));
