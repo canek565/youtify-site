@@ -7,7 +7,7 @@ const DOWNLOADS = window.YOUTIFY_DOWNLOADS || {
 
 const linuxInstaller = DOWNLOADS.linux?.replace(/\.tar\.gz$/, ".run");
 const LANGUAGE_NAMES = { en:"English", uk:"Українська", ru:"Русский", pl:"Polski", de:"Deutsch", es:"Español", fr:"Français", it:"Italiano" };
-const apkPath="https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.64/Youtify-Android-2.5.0-preview.64.apk";
+const apkPath="https://github.com/canek565/youtify-site/releases/download/android-2.5.0-preview.65/Youtify-Android-2.5.0-preview.65.apk";
 const previewLabel={ru:"Тестовая версия",uk:"Тестова версія",en:"Preview",pl:"Wersja testowa",de:"Testversion",es:"Versión de prueba",fr:"Version de test",it:"Versione di prova"};
 const LANGS = Object.keys(LANGUAGE_NAMES);
 const preferredLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -511,7 +511,7 @@ function render() {
             </article>` : ''}
           <article class="release-card mobile-release">
             <h3>Android 2.5.0</h3>
-            <small>${previewLabel[lang]} · 64</small>
+            <small>${previewLabel[lang]} · 65</small>
             <p>Android 8.0+ · APK</p>
             <a class="btn btn-primary" href="${apkPath}" download>↓ Android (.apk)</a>
             <svg aria-hidden="true" viewBox="0 0 110 190" fill="none" stroke="currentColor" stroke-width="5"><rect x="6" y="6" width="98" height="178" rx="20"/><path d="M41 19h28M22 93h10m6-19v38m10-52v67m10-40v14m10-36v56m10-42v28m6-14h6" stroke-linecap="round"/></svg>
